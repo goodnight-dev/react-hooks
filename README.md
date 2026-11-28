@@ -34,12 +34,13 @@ Both are fully typed, ESM-only, and tree-shakable.
 
 ## API
 
-| Hook                            | Description                                                                        |
-| ------------------------------- | ---------------------------------------------------------------------------------- |
-| `useTheme()`                    | Reads the OS `prefers-color-scheme`, live-updating on change.                      |
-| `useLocalStorage(key, initial)` | Reads and writes a JSON-serializable value in `localStorage`, syncing across tabs. |
-| `useWindowSize()`               | Reads the viewport `width` / `height`, live-updating on resize.                    |
-| `useOnlineStatus()`             | Reads whether the browser is online (`navigator.onLine`), live-updating.           |
+| Hook                            | Description                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `useTheme()`                    | Reads the OS `prefers-color-scheme`, live-updating on change.                              |
+| `useMediaQuery(query)`          | Reads any CSS media query (`matchMedia`), live-updating — the primitive behind `useTheme`. |
+| `useLocalStorage(key, initial)` | Reads and writes a JSON-serializable value in `localStorage`, syncing across tabs.         |
+| `useWindowSize()`               | Reads the viewport `width` / `height`, live-updating on resize.                            |
+| `useOnlineStatus()`             | Reads whether the browser is online (`navigator.onLine`), live-updating.                   |
 
 ```tsx
 import { useLocalStorage, useTheme } from '@goodnight-dev/react-hooks';
@@ -68,6 +69,7 @@ function App() {
 ```
 
 See [`src/use-theme.md`](./src/use-theme.md),
+[`src/use-media-query.md`](./src/use-media-query.md),
 [`src/use-local-storage.md`](./src/use-local-storage.md),
 [`src/use-window-size.md`](./src/use-window-size.md), and
 [`src/use-online-status.md`](./src/use-online-status.md) for the design
