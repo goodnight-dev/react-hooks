@@ -1,0 +1,109 @@
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { useMediaQuery } from './use-media-query.js';
+
+type ChangeListener = (event: MediaQueryListEvent) => void;
+
+// jsdom does not implement matchMedia. This stands in a minimal, per-query
+// `MediaQueryList`: each distinct query string gets its own `matches` flag and
+// its own listener set, so a test can both flip a query's match state and
+// assert that switching the `query` argument unsubscribes the old one and
+// subscribes the new.
+function mockMatchMedia(initialMatches: Record<string, boolean>) {
+  const matches: Record<string, boolean> = { ...initialMatches };
+  const listeners = new Map<string, Set<ChangeListener>>();
+
+  window.matchMedia = vi.fn((query: string): MediaQueryList => {
+    return {
+      get matches() {
+        return matches[query] ?? false;
+      },
+      addEventListener: (_type: 'change', handler: ChangeListener): void => {
+        const set = listeners.get(query) ?? new Set<ChangeListener>();
+        set.add(handler);
+        listeners.set(query, set);
+      },
+      removeEventListener: (_type: 'change', handler: ChangeListener): void => {
+        listeners.get(query)?.delete(handler);
+      },
+    } as unknown as MediaQueryList;
+  });
+
+  return {
+    fireChange: (query: string, next: boolean): void => {
+      matches[query] = next;
+      for (const handler of listeners.get(query) ?? []) {
+        handler({ matches: next } as MediaQueryListEvent);
+      }
+    },
+    activeListenerCount: (query: string): number =>
+      listeners.get(query)?.size ?? 0,
+  };
+}
+
+describe('useMediaQuery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('reflects a matching query', () => {
+    mockMatchMedia({ '(min-width: 768px)': true });
+
+    const { result } = renderHook(() => useMediaQuery('(min-width: 768px)'));
+
+    expect(result.current).toBe(true);
+  });
+
+  it('reflects a non-matching query', () => {
+    mockMatchMedia({ '(min-width: 768px)': false });
+
+    const { result } = renderHook(() => useMediaQuery('(min-width: 768px)'));
+
+    expect(result.current).toBe(false);
+  });
+
+  it('updates when the query starts or stops matching', () => {
+    const query = '(min-width: 768px)';
+    const { fireChange } = mockMatchMedia({ [query]: false });
+
+    const { result } = renderHook(() => useMediaQuery(query));
+    expect(result.current).toBe(false);
+
+    act(() => {
+      fireChange(query, true);
+    });
+
+    expect(result.current).toBe(true);
+  });
+
+  it('re-subscribes to the new query when the argument changes', () => {
+    const wide = '(min-width: 768px)';
+    const reduced = '(prefers-reduced-motion: reduce)';
+    const media = mockMatchMedia({ [wide]: true, [reduced]: false });
+
+    const { result, rerender } = renderHook(({ q }) => useMediaQuery(q), {
+      initialProps: { q: wide },
+    });
+    expect(result.current).toBe(true);
+    expect(media.activeListenerCount(wide)).toBe(1);
+
+    rerender({ q: reduced });
+
+    expect(result.current).toBe(false);
+    expect(media.activeListenerCount(wide)).toBe(0);
+    expect(media.activeListenerCount(reduced)).toBe(1);
+  });
+
+  it('stops listening after unmount', () => {
+    const query = '(min-width: 768px)';
+    const media = mockMatchMedia({ [query]: true });
+
+    const { unmount } = renderHook(() => useMediaQuery(query));
+    expect(media.activeListenerCount(query)).toBe(1);
+
+    unmount();
+
+    expect(media.activeListenerCount(query)).toBe(0);
+  });
+});

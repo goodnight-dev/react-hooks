@@ -1,4 +1,6 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
+
+import { useMediaQuery } from './use-media-query.js';
 
 const QUERY = '(prefers-color-scheme: dark)';
 
@@ -14,33 +16,18 @@ export interface ThemePreference {
   readonly theme: Theme | undefined;
 }
 
-const getSnapshot = (): Theme =>
-  window.matchMedia(QUERY).matches ? 'dark' : 'light';
-
-// There is no correct guess on the server — returning a default risks a
-// hydration mismatch the moment the client's real preference differs.
-// `undefined` lets a consumer render a neutral first paint and commit to a
-// theme only once the client has mounted and reported the real value.
-const getServerSnapshot = (): undefined => undefined;
-
-const subscribe = (onStoreChange: () => void): (() => void) => {
-  const mediaQueryList = window.matchMedia(QUERY);
-  mediaQueryList.addEventListener('change', onStoreChange);
-  return () => {
-    mediaQueryList.removeEventListener('change', onStoreChange);
-  };
-};
-
 /**
  * Read the user's OS-level color scheme preference
  * (`prefers-color-scheme`), and stay in sync as they change it.
  *
- * Backed by `useSyncExternalStore`, so it is safe under concurrent rendering
- * and does not tear. `theme` is `undefined` on the server — and on the client
- * until the first `matchMedia` read commits — render a neutral state for that
- * case rather than branching on `isDarkMode` / `isLightMode`, which are both
- * `false` until `theme` resolves (there are only two real themes, so "both
- * false" is unambiguous evidence that the preference isn't known yet).
+ * A thin specialization of {@link useMediaQuery} over
+ * `'(prefers-color-scheme: dark)'`, so it inherits that hook's
+ * `useSyncExternalStore` backing — safe under concurrent rendering, does not
+ * tear. `theme` is `undefined` on the server — and on the client until the
+ * first `matchMedia` read commits — render a neutral state for that case
+ * rather than branching on `isDarkMode` / `isLightMode`, which are both `false`
+ * until `theme` resolves (there are only two real themes, so "both false" is
+ * unambiguous evidence that the preference isn't known yet).
  *
  * @returns `theme` plus `isDarkMode` / `isLightMode` convenience booleans.
  * The returned object is memoized, so its identity only changes when `theme`
@@ -54,21 +41,23 @@ const subscribe = (onStoreChange: () => void): (() => void) => {
  * ```
  */
 export function useTheme(): Readonly<ThemePreference> {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const isDark = useMediaQuery(QUERY);
 
-  // useSyncExternalStore's own snapshot (the primitive `theme` above) must be
-  // reference-stable across calls when nothing changed, which a plain string
-  // already is. This object is *derived* from that snapshot, not the
-  // snapshot itself, so it needs its own memoization — building it inline
-  // here would hand back a new object identity on every render regardless of
-  // whether `theme` changed, defeating consumers that depend on referential
-  // equality (e.g. a `useEffect` dependency, or `React.memo`).
-  return useMemo(
-    () => ({
-      theme,
-      isDarkMode: theme === 'dark',
-      isLightMode: theme === 'light',
-    }),
-    [theme],
-  );
+  // `isDark` is already the reference-stable primitive snapshot
+  // (`useMediaQuery` returns `boolean | undefined`); this object is *derived*
+  // from it, so it needs its own memoization — building it inline would hand
+  // back a new identity every render regardless of whether `isDark` changed,
+  // defeating consumers that depend on referential equality (a `useEffect`
+  // dependency, `React.memo`). Keyed on the primitive, it rebuilds only when
+  // the preference actually flips.
+  return useMemo((): ThemePreference => {
+    if (isDark === undefined) {
+      return { theme: undefined, isDarkMode: false, isLightMode: false };
+    }
+    return {
+      theme: isDark ? 'dark' : 'light',
+      isDarkMode: isDark,
+      isLightMode: !isDark,
+    };
+  }, [isDark]);
 }

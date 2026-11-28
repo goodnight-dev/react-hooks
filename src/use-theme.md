@@ -6,140 +6,114 @@
 ## Chosen implementation
 
 ```ts
-export function useTheme(): ThemePreference {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+const QUERY = '(prefers-color-scheme: dark)';
 
-  return useMemo(
-    () => ({
-      theme,
-      isDarkMode: theme === 'dark',
-      isLightMode: theme === 'light',
-    }),
-    [theme],
-  );
+export function useTheme(): Readonly<ThemePreference> {
+  const isDark = useMediaQuery(QUERY);
+
+  return useMemo((): ThemePreference => {
+    if (isDark === undefined) {
+      return { theme: undefined, isDarkMode: false, isLightMode: false };
+    }
+    return {
+      theme: isDark ? 'dark' : 'light',
+      isDarkMode: isDark,
+      isLightMode: !isDark,
+    };
+  }, [isDark]);
 }
 ```
 
+`useTheme` is a thin specialization of [`useMediaQuery`](./use-media-query.md)
+over `'(prefers-color-scheme: dark)'`. The `useSyncExternalStore` machinery —
+the SSR-safe `undefined` snapshot, the unguarded `window` access, one
+`MediaQueryList` per subscription — lives in that hook now; everything below is
+what `useTheme` adds on top of it.
+
 Why this one:
 
-- **`useSyncExternalStore`, not `useEffect` + `useState`.** This is the hook
-  React ships specifically for subscribing to a store that lives outside React —
-  `matchMedia` here. It's the only approach that is safe under concurrent
-  rendering: with `useEffect` + `useState`, a mid-render OS preference change
-  can be read inconsistently across a tree that suspends or is interrupted
-  (tearing). `useSyncExternalStore` guarantees every consumer sees the same
-  value in a given render.
-- **`getServerSnapshot` returns `undefined`, not a guessed default.** There is
-  no correct guess on the server: `matchMedia` does not exist there, and
-  defaulting to `'light'` (or `'dark'`) is a coin flip that mismatches the
-  client half the time, which React's hydration reports as an error. Returning
-  `undefined` pushes the "what do I render before I know" decision to the
-  consumer, where it belongs.
-- **`window` is referenced directly in `getSnapshot` / `subscribe`, unguarded.**
-  This is safe, not an oversight: React only calls `getServerSnapshot` while
-  rendering on the server, and `subscribe` only after the component has mounted
-  on the client — so `getSnapshot` and `subscribe` are guaranteed to run in a
-  browser every time, by `useSyncExternalStore`'s own contract, not by
-  assumption. That guarantee depends on both functions staying private module
-  closures that are never exported or called from anywhere except the
-  `useSyncExternalStore` call above; if a future change ever calls either of
-  them directly (e.g. to expose a synchronous "read once" escape hatch), it
-  needs its own SSR guard.
+- **Built on `useMediaQuery`, not its own `useSyncExternalStore` subscription.**
+  Reading `prefers-color-scheme` _is_ a media-query subscription, so once that
+  was generalized there was no reason for `useTheme` to keep a duplicate
+  `subscribe` / `getSnapshot` / `getServerSnapshot` trio. It now reads a single
+  `boolean | undefined` and shapes it. The rationale for the subscription
+  mechanics — why `useSyncExternalStore` over `useEffect`, why `undefined` on
+  the server — moved with the code; see
+  [use-media-query.md](./use-media-query.md).
 - **`isDarkMode` / `isLightMode` as convenience booleans, not a third `resolved`
   flag.** There are only two real themes, so both booleans being `false` at once
   is already unambiguous evidence that `theme` hasn't resolved yet — a consumer
   that only cares about the common case never has to touch `undefined` at all,
   while `theme` stays available for anyone who wants the tri-state value
   directly (e.g. `data-theme={theme}`).
-- **The returned object is built with `useMemo`, keyed on `theme` — not returned
-  directly from `getSnapshot`.** `useSyncExternalStore` requires `getSnapshot`
-  to return a value that is reference-stable (`Object.is`-equal) across calls
-  when nothing changed; a plain string satisfies that for free, but a freshly
-  built `{ theme, isDarkMode, isLightMode }` object would not — every call would
-  be a "new" snapshot, which can cause React to think the store changed on every
-  render. Keeping `getSnapshot` returning the cheap primitive and deriving the
-  richer, memoized object one layer up in the hook body gets the ergonomic API
-  without breaking that contract. See
-  [ADR 0003](../docs/adr/0003-ssr-safe-external-store-subscriptions.md).
-- **One `MediaQueryList` per subscription, not a shared module-level one.**
-  `subscribe` calls `window.matchMedia` itself rather than caching a shared
-  list, so each subscriber's `addEventListener`/`removeEventListener` pair is
-  symmetric and the hook works correctly if used from multiple components at
-  once, each mounting/unmounting independently.
+- **A `Theme` label, not the raw `boolean`.** `useMediaQuery` answers "does the
+  dark query match"; `useTheme` promotes that to the domain vocabulary (`'dark'`
+  / `'light'`) a consumer renders against, mapping `undefined` straight through
+  rather than collapsing the unknown state to a guess.
+- **The returned object is built with `useMemo`, keyed on `isDark`.** `isDark`
+  is already the reference-stable primitive snapshot from `useMediaQuery`; the
+  derived `{ theme, isDarkMode, isLightMode }` object is _not_ stable on its
+  own, so building it inline would hand back a new identity every render and
+  defeat consumers that depend on referential equality (a `useEffect`
+  dependency, `React.memo`). Keying the memo on the primitive rebuilds it only
+  when the preference actually flips. (Same reason `useMediaQuery` keeps a
+  primitive snapshot — see
+  [ADR 0003](../docs/adr/0003-ssr-safe-external-store-subscriptions.md).)
 
 ## Alternatives considered
 
-### 1. `useEffect` + `useState`
+### 1. Keep a dedicated `useSyncExternalStore` subscription in `useTheme`
+
+The previous implementation, before `useMediaQuery` existed: `useTheme` owned
+its own `subscribe` / `getSnapshot` / `getServerSnapshot` for
+`'(prefers-color-scheme: dark)'`.
+
+- Perfectly correct, and the right shape when it was the only hook reading a
+  media query. Rejected once a second media-query need appeared (breakpoints,
+  reduced-motion): two hooks hand-rolling the same `matchMedia` +
+  `useSyncExternalStore` plumbing is exactly the duplication `useMediaQuery`
+  removes — and would mean two places to keep the SSR contract right instead of
+  one.
+
+### 2. `useEffect` + `useState`, or polling `matchMedia`
+
+Both were rejected for `useTheme` for reasons that are now `useMediaQuery`'s to
+carry (concurrent-safety, SSR, and listening for the query's own `change` event
+rather than `resize`). See [use-media-query.md § 1](./use-media-query.md) and
+[ADR 0003](../docs/adr/0003-ssr-safe-external-store-subscriptions.md).
+
+### 3. Returning the derived object without `useMemo`
 
 ```ts
-const [theme, setTheme] = useState<Theme>(() => getSnapshot());
-useEffect(() => {
-  const mql = window.matchMedia(QUERY);
-  const handler = () => setTheme(getSnapshot());
-  mql.addEventListener('change', handler);
-  return () => mql.removeEventListener('change', handler);
-}, []);
-```
-
-- The obvious first approach, and fine for a component that renders in
-  isolation.
-- Not safe under React's concurrent features: state set from an effect can
-  desync from a store update that happened during a render React later discards
-  and retries, which is exactly the class of bug `useSyncExternalStore` exists
-  to close.
-- Also has no SSR story on its own — `getSnapshot` reads `window` directly, so
-  the lazy `useState` initializer throws server-side unless separately guarded.
-  Rejected in favor of the hook designed for this.
-
-### 2. Resize/media-query polling
-
-Polling `matchMedia(...).matches` on an interval or on `window.resize` instead
-of listening for the query's own `change` event.
-
-- `prefers-color-scheme` changes when the OS theme changes (e.g. a scheduled
-  dark-mode switch, or the user toggling System Settings), which fires no
-  `resize` event at all. Polling would miss the transition entirely until
-  something else happened to trigger a re-render. Rejected: wrong event to
-  listen for.
-
-### 3. A shared/global subscription (module-level singleton)
-
-Creating a single `MediaQueryList` and listener at module scope, shared by every
-`useTheme()` call, instead of one per subscription.
-
-- Marginally fewer `matchMedia` calls, but couples every consumer's lifecycle to
-  module state that outlives any single component, which complicates testing
-  (module state has to be reset between tests) and server-side rendering (module
-  scope can be shared across requests in some runtimes, leaking one request's
-  subscribers into another). `subscribe` is cheap enough that per-call is the
-  simpler, safer default.
-
-### 4. Returning the object straight from `getSnapshot`
-
-```ts
-const getSnapshot = (): ThemePreference => {
-  const theme = window.matchMedia(QUERY).matches ? 'dark' : 'light';
-  return {
-    theme,
-    isDarkMode: theme === 'dark',
-    isLightMode: theme === 'light',
-  };
+const isDark = useMediaQuery(QUERY);
+return {
+  theme: isDark === undefined ? undefined : isDark ? 'dark' : 'light',
+  isDarkMode: isDark === true,
+  isLightMode: isDark === false,
 };
 ```
 
-- Simpler at first glance — one function instead of `getSnapshot` + `useMemo` —
-  but every call allocates a new object, so `Object.is(prev, next)` is never
-  `true` even when the OS preference hasn't changed. React's own documentation
-  calls this out as a correctness bug (it can manifest as an infinite re-render
-  loop), not just a performance concern. Rejected: violates
-  `useSyncExternalStore`'s contract.
+- Simpler to read, but allocates a new object every render, so
+  `Object.is(prev, next)` is never `true` even when the preference hasn't
+  changed — breaking consumers that compare the return by reference (a
+  `useEffect` dep array, `React.memo`). The `useMemo` keyed on `isDark` is what
+  keeps the object identity stable between genuine changes.
+
+### 4. Dropping `useTheme` for a bare `useMediaQuery` call
+
+- Callers could write `useMediaQuery('(prefers-color-scheme: dark)')` directly
+  and derive their own booleans. Kept as its own hook because the domain
+  vocabulary earns its place: `theme` / `isDarkMode` / `isLightMode` is what UI
+  code reads, `data-theme={theme}` wants the string label, and the name
+  documents intent at the call site better than a raw query string. The
+  generalization removed the _duplication_, not the _API_.
 
 ## Gotchas
 
 - **`theme` is `undefined` until the client commits its first snapshot.** This
-  is intentional (see above), not a bug — `isDarkMode` and `isLightMode` are
-  both `false` in that window, so most consumers never need to check `theme`
-  directly.
+  is intentional (inherited from `useMediaQuery`), not a bug — `isDarkMode` and
+  `isLightMode` are both `false` in that window, so most consumers never need to
+  check `theme` directly.
 - **Does not persist or default a user override.** This hook reports the OS
   preference only; layering a manual light/dark toggle with `localStorage` (and
   falling back to this hook) is a separate concern for the consumer.
