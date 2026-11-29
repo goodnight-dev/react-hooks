@@ -14,6 +14,7 @@ describe('package entry point', () => {
       'useOnlineStatus',
       'usePageVisibility',
       'useTheme',
+      'useWindowScroll',
       'useWindowSize',
     ]);
   });
