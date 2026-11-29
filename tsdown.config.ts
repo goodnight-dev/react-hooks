@@ -3,6 +3,7 @@ import { defineConfig } from 'tsdown';
 export default defineConfig({
   entry: [
     'src/index.ts',
+    'src/use-hash.ts',
     'src/use-local-storage.ts',
     'src/use-media-query.ts',
     'src/use-online-status.ts',

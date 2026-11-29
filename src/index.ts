@@ -1,3 +1,4 @@
+export { useHash } from './use-hash.js';
 export { useLocalStorage } from './use-local-storage.js';
 export { useMediaQuery } from './use-media-query.js';
 export { useOnlineStatus } from './use-online-status.js';
