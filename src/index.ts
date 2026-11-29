@@ -1,3 +1,6 @@
+export type { DebouncedCallback } from './use-debounced-callback.js';
+export { useDebouncedCallback } from './use-debounced-callback.js';
+export { useDebouncedValue } from './use-debounced-value.js';
 export { useHash } from './use-hash.js';
 export { useLocalStorage } from './use-local-storage.js';
 export { useMediaQuery } from './use-media-query.js';

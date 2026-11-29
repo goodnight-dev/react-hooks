@@ -27,6 +27,14 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./useDebouncedCallback": {
+      "types": "./dist/use-debounced-callback.d.mts",
+      "import": "./dist/use-debounced-callback.mjs"
+    },
+    "./useDebouncedValue": {
+      "types": "./dist/use-debounced-value.d.mts",
+      "import": "./dist/use-debounced-value.mjs"
+    },
     "./useHash": {
       "types": "./dist/use-hash.d.mts",
       "import": "./dist/use-hash.mjs"
