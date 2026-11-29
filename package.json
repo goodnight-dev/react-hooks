@@ -27,6 +27,10 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./useHash": {
+      "types": "./dist/use-hash.d.mts",
+      "import": "./dist/use-hash.mjs"
+    },
     "./useLocalStorage": {
       "types": "./dist/use-local-storage.d.mts",
       "import": "./dist/use-local-storage.mjs"

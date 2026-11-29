@@ -43,6 +43,7 @@ Both are fully typed, ESM-only, and tree-shakable.
 | `useWindowScroll()`             | Reads the window scroll offset (`x` / `y`), live-updating on scroll.                       |
 | `useOnlineStatus()`             | Reads whether the browser is online (`navigator.onLine`), live-updating.                   |
 | `usePageVisibility()`           | Reads whether the page is visible (Page Visibility API), live-updating on tab switch.      |
+| `useHash()`                     | Reads the URL fragment (`location.hash`), live-updating on `hashchange`.                   |
 
 ```tsx
 import { useLocalStorage, useTheme } from '@goodnight-dev/react-hooks';
@@ -75,9 +76,9 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-local-storage.md`](./src/use-local-storage.md),
 [`src/use-window-size.md`](./src/use-window-size.md),
 [`src/use-window-scroll.md`](./src/use-window-scroll.md),
-[`src/use-online-status.md`](./src/use-online-status.md), and
-[`src/use-page-visibility.md`](./src/use-page-visibility.md) for the design
-rationale behind each.
+[`src/use-online-status.md`](./src/use-online-status.md),
+[`src/use-page-visibility.md`](./src/use-page-visibility.md), and
+[`src/use-hash.md`](./src/use-hash.md) for the design rationale behind each.
 
 ## Project goals
 
