@@ -39,6 +39,10 @@
       "types": "./dist/use-online-status.d.mts",
       "import": "./dist/use-online-status.mjs"
     },
+    "./usePageVisibility": {
+      "types": "./dist/use-page-visibility.d.mts",
+      "import": "./dist/use-page-visibility.mjs"
+    },
     "./useTheme": {
       "types": "./dist/use-theme.d.mts",
       "import": "./dist/use-theme.mjs"

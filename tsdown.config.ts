@@ -6,6 +6,7 @@ export default defineConfig({
     'src/use-local-storage.ts',
     'src/use-media-query.ts',
     'src/use-online-status.ts',
+    'src/use-page-visibility.ts',
     'src/use-theme.ts',
     'src/use-window-size.ts',
   ],

@@ -41,6 +41,7 @@ Both are fully typed, ESM-only, and tree-shakable.
 | `useLocalStorage(key, initial)` | Reads and writes a JSON-serializable value in `localStorage`, syncing across tabs.         |
 | `useWindowSize()`               | Reads the viewport `width` / `height`, live-updating on resize.                            |
 | `useOnlineStatus()`             | Reads whether the browser is online (`navigator.onLine`), live-updating.                   |
+| `usePageVisibility()`           | Reads whether the page is visible (Page Visibility API), live-updating on tab switch.      |
 
 ```tsx
 import { useLocalStorage, useTheme } from '@goodnight-dev/react-hooks';
@@ -71,8 +72,9 @@ function App() {
 See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-media-query.md`](./src/use-media-query.md),
 [`src/use-local-storage.md`](./src/use-local-storage.md),
-[`src/use-window-size.md`](./src/use-window-size.md), and
-[`src/use-online-status.md`](./src/use-online-status.md) for the design
+[`src/use-window-size.md`](./src/use-window-size.md),
+[`src/use-online-status.md`](./src/use-online-status.md), and
+[`src/use-page-visibility.md`](./src/use-page-visibility.md) for the design
 rationale behind each.
 
 ## Project goals

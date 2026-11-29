@@ -12,6 +12,7 @@ describe('package entry point', () => {
       'useLocalStorage',
       'useMediaQuery',
       'useOnlineStatus',
+      'usePageVisibility',
       'useTheme',
       'useWindowSize',
     ]);
