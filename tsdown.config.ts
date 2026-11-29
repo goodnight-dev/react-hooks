@@ -3,6 +3,8 @@ import { defineConfig } from 'tsdown';
 export default defineConfig({
   entry: [
     'src/index.ts',
+    'src/use-debounced-callback.ts',
+    'src/use-debounced-value.ts',
     'src/use-hash.ts',
     'src/use-local-storage.ts',
     'src/use-media-query.ts',

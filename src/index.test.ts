@@ -9,6 +9,8 @@ import * as api from './index.js';
 describe('package entry point', () => {
   it('exports exactly the documented public surface', () => {
     expect(Object.keys(api).sort()).toStrictEqual([
+      'useDebouncedCallback',
+      'useDebouncedValue',
       'useHash',
       'useLocalStorage',
       'useMediaQuery',

@@ -34,6 +34,12 @@ Both are fully typed, ESM-only, and tree-shakable.
 
 ## API
 
+The hooks fall into two families: **subscriptions** that read state living
+outside React through `useSyncExternalStore` — SSR-safe, never guessing a
+client-only value — and a few **pure utilities** that own their own timing.
+
+### Subscriptions
+
 | Hook                            | Description                                                                                |
 | ------------------------------- | ------------------------------------------------------------------------------------------ |
 | `useTheme()`                    | Reads the OS `prefers-color-scheme`, live-updating on change.                              |
@@ -44,6 +50,13 @@ Both are fully typed, ESM-only, and tree-shakable.
 | `useOnlineStatus()`             | Reads whether the browser is online (`navigator.onLine`), live-updating.                   |
 | `usePageVisibility()`           | Reads whether the page is visible (Page Visibility API), live-updating on tab switch.      |
 | `useHash()`                     | Reads the URL fragment (`location.hash`), live-updating on `hashchange`.                   |
+
+### Utilities
+
+| Hook                              | Description                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| `useDebouncedCallback(fn, delay)` | Debounces a callback into one trailing call after calls stop, with `.cancel()`. |
+| `useDebouncedValue(value, delay)` | Debounces a value — returns it once it has stopped changing for `delay`.        |
 
 ```tsx
 import { useLocalStorage, useTheme } from '@goodnight-dev/react-hooks';
@@ -77,15 +90,19 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-window-size.md`](./src/use-window-size.md),
 [`src/use-window-scroll.md`](./src/use-window-scroll.md),
 [`src/use-online-status.md`](./src/use-online-status.md),
-[`src/use-page-visibility.md`](./src/use-page-visibility.md), and
-[`src/use-hash.md`](./src/use-hash.md) for the design rationale behind each.
+[`src/use-page-visibility.md`](./src/use-page-visibility.md),
+[`src/use-hash.md`](./src/use-hash.md),
+[`src/use-debounced-callback.md`](./src/use-debounced-callback.md), and
+[`src/use-debounced-value.md`](./src/use-debounced-value.md) for the design
+rationale behind each.
 
 ## Project goals
 
 - 100% TypeScript with declaration files generated for consumers
 - Modern ESM only, React `>=19` peer dependency
-- SSR-safe and concurrent-safe: every hook is built on `useSyncExternalStore`
-  where it subscribes to something outside React
+- SSR-safe and concurrent-safe: subscription hooks read external state through
+  `useSyncExternalStore`, never guessing a client-only value on the server; the
+  rest are pure, SSR-trivial utilities
 - Strictest practical linting + formatting (typescript-eslint
   `strictTypeChecked`, `eslint-plugin-react-hooks`, Prettier)
 - Importable as a whole or by tree-shakable subpath, per hook
@@ -99,7 +116,9 @@ This repo is opinionated about _how_ the code is written. See
 
 - **SSR-safe and concurrent-safe by default.** External state (browser APIs,
   storage, sockets) is read through `useSyncExternalStore`, never `useEffect` +
-  `useState`. A server render never guesses a client-only value.
+  `useState`, so a server render never guesses a client-only value. The few pure
+  utilities (debouncing) have no external state to read — they own their timers
+  and are SSR-trivial.
 - **Zero third-party runtime dependencies.** Installing this package adds
   nothing to your `node_modules` but our own code — React itself is a peer
   dependency.
