@@ -40,16 +40,18 @@ client-only value — and a few **pure utilities** that own their own timing.
 
 ### Subscriptions
 
-| Hook                            | Description                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------------ |
-| `useTheme()`                    | Reads the OS `prefers-color-scheme`, live-updating on change.                              |
-| `useMediaQuery(query)`          | Reads any CSS media query (`matchMedia`), live-updating — the primitive behind `useTheme`. |
-| `useLocalStorage(key, initial)` | Reads and writes a JSON-serializable value in `localStorage`, syncing across tabs.         |
-| `useWindowSize()`               | Reads the viewport `width` / `height`, live-updating on resize.                            |
-| `useWindowScroll()`             | Reads the window scroll offset (`x` / `y`), live-updating on scroll.                       |
-| `useOnlineStatus()`             | Reads whether the browser is online (`navigator.onLine`), live-updating.                   |
-| `usePageVisibility()`           | Reads whether the page is visible (Page Visibility API), live-updating on tab switch.      |
-| `useHash()`                     | Reads the URL fragment (`location.hash`), live-updating on `hashchange`.                   |
+| Hook                             | Description                                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| `useTheme()`                     | Reads the OS `prefers-color-scheme`, live-updating on change.                                 |
+| `useMediaQuery(query)`           | Reads any CSS media query (`matchMedia`), live-updating — the primitive behind `useTheme`.    |
+| `useLocalStorage(key, initial)`  | Reads and writes a JSON-serializable value in `localStorage`, syncing across tabs.            |
+| `useWindowSize()`                | Reads the viewport `width` / `height`, live-updating on resize.                               |
+| `useWindowScroll()`              | Reads the window scroll offset (`x` / `y`), live-updating on scroll.                          |
+| `useOnlineStatus()`              | Reads whether the browser is online (`navigator.onLine`), live-updating.                      |
+| `usePageVisibility()`            | Reads whether the page is visible (Page Visibility API), live-updating on tab switch.         |
+| `useHash()`                      | Reads the URL fragment (`location.hash`), live-updating on `hashchange`.                      |
+| `useIntersectionObserver(opts?)` | Observes an element's viewport intersection (`IntersectionObserver`); returns `[ref, entry]`. |
+| `useResizeObserver()`            | Observes an element's size (`ResizeObserver`); returns `[ref, { width, height }]`.            |
 
 ### Utilities
 
@@ -98,9 +100,11 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-debounced-callback.md`](./src/use-debounced-callback.md),
 [`src/use-debounced-value.md`](./src/use-debounced-value.md),
 [`src/use-interval.md`](./src/use-interval.md),
-[`src/use-timeout.md`](./src/use-timeout.md), and
-[`src/use-throttled-callback.md`](./src/use-throttled-callback.md) for the
-design rationale behind each.
+[`src/use-timeout.md`](./src/use-timeout.md),
+[`src/use-throttled-callback.md`](./src/use-throttled-callback.md),
+[`src/use-intersection-observer.md`](./src/use-intersection-observer.md), and
+[`src/use-resize-observer.md`](./src/use-resize-observer.md) for the design
+rationale behind each.
 
 ## Project goals
 
