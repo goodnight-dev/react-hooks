@@ -12,6 +12,7 @@ export default defineConfig({
     'src/use-online-status.ts',
     'src/use-page-visibility.ts',
     'src/use-theme.ts',
+    'src/use-throttled-callback.ts',
     'src/use-timeout.ts',
     'src/use-window-scroll.ts',
     'src/use-window-size.ts',

@@ -9,6 +9,8 @@ export { useOnlineStatus } from './use-online-status.js';
 export { usePageVisibility } from './use-page-visibility.js';
 export type { Theme, ThemePreference } from './use-theme.js';
 export { useTheme } from './use-theme.js';
+export type { ThrottledCallback } from './use-throttled-callback.js';
+export { useThrottledCallback } from './use-throttled-callback.js';
 export { useTimeout } from './use-timeout.js';
 export type { WindowScroll } from './use-window-scroll.js';
 export { useWindowScroll } from './use-window-scroll.js';
