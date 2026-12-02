@@ -18,6 +18,7 @@ describe('package entry point', () => {
       'useOnlineStatus',
       'usePageVisibility',
       'useTheme',
+      'useThrottledCallback',
       'useTimeout',
       'useWindowScroll',
       'useWindowSize',

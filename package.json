@@ -63,6 +63,10 @@
       "types": "./dist/use-theme.d.mts",
       "import": "./dist/use-theme.mjs"
     },
+    "./useThrottledCallback": {
+      "types": "./dist/use-throttled-callback.d.mts",
+      "import": "./dist/use-throttled-callback.mjs"
+    },
     "./useTimeout": {
       "types": "./dist/use-timeout.d.mts",
       "import": "./dist/use-timeout.mjs"
