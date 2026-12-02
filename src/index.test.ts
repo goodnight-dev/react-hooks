@@ -12,11 +12,13 @@ describe('package entry point', () => {
       'useDebouncedCallback',
       'useDebouncedValue',
       'useHash',
+      'useInterval',
       'useLocalStorage',
       'useMediaQuery',
       'useOnlineStatus',
       'usePageVisibility',
       'useTheme',
+      'useTimeout',
       'useWindowScroll',
       'useWindowSize',
     ]);

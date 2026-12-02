@@ -57,6 +57,8 @@ client-only value — and a few **pure utilities** that own their own timing.
 | --------------------------------- | ------------------------------------------------------------------------------- |
 | `useDebouncedCallback(fn, delay)` | Debounces a callback into one trailing call after calls stop, with `.cancel()`. |
 | `useDebouncedValue(value, delay)` | Debounces a value — returns it once it has stopped changing for `delay`.        |
+| `useInterval(fn, delay)`          | Runs a callback on an interval; a `null` delay pauses it.                       |
+| `useTimeout(fn, delay)`           | Runs a callback once after a delay; a `null` delay cancels it.                  |
 
 ```tsx
 import { useLocalStorage, useTheme } from '@goodnight-dev/react-hooks';
@@ -92,9 +94,11 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-online-status.md`](./src/use-online-status.md),
 [`src/use-page-visibility.md`](./src/use-page-visibility.md),
 [`src/use-hash.md`](./src/use-hash.md),
-[`src/use-debounced-callback.md`](./src/use-debounced-callback.md), and
-[`src/use-debounced-value.md`](./src/use-debounced-value.md) for the design
-rationale behind each.
+[`src/use-debounced-callback.md`](./src/use-debounced-callback.md),
+[`src/use-debounced-value.md`](./src/use-debounced-value.md),
+[`src/use-interval.md`](./src/use-interval.md), and
+[`src/use-timeout.md`](./src/use-timeout.md) for the design rationale behind
+each.
 
 ## Project goals
 

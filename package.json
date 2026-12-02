@@ -39,6 +39,10 @@
       "types": "./dist/use-hash.d.mts",
       "import": "./dist/use-hash.mjs"
     },
+    "./useInterval": {
+      "types": "./dist/use-interval.d.mts",
+      "import": "./dist/use-interval.mjs"
+    },
     "./useLocalStorage": {
       "types": "./dist/use-local-storage.d.mts",
       "import": "./dist/use-local-storage.mjs"
@@ -58,6 +62,10 @@
     "./useTheme": {
       "types": "./dist/use-theme.d.mts",
       "import": "./dist/use-theme.mjs"
+    },
+    "./useTimeout": {
+      "types": "./dist/use-timeout.d.mts",
+      "import": "./dist/use-timeout.mjs"
     },
     "./useWindowScroll": {
       "types": "./dist/use-window-scroll.d.mts",
