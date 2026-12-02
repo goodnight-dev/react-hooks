@@ -6,26 +6,23 @@
 
 ```ts
 export function useTimeout(callback: () => void, delay: number | null): void {
-  const callbackRef = useRef(callback);
-
-  useEffect(() => {
-    callbackRef.current = callback;
-  });
+  const callbackRef = useLatestRef(callback);
 
   useEffect(() => {
     if (delay === null) return;
     const id = setTimeout(() => callbackRef.current(), delay);
     return () => clearTimeout(id);
-  }, [delay]);
+  }, [delay, callbackRef]);
 }
 ```
 
 The one-shot sibling of [`useInterval`](./use-interval.md): identical structure,
 `setTimeout` instead of `setInterval`. All the reasoning lives in that doc — the
-latest-`ref` synced in an effect (so a changing `callback` neither restarts the
-countdown nor goes stale), `delay` as a dependency rather than a ref (so a new
-`delay` restarts it), `number | null` where `null` cancels, and the `void`
-return of a side-effect hook. Only the differences are worth restating here:
+latest-ref (the shared [`useLatestRef`](./use-latest-ref.md)) synced in an
+effect (so a changing `callback` neither restarts the countdown nor goes stale),
+`delay` as a dependency rather than a ref (so a new `delay` restarts it),
+`number | null` where `null` cancels, and the `void` return of a side-effect
+hook. Only the differences are worth restating here:
 
 - **It fires once, not repeatedly.** `setTimeout` schedules a single call; there
   is no recurrence to pause, only a pending call to cancel.

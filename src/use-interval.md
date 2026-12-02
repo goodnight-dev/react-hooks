@@ -6,17 +6,13 @@
 
 ```ts
 export function useInterval(callback: () => void, delay: number | null): void {
-  const callbackRef = useRef(callback);
-
-  useEffect(() => {
-    callbackRef.current = callback;
-  });
+  const callbackRef = useLatestRef(callback);
 
   useEffect(() => {
     if (delay === null) return;
     const id = setInterval(() => callbackRef.current(), delay);
     return () => clearInterval(id);
-  }, [delay]);
+  }, [delay, callbackRef]);
 }
 ```
 
@@ -28,17 +24,19 @@ server.
 
 Why this one:
 
-- **The `callback` lives in a ref, synced in an effect; only `delay` is a
-  dependency.** This is the crux. A naive
+- **The `callback` lives in a ref (the shared
+  [`useLatestRef`](./use-latest-ref.md)), so a `delay` change is what restarts
+  the interval.** This is the crux. A naive
   `useEffect(() => setInterval(callback, delay), [callback, delay])` tears down
   and recreates the interval on _every_ render, because `callback` is a fresh
   closure each time — so the timer never actually reaches its period under a
   re-rendering parent. Dropping `callback` from the deps instead makes it go
-  stale. Holding it in a ref that an effect keeps current (after commit, never
-  during render — concurrent-safe, the same discipline as
-  [`useDebouncedCallback`](./use-debounced-callback.md)) gives both: the
-  interval only restarts when `delay` changes, and it always calls the newest
-  closure.
+  stale. A latest-ref gives both: `useLatestRef` keeps `callbackRef.current`
+  current (synced after commit, never during render — concurrent-safe, the same
+  discipline as [`useDebouncedCallback`](./use-debounced-callback.md)), so the
+  effect restarts only for `delay`. `callbackRef` is listed in the dependency
+  array too — the lint cannot tell a custom-hook ref is stable — but its
+  identity never changes, so it never triggers a restart.
 - **`delay: number | null`, where `null` pauses.** One parameter carries both
   the period _and_ whether the interval runs, mirroring the underlying reality —
   "no interval" is just not scheduling one. A consumer gates it inline
