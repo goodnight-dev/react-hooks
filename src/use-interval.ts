@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+
+import { useLatestRef } from './use-latest-ref.js';
 
 /**
  * Run a callback on a fixed interval, with a dynamic delay that can pause it.
@@ -28,14 +30,7 @@ import { useEffect, useRef } from 'react';
  * ```
  */
 export function useInterval(callback: () => void, delay: number | null): void {
-  const callbackRef = useRef(callback);
-
-  // Sync the latest callback after commit rather than during render (a
-  // concurrent render can be discarded), so a changing `callback` never
-  // restarts the interval and never goes stale.
-  useEffect(() => {
-    callbackRef.current = callback;
-  });
+  const callbackRef = useLatestRef(callback);
 
   useEffect(() => {
     if (delay === null) {
@@ -47,5 +42,5 @@ export function useInterval(callback: () => void, delay: number | null): void {
     return () => {
       clearInterval(id);
     };
-  }, [delay]);
+  }, [delay, callbackRef]);
 }

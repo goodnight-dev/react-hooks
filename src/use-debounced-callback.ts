@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 
+import { useLatestRef } from './use-latest-ref.js';
+
 /**
  * A debounced function: call it like the original, plus `cancel()` to drop a
  * pending invocation. The call itself returns `void` — the real call runs later,
@@ -50,18 +52,9 @@ export function useDebouncedCallback<Args extends unknown[]>(
   callback: (...args: Args) => void,
   delay: number,
 ): DebouncedCallback<Args> {
-  const callbackRef = useRef(callback);
-  const delayRef = useRef(delay);
+  const callbackRef = useLatestRef(callback);
+  const delayRef = useLatestRef(delay);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Sync the latest callback/delay after commit rather than during render:
-  // a render can be thrown away under concurrent rendering, so mutating a ref
-  // mid-render could leave it holding a value from a render that never
-  // committed. The `useRef` initializers already seed the first values.
-  useEffect(() => {
-    callbackRef.current = callback;
-    delayRef.current = delay;
-  });
 
   // Drop any pending call when the component unmounts.
   useEffect(() => {
@@ -89,5 +82,5 @@ export function useDebouncedCallback<Args extends unknown[]>(
       }
     };
     return debounced;
-  }, []);
+  }, [callbackRef, delayRef]);
 }

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 
+import { useLatestRef } from './use-latest-ref.js';
+
 /**
  * A throttled function: call it like the original, plus `cancel()` to drop a
  * pending trailing invocation. The call returns `void` — a trailing call runs
@@ -45,18 +47,10 @@ export function useThrottledCallback<Args extends unknown[]>(
   callback: (...args: Args) => void,
   delay: number,
 ): ThrottledCallback<Args> {
-  const callbackRef = useRef(callback);
-  const delayRef = useRef(delay);
+  const callbackRef = useLatestRef(callback);
+  const delayRef = useLatestRef(delay);
   const lastArgsRef = useRef<Args | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Sync the latest callback/delay after commit (not during render — a
-  // concurrent render can be discarded), so the returned function keeps a stable
-  // identity while always invoking the newest closure.
-  useEffect(() => {
-    callbackRef.current = callback;
-    delayRef.current = delay;
-  });
 
   // Drop any pending trailing call when the component unmounts.
   useEffect(() => {
@@ -105,5 +99,5 @@ export function useThrottledCallback<Args extends unknown[]>(
     };
 
     return throttled;
-  }, []);
+  }, [callbackRef, delayRef]);
 }

@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+
+import { useLatestRef } from './use-latest-ref.js';
 
 /**
  * Run a callback once after a delay, with a dynamic delay that can cancel it.
@@ -27,11 +29,7 @@ import { useEffect, useRef } from 'react';
  * ```
  */
 export function useTimeout(callback: () => void, delay: number | null): void {
-  const callbackRef = useRef(callback);
-
-  useEffect(() => {
-    callbackRef.current = callback;
-  });
+  const callbackRef = useLatestRef(callback);
 
   useEffect(() => {
     if (delay === null) {
@@ -43,5 +41,5 @@ export function useTimeout(callback: () => void, delay: number | null): void {
     return () => {
       clearTimeout(id);
     };
-  }, [delay]);
+  }, [delay, callbackRef]);
 }

@@ -34,17 +34,18 @@ return useMemo<ThrottledCallback<Args>>(() => {
   };
 
   return throttled;
-}, []);
+}, [callbackRef, delayRef]);
 ```
 
 The rate-limiting sibling of
 [`useDebouncedCallback`](./use-debounced-callback.md). It shares that hook's
-spine — a stable identity from `useMemo(…, [])`, the `callback`/`delay` read
-through refs synced in an effect (concurrent-safe, never stale), a `cancel()`
-method, cleanup on unmount — so that reasoning is not repeated here. Debounce
-and throttle differ only in _when_ they fire: debounce waits for a burst to stop
-and fires once; throttle fires steadily across the burst, capped to one call per
-window.
+spine — a stable identity from `useMemo` over stable refs, the
+`callback`/`delay` read through refs from the shared
+[`useLatestRef`](./use-latest-ref.md), synced in an effect (concurrent-safe,
+never stale), a `cancel()` method, cleanup on unmount — so that reasoning is not
+repeated here. Debounce and throttle differ only in _when_ they fire: debounce
+waits for a burst to stop and fires once; throttle fires steadily across the
+burst, capped to one call per window.
 
 Why this one:
 
