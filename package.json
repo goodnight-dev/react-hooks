@@ -39,6 +39,10 @@
       "types": "./dist/use-hash.d.mts",
       "import": "./dist/use-hash.mjs"
     },
+    "./useIntersectionObserver": {
+      "types": "./dist/use-intersection-observer.d.mts",
+      "import": "./dist/use-intersection-observer.mjs"
+    },
     "./useInterval": {
       "types": "./dist/use-interval.d.mts",
       "import": "./dist/use-interval.mjs"
@@ -58,6 +62,10 @@
     "./usePageVisibility": {
       "types": "./dist/use-page-visibility.d.mts",
       "import": "./dist/use-page-visibility.mjs"
+    },
+    "./useResizeObserver": {
+      "types": "./dist/use-resize-observer.d.mts",
+      "import": "./dist/use-resize-observer.mjs"
     },
     "./useTheme": {
       "types": "./dist/use-theme.d.mts",
