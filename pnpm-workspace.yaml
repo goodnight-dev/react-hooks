@@ -1,8 +1,22 @@
-# Not a multi-package workspace — this file exists only because pnpm 11 moved
-# the build-script allowlist here. esbuild and lefthook need to run install
-# scripts (esbuild fetches its platform binary; lefthook installs the git
-# hooks). pnpm blocks dependency build scripts by default, so allow them
-# explicitly.
+# Not a multi-package workspace — this file exists only because pnpm 11 and
+# later read their settings from here, not from package.json.
+
+# esbuild and lefthook need to run install scripts (esbuild fetches its
+# platform binary; lefthook installs the git hooks). pnpm blocks dependency
+# build scripts by default, so allow them explicitly.
 allowBuilds:
   esbuild: true
   lefthook: true
+
+# Fail the install when a new release of a package has a weaker trust level
+# than its earlier releases, such as a release that lost its provenance
+# attestation.
+trustPolicy: no-downgrade
+
+# New releases wait three days before they can be installed, the same cooldown
+# .github/dependabot.yml gives Dependabot. When nothing old enough satisfies a
+# range, resolution fails instead of falling back to a younger release, and so
+# does a package whose registry metadata has no publish times to check.
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
