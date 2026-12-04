@@ -62,6 +62,7 @@ client-only value — and a few **pure utilities** that own their own timing.
 | `useThrottledCallback(fn, delay)` | Rate-limits a callback to once per interval (leading + trailing), with `.cancel()`. |
 | `useInterval(fn, delay)`          | Runs a callback on an interval; a `null` delay pauses it.                           |
 | `useTimeout(fn, delay)`           | Runs a callback once after a delay; a `null` delay cancels it.                      |
+| `useHoverPrefetch(fn, delay?)`    | Prefetches once hover or focus rests on an element; returns handlers to spread.     |
 
 ```tsx
 import { useLocalStorage, useTheme } from '@goodnight-dev/react-hooks';
@@ -102,6 +103,7 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-interval.md`](./src/use-interval.md),
 [`src/use-timeout.md`](./src/use-timeout.md),
 [`src/use-throttled-callback.md`](./src/use-throttled-callback.md),
+[`src/use-hover-prefetch.md`](./src/use-hover-prefetch.md),
 [`src/use-intersection-observer.md`](./src/use-intersection-observer.md), and
 [`src/use-resize-observer.md`](./src/use-resize-observer.md) for the design
 rationale behind each.

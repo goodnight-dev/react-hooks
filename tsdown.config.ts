@@ -6,6 +6,7 @@ export default defineConfig({
     'src/use-debounced-callback.ts',
     'src/use-debounced-value.ts',
     'src/use-hash.ts',
+    'src/use-hover-prefetch.ts',
     'src/use-intersection-observer.ts',
     'src/use-interval.ts',
     'src/use-local-storage.ts',
