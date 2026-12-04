@@ -7,6 +7,7 @@ export default defineConfig({
     'src/use-debounced-value.ts',
     'src/use-hash.ts',
     'src/use-hover-prefetch.ts',
+    'src/use-hydrated.ts',
     'src/use-intersection-observer.ts',
     'src/use-interval.ts',
     'src/use-local-storage.ts',

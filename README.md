@@ -50,6 +50,7 @@ client-only value — and a few **pure utilities** that own their own timing.
 | `useOnlineStatus()`              | Reads whether the browser is online (`navigator.onLine`), live-updating.                      |
 | `usePageVisibility()`            | Reads whether the page is visible (Page Visibility API), live-updating on tab switch.         |
 | `useHash()`                      | Reads the URL fragment (`location.hash`), live-updating on `hashchange`.                      |
+| `useHydrated()`                  | Reads whether the app has hydrated: `false` on the server and while hydrating, then `true`.   |
 | `useIntersectionObserver(opts?)` | Observes an element's viewport intersection (`IntersectionObserver`); returns `[ref, entry]`. |
 | `useResizeObserver()`            | Observes an element's size (`ResizeObserver`); returns `[ref, { width, height }]`.            |
 
@@ -98,6 +99,7 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-online-status.md`](./src/use-online-status.md),
 [`src/use-page-visibility.md`](./src/use-page-visibility.md),
 [`src/use-hash.md`](./src/use-hash.md),
+[`src/use-hydrated.md`](./src/use-hydrated.md),
 [`src/use-debounced-callback.md`](./src/use-debounced-callback.md),
 [`src/use-debounced-value.md`](./src/use-debounced-value.md),
 [`src/use-interval.md`](./src/use-interval.md),
