@@ -13,6 +13,7 @@ describe('package entry point', () => {
       'useDebouncedValue',
       'useHash',
       'useHoverPrefetch',
+      'useHydrated',
       'useIntersectionObserver',
       'useInterval',
       'useLocalStorage',

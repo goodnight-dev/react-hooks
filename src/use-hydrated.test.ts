@@ -1,0 +1,112 @@
+import { act, cleanup, render, renderHook } from '@testing-library/react';
+import { createElement, Fragment } from 'react';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { useHydrated } from './use-hydrated.js';
+
+// Reports the hook's value on every render, so a test can assert the exact
+// sequence of renders — the point of this hook is how many there are, not
+// just where they end up.
+function Probe({
+  onRender,
+}: {
+  readonly onRender: (hydrated: boolean) => void;
+}) {
+  const hydrated = useHydrated();
+  onRender(hydrated);
+  return createElement('span', null, hydrated ? 'client' : 'server');
+}
+
+// Server-renders `Probe`, then hydrates that markup in a real container, the
+// way a server-rendered app boots in the browser.
+function hydrateProbe(onRender: (hydrated: boolean) => void) {
+  const container = document.createElement('div');
+  container.innerHTML = renderToString(
+    createElement(Probe, { onRender: vi.fn() }),
+  );
+  document.body.appendChild(container);
+
+  const onRecoverableError = vi.fn();
+  let root: Root | undefined;
+  act(() => {
+    root = hydrateRoot(container, createElement(Probe, { onRender }), {
+      onRecoverableError,
+    });
+  });
+
+  return { container, onRecoverableError, root };
+}
+
+describe('useHydrated', () => {
+  afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+  });
+
+  it('is false during server rendering', () => {
+    const onRender = vi.fn<(hydrated: boolean) => void>();
+
+    const html = renderToString(createElement(Probe, { onRender }));
+
+    expect(onRender.mock.calls).toStrictEqual([[false]]);
+    expect(html).toContain('server');
+  });
+
+  it('is true on the first render when nothing is hydrating', () => {
+    const onRender = vi.fn<(hydrated: boolean) => void>();
+
+    const { container } = render(createElement(Probe, { onRender }));
+
+    // One render, already `true` — no fallback pass first.
+    expect(onRender.mock.calls).toStrictEqual([[true]]);
+    expect(container.textContent).toBe('client');
+  });
+
+  it('hydrates as false, then re-renders once as true, without a mismatch', () => {
+    const onRender = vi.fn<(hydrated: boolean) => void>();
+
+    const { container, onRecoverableError, root } = hydrateProbe(onRender);
+
+    expect(onRender.mock.calls).toStrictEqual([[false], [true]]);
+    expect(container.textContent).toBe('client');
+    expect(onRecoverableError).not.toHaveBeenCalled();
+
+    act(() => {
+      root?.unmount();
+    });
+  });
+
+  it('is true immediately for a component that mounts after hydration', () => {
+    const { root } = hydrateProbe(vi.fn());
+    const lateOnRender = vi.fn<(hydrated: boolean) => void>();
+
+    act(() => {
+      root?.render(
+        createElement(
+          Fragment,
+          null,
+          createElement(Probe, { onRender: vi.fn() }),
+          createElement(Probe, { onRender: lateOnRender }),
+        ),
+      );
+    });
+
+    // Mounted on a client-side update, long after hydration: it never sees
+    // `false`, which is what an effect-based version would render first.
+    expect(lateOnRender.mock.calls).toStrictEqual([[true]]);
+
+    act(() => {
+      root?.unmount();
+    });
+  });
+
+  it('stays true across re-renders', () => {
+    const { result, rerender } = renderHook(() => useHydrated());
+
+    rerender();
+
+    expect(result.current).toBe(true);
+  });
+});
