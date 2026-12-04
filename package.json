@@ -39,6 +39,10 @@
       "types": "./dist/use-hash.d.mts",
       "import": "./dist/use-hash.mjs"
     },
+    "./useHoverPrefetch": {
+      "types": "./dist/use-hover-prefetch.d.mts",
+      "import": "./dist/use-hover-prefetch.mjs"
+    },
     "./useIntersectionObserver": {
       "types": "./dist/use-intersection-observer.d.mts",
       "import": "./dist/use-intersection-observer.mjs"

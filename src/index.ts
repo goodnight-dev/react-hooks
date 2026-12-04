@@ -2,6 +2,8 @@ export type { DebouncedCallback } from './use-debounced-callback.js';
 export { useDebouncedCallback } from './use-debounced-callback.js';
 export { useDebouncedValue } from './use-debounced-value.js';
 export { useHash } from './use-hash.js';
+export type { HoverPrefetchHandlers } from './use-hover-prefetch.js';
+export { useHoverPrefetch } from './use-hover-prefetch.js';
 export { useIntersectionObserver } from './use-intersection-observer.js';
 export { useInterval } from './use-interval.js';
 export { useLocalStorage } from './use-local-storage.js';
