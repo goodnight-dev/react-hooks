@@ -1,5 +1,25 @@
 # @goodnight-dev/react-hooks
 
+## 0.15.0
+
+### Minor Changes
+
+- 94f4da3: Add `usePrevious(value)`: the value from before its most recent change, or
+  `undefined` until it first changes. Unrelated re-renders leave the answer alone,
+  so it reports the previous _value_, not the previous render's. It stores the
+  history in React state and records changes during render, the pattern the React
+  docs give for this. Unlike the common version that reads a ref during render, it
+  passes the React Compiler's lint rules and ignores renders that React abandons.
+  Values are compared with `Object.is`.
+
+### Patch Changes
+
+- c1f006e: Fix `useDebouncedValue` for function values. A function passed as `value` was
+  called as `useState`'s lazy initializer on the first render, and the next one
+  was called as a state updater when the debounce settled, so the hook returned
+  the function's result instead of the function. Both writes now wrap the value,
+  so a function is returned as-is and never called.
+
 ## 0.14.0
 
 ### Minor Changes
