@@ -4,11 +4,11 @@ import { useEffect, useRef, type RefObject } from 'react';
  * Keep a ref pointing at the latest `value`, synced after each commit.
  *
  * An **internal** building block for this package's timing utilities
- * (`useDebouncedCallback`, `useThrottledCallback`, `useInterval`, `useTimeout`).
- * Each needs a stable identity that nonetheless always sees the newest
- * `callback` (and `delay`) — exactly a ref whose `current` an effect keeps
- * current — so this collapses the `useRef` + sync-`useEffect` pair they would
- * otherwise each repeat.
+ * (`useDebouncedCallback`, `useThrottledCallback`, `useInterval`, `useTimeout`)
+ * and for `useClickOutside`. Each needs a stable identity that nonetheless
+ * always sees the newest `callback` (and `delay`) — exactly a ref whose
+ * `current` an effect keeps current — so this collapses the `useRef` +
+ * sync-`useEffect` pair they would otherwise each repeat.
  *
  * The sync runs in an effect (after commit), not during render: a concurrent
  * render can be discarded, so mutating a ref mid-render could leave it holding a

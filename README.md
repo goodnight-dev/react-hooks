@@ -34,10 +34,11 @@ Both are fully typed, ESM-only, and tree-shakable.
 
 ## API
 
-The hooks fall into two families: **subscriptions** that read state living
+The hooks fall into three families: **subscriptions** that read state living
 outside React through `useSyncExternalStore` — SSR-safe, never guessing a
-client-only value — and a few **pure utilities** that keep their own timers or
-state and read nothing outside React.
+client-only value — a few **pure utilities** that keep their own timers or state
+and read nothing outside React, and **interactions** that respond to what the
+user does through event handlers you spread onto your elements.
 
 ### Subscriptions
 
@@ -66,7 +67,13 @@ state and read nothing outside React.
 | `useInterval(fn, delay)`          | Runs a callback on an interval; a `null` delay pauses it.                           |
 | `useTimeout(fn, delay)`           | Runs a callback once after a delay; a `null` delay cancels it.                      |
 | `usePrevious(value)`              | Returns the value from before its last change (`undefined` until it first changes). |
-| `useHoverPrefetch(fn, delay?)`    | Prefetches once hover or focus rests on an element; returns handlers to spread.     |
+
+### Interactions
+
+| Hook                           | Description                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| `useClickOutside(fn)`          | Calls `fn` on a press outside the elements you spread it on; portals count as inside. |
+| `useHoverPrefetch(fn, delay?)` | Prefetches once hover or focus rests on an element; returns handlers to spread.       |
 
 ```tsx
 import { useLocalStorage, useTheme } from '@goodnight-dev/react-hooks';
@@ -110,6 +117,7 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-timeout.md`](./src/use-timeout.md),
 [`src/use-throttled-callback.md`](./src/use-throttled-callback.md),
 [`src/use-previous.md`](./src/use-previous.md),
+[`src/use-click-outside.md`](./src/use-click-outside.md),
 [`src/use-hover-prefetch.md`](./src/use-hover-prefetch.md),
 [`src/use-intersection-observer.md`](./src/use-intersection-observer.md), and
 [`src/use-resize-observer.md`](./src/use-resize-observer.md) for the design
@@ -121,7 +129,8 @@ rationale behind each.
 - Modern ESM only, React `>=19` peer dependency
 - SSR-safe and concurrent-safe: subscription hooks read external state through
   `useSyncExternalStore`, never guessing a client-only value on the server; the
-  rest are pure, SSR-trivial utilities
+  utilities and interactions read nothing outside React during render, so they
+  are SSR-trivial
 - Strictest practical linting + formatting (typescript-eslint
   `strictTypeChecked`, `eslint-plugin-react-hooks`, Prettier)
 - Importable as a whole or by tree-shakable subpath, per hook
@@ -137,7 +146,9 @@ This repo is opinionated about _how_ the code is written. See
   storage, sockets) is read through `useSyncExternalStore`, never `useEffect` +
   `useState`, so a server render never guesses a client-only value. The few pure
   utilities (debouncing, timers, `usePrevious`) have no external state to read —
-  they own their timers or state and are SSR-trivial.
+  they own their timers or state and are SSR-trivial. The interaction hooks
+  (`useClickOutside`, `useHoverPrefetch`) respond to events rather than read
+  state, and do nothing during render, so they are SSR-trivial too.
 - **Zero third-party runtime dependencies.** Installing this package adds
   nothing to your `node_modules` but our own code — React itself is a peer
   dependency.

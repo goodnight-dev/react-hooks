@@ -1,3 +1,5 @@
+export type { ClickOutsideHandlers } from './use-click-outside.js';
+export { useClickOutside } from './use-click-outside.js';
 export type { DebouncedCallback } from './use-debounced-callback.js';
 export { useDebouncedCallback } from './use-debounced-callback.js';
 export { useDebouncedValue } from './use-debounced-value.js';

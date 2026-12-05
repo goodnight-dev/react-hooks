@@ -1,7 +1,7 @@
 # `useLatestRef` (internal)
 
 > Keep a ref pointing at the latest value, synced after each commit — the shared
-> latest-ref primitive behind the timing utilities.
+> latest-ref primitive behind the timing utilities and `useClickOutside`.
 
 **Not exported.** This is an internal helper, deliberately kept off the public
 API; see "Why internal" below.
@@ -30,6 +30,10 @@ for debounce/throttle, the newest `delay`). That is exactly a ref whose
 goes from two `useRef`s and a combined sync effect to `useLatestRef(callback)`
 and `useLatestRef(delay)`.
 
+[`useClickOutside`](./use-click-outside.md) needs the same thing for an event
+listener: it attaches its document listeners once each time it is enabled, and
+every press calls the newest `onClickOutside` through the ref.
+
 Why this one:
 
 - **Synced in an effect, not during render.** Writing `ref.current = value` in
@@ -45,7 +49,8 @@ Why this one:
   _callback_ case, but not the _value_ case — debounce and throttle also need a
   latest `delay`, which is a value, not something to call. A ref is the more
   general primitive: it carries callbacks and plain values alike, which is why
-  it DRYs all four hooks rather than just their callbacks. See alternative #2.
+  it DRYs all four timing hooks rather than just their callbacks. See
+  alternative #2.
 
 ## Why internal
 
@@ -57,11 +62,13 @@ Exporting a latest-ref (or a `useEventCallback`) was considered and declined:
   reasonably write `<div>{ref.current}</div>` and get the _previous_ value — a
   subtle bug the internal contract rules out but a public API cannot.
 - **The name belongs to React's roadmap.** `useEventCallback` is the community
-  name for the stable-callback pattern React itself is shaping — the withdrawn
-  `useEvent` RFC, now the experimental, effects-scoped `useEffectEvent`. Minting
-  a competing public hook risks colliding with, or being obsoleted by, whatever
-  React standardizes. If a public primitive is ever wanted, the better move is
-  to re-export or thinly wrap React's once it stabilizes, not front-run it.
+  name for the stable-callback pattern React itself has been shaping — the
+  withdrawn `useEvent` RFC, which shipped in React 19.2 as the effects-scoped
+  `useEffectEvent`. Minting a competing public hook risks colliding with, or
+  being obsoleted by, what React standardizes. If a public primitive is ever
+  wanted, the better move is to re-export or thinly wrap React's, not front-run
+  it. (The package cannot build on `useEffectEvent` itself while its peer range
+  includes React 19.0 and 19.1.)
 
 Keeping it internal gets the DRY benefit with none of that exposure, and the
 change is a pure refactor — no public surface moves, so it ships as a patch.
@@ -85,8 +92,8 @@ const run = useEventCallback(callback); // stable fn that calls the latest callb
 
 - Reads a touch nicer at a call site that only needs the callback, but it does
   not help the `delay` value, so debounce and throttle would still hand-roll a
-  `delayRef`. The ref form is the common denominator across all four hooks, so
-  it removes more duplication. (And see "Why internal" for why the
+  `delayRef`. The ref form is the common denominator across all four timing
+  hooks, so it removes more duplication. (And see "Why internal" for why the
   `useEventCallback` _name_ is one to avoid shipping publicly anyway.)
 
 ## Gotchas

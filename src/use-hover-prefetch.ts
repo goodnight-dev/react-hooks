@@ -63,8 +63,8 @@ function prefersSaveData(): boolean {
  *   a timer. `prefetch` may be an inline closure — the latest one is always
  *   called.
  *
- * Like the other utilities, it reads no external state during render and
- * schedules nothing until an event fires, so it is SSR-safe as is.
+ * Like the utility it is built on, it reads no external state during render
+ * and schedules nothing until an event fires, so it is SSR-safe as is.
  *
  * Spread order matters: an `onFocus` (or other handler) of your own placed
  * after the spread replaces the hook's, and one placed before it is replaced.
