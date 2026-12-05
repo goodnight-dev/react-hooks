@@ -3,6 +3,7 @@ import { defineConfig } from 'tsdown';
 export default defineConfig({
   entry: [
     'src/index.ts',
+    'src/use-click-outside.ts',
     'src/use-debounced-callback.ts',
     'src/use-debounced-value.ts',
     'src/use-hash.ts',

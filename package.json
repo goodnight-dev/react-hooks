@@ -27,6 +27,10 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./useClickOutside": {
+      "types": "./dist/use-click-outside.d.mts",
+      "import": "./dist/use-click-outside.mjs"
+    },
     "./useDebouncedCallback": {
       "types": "./dist/use-debounced-callback.d.mts",
       "import": "./dist/use-debounced-callback.mjs"
