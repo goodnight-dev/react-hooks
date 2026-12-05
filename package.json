@@ -71,6 +71,10 @@
       "types": "./dist/use-page-visibility.d.mts",
       "import": "./dist/use-page-visibility.mjs"
     },
+    "./usePrevious": {
+      "types": "./dist/use-previous.d.mts",
+      "import": "./dist/use-previous.mjs"
+    },
     "./useResizeObserver": {
       "types": "./dist/use-resize-observer.d.mts",
       "import": "./dist/use-resize-observer.mjs"
