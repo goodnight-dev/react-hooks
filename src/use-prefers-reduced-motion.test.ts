@@ -1,0 +1,165 @@
+import { act, cleanup, render, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { usePrefersReducedMotion } from './use-prefers-reduced-motion.js';
+
+type ChangeListener = (event: MediaQueryListEvent) => void;
+
+const REDUCE = '(prefers-reduced-motion: reduce)';
+
+// jsdom does not implement matchMedia. This stands in a minimal
+// `MediaQueryList` that matches only the reduce query (any other query string,
+// such as `(prefers-reduced-motion: no-preference)`, never matches), plus a
+// `fireChange` that simulates the user flipping the OS setting.
+function mockMatchMedia(prefersReduced: boolean) {
+  let matches = prefersReduced;
+  const listeners = new Set<ChangeListener>();
+
+  const matchMedia = vi.fn(
+    (query: string): MediaQueryList =>
+      ({
+        get matches() {
+          return query === REDUCE && matches;
+        },
+        addEventListener: (_type: 'change', handler: ChangeListener): void => {
+          listeners.add(handler);
+        },
+        removeEventListener: (
+          _type: 'change',
+          handler: ChangeListener,
+        ): void => {
+          listeners.delete(handler);
+        },
+      }) as unknown as MediaQueryList,
+  );
+  window.matchMedia = matchMedia;
+
+  return {
+    matchMedia,
+    fireChange: (next: boolean): void => {
+      matches = next;
+      for (const handler of listeners) {
+        handler({ matches: next } as MediaQueryListEvent);
+      }
+    },
+    listenerCount: (): number => listeners.size,
+  };
+}
+
+// Reports the hook's value on every render and renders what a consumer would:
+// motion only once the answer is `false`.
+function Probe({
+  onRender,
+}: {
+  readonly onRender: (prefersReducedMotion: boolean | undefined) => void;
+}) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  onRender(prefersReducedMotion);
+  return createElement(
+    'span',
+    null,
+    prefersReducedMotion === false ? 'animated' : 'still',
+  );
+}
+
+describe('usePrefersReducedMotion', () => {
+  afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+  });
+
+  it('is true when the user prefers reduced motion', () => {
+    const { matchMedia } = mockMatchMedia(true);
+
+    const { result } = renderHook(() => usePrefersReducedMotion());
+
+    expect(result.current).toBe(true);
+    expect(matchMedia).toHaveBeenCalledWith(REDUCE);
+  });
+
+  it('is false when the user has not asked for reduced motion', () => {
+    mockMatchMedia(false);
+
+    const { result } = renderHook(() => usePrefersReducedMotion());
+
+    expect(result.current).toBe(false);
+  });
+
+  it('updates when the user changes the setting', () => {
+    const { fireChange } = mockMatchMedia(false);
+    const { result } = renderHook(() => usePrefersReducedMotion());
+
+    act(() => {
+      fireChange(true);
+    });
+    expect(result.current).toBe(true);
+
+    act(() => {
+      fireChange(false);
+    });
+    expect(result.current).toBe(false);
+  });
+
+  it('stops listening after unmount', () => {
+    const { listenerCount } = mockMatchMedia(false);
+    const { unmount } = renderHook(() => usePrefersReducedMotion());
+    expect(listenerCount()).toBe(1);
+
+    unmount();
+
+    expect(listenerCount()).toBe(0);
+  });
+
+  it('is known on the first render when nothing is hydrating', () => {
+    mockMatchMedia(false);
+    const onRender = vi.fn<(value: boolean | undefined) => void>();
+
+    render(createElement(Probe, { onRender }));
+
+    // A client-only render reads the setting straight away: one render, no
+    // `undefined` pass first (an effect-based version would render twice).
+    expect(onRender.mock.calls).toStrictEqual([[false]]);
+  });
+
+  it('is undefined during server rendering, so the server renders no motion', () => {
+    mockMatchMedia(false);
+    const onRender = vi.fn<(value: boolean | undefined) => void>();
+
+    const html = renderToString(createElement(Probe, { onRender }));
+
+    expect(onRender.mock.calls).toStrictEqual([[undefined]]);
+    expect(html).toContain('still');
+  });
+
+  it('hydrates as undefined, then re-renders with the real setting, without a mismatch', () => {
+    mockMatchMedia(false);
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(
+      createElement(Probe, { onRender: vi.fn() }),
+    );
+    document.body.appendChild(container);
+    const onRender = vi.fn<(value: boolean | undefined) => void>();
+    const onRecoverableError = vi.fn();
+    let root: Root | undefined;
+
+    act(() => {
+      root = hydrateRoot(container, createElement(Probe, { onRender }), {
+        onRecoverableError,
+      });
+    });
+
+    // The hydration render reproduces the server's still markup; motion
+    // starts only once the client has read `false`.
+    expect(onRender.mock.calls).toStrictEqual([[undefined], [false]]);
+    expect(container.textContent).toBe('animated');
+    expect(onRecoverableError).not.toHaveBeenCalled();
+
+    act(() => {
+      root?.unmount();
+    });
+  });
+});

@@ -11,6 +11,7 @@ export { useLocalStorage } from './use-local-storage.js';
 export { useMediaQuery } from './use-media-query.js';
 export { useOnlineStatus } from './use-online-status.js';
 export { usePageVisibility } from './use-page-visibility.js';
+export { usePrefersReducedMotion } from './use-prefers-reduced-motion.js';
 export { usePrevious } from './use-previous.js';
 export type { ElementSize } from './use-resize-observer.js';
 export { useResizeObserver } from './use-resize-observer.js';

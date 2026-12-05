@@ -71,6 +71,10 @@
       "types": "./dist/use-page-visibility.d.mts",
       "import": "./dist/use-page-visibility.mjs"
     },
+    "./usePrefersReducedMotion": {
+      "types": "./dist/use-prefers-reduced-motion.d.mts",
+      "import": "./dist/use-prefers-reduced-motion.mjs"
+    },
     "./usePrevious": {
       "types": "./dist/use-previous.d.mts",
       "import": "./dist/use-previous.mjs"

@@ -20,6 +20,7 @@ describe('package entry point', () => {
       'useMediaQuery',
       'useOnlineStatus',
       'usePageVisibility',
+      'usePrefersReducedMotion',
       'usePrevious',
       'useResizeObserver',
       'useTheme',
