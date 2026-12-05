@@ -51,4 +51,40 @@ describe('useDebouncedValue', () => {
 
     expect(result.current).toBe('c');
   });
+
+  it('returns a function value as-is, never calling it', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ value }) => useDebouncedValue(value, 200),
+      { initialProps: { value: first } },
+    );
+    expect(result.current).toBe(first);
+
+    rerender({ value: second });
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+
+    // React calls a bare function passed to `useState` as a lazy initializer,
+    // and one passed to a state setter as an updater. Neither may happen here.
+    expect(result.current).toBe(second);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).not.toHaveBeenCalled();
+  });
+
+  it('does not re-render when the settled value is already current', () => {
+    const onRender = vi.fn();
+    renderHook(() => {
+      onRender();
+      return useDebouncedValue('a', 200);
+    });
+
+    // The mount effect schedules a set to the same value; React skips it.
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+
+    expect(onRender).toHaveBeenCalledTimes(1);
+  });
 });
