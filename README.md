@@ -36,7 +36,8 @@ Both are fully typed, ESM-only, and tree-shakable.
 
 The hooks fall into two families: **subscriptions** that read state living
 outside React through `useSyncExternalStore` — SSR-safe, never guessing a
-client-only value — and a few **pure utilities** that own their own timing.
+client-only value — and a few **pure utilities** that keep their own timers or
+state and read nothing outside React.
 
 ### Subscriptions
 
@@ -63,6 +64,7 @@ client-only value — and a few **pure utilities** that own their own timing.
 | `useThrottledCallback(fn, delay)` | Rate-limits a callback to once per interval (leading + trailing), with `.cancel()`. |
 | `useInterval(fn, delay)`          | Runs a callback on an interval; a `null` delay pauses it.                           |
 | `useTimeout(fn, delay)`           | Runs a callback once after a delay; a `null` delay cancels it.                      |
+| `usePrevious(value)`              | Returns the value from before its last change (`undefined` until it first changes). |
 | `useHoverPrefetch(fn, delay?)`    | Prefetches once hover or focus rests on an element; returns handlers to spread.     |
 
 ```tsx
@@ -105,6 +107,7 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-interval.md`](./src/use-interval.md),
 [`src/use-timeout.md`](./src/use-timeout.md),
 [`src/use-throttled-callback.md`](./src/use-throttled-callback.md),
+[`src/use-previous.md`](./src/use-previous.md),
 [`src/use-hover-prefetch.md`](./src/use-hover-prefetch.md),
 [`src/use-intersection-observer.md`](./src/use-intersection-observer.md), and
 [`src/use-resize-observer.md`](./src/use-resize-observer.md) for the design
@@ -131,8 +134,8 @@ This repo is opinionated about _how_ the code is written. See
 - **SSR-safe and concurrent-safe by default.** External state (browser APIs,
   storage, sockets) is read through `useSyncExternalStore`, never `useEffect` +
   `useState`, so a server render never guesses a client-only value. The few pure
-  utilities (debouncing) have no external state to read — they own their timers
-  and are SSR-trivial.
+  utilities (debouncing, timers, `usePrevious`) have no external state to read —
+  they own their timers or state and are SSR-trivial.
 - **Zero third-party runtime dependencies.** Installing this package adds
   nothing to your `node_modules` but our own code — React itself is a peer
   dependency.
