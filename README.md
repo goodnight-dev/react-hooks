@@ -46,6 +46,7 @@ user does through event handlers you spread onto your elements.
 | -------------------------------- | --------------------------------------------------------------------------------------------- |
 | `useTheme()`                     | Reads the OS `prefers-color-scheme`, live-updating on change.                                 |
 | `useMediaQuery(query)`           | Reads any CSS media query (`matchMedia`), live-updating — the primitive behind `useTheme`.    |
+| `usePrefersReducedMotion()`      | Reads the OS reduce-motion setting (`prefers-reduced-motion`); treat `undefined` as `true`.   |
 | `useLocalStorage(key, initial)`  | Reads and writes a JSON-serializable value in `localStorage`, syncing across tabs.            |
 | `useWindowSize()`                | Reads the viewport `width` / `height`, live-updating on resize.                               |
 | `useWindowScroll()`              | Reads the window scroll offset (`x` / `y`), live-updating on scroll.                          |
@@ -102,6 +103,7 @@ function App() {
 
 See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-media-query.md`](./src/use-media-query.md),
+[`src/use-prefers-reduced-motion.md`](./src/use-prefers-reduced-motion.md),
 [`src/use-local-storage.md`](./src/use-local-storage.md),
 [`src/use-window-size.md`](./src/use-window-size.md),
 [`src/use-window-scroll.md`](./src/use-window-scroll.md),

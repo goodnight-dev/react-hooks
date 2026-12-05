@@ -1,6 +1,6 @@
 {
   "name": "@goodnight-dev/react-hooks",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Small, strict, tree-shakeable React hooks — the ones you end up writing in every project, packaged the right way.",
   "keywords": [
     "react",
@@ -74,6 +74,10 @@
     "./usePageVisibility": {
       "types": "./dist/use-page-visibility.d.mts",
       "import": "./dist/use-page-visibility.mjs"
+    },
+    "./usePrefersReducedMotion": {
+      "types": "./dist/use-prefers-reduced-motion.d.mts",
+      "import": "./dist/use-prefers-reduced-motion.mjs"
     },
     "./usePrevious": {
       "types": "./dist/use-previous.d.mts",
