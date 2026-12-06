@@ -7,10 +7,10 @@
 // Node-version-specific flags, install a minimal in-memory polyfill whenever
 // `window.localStorage` isn't actually usable, so the test suite doesn't
 // depend on this interaction at all.
-// `window.localStorage` is typed as always present and functional — this
-// check exists precisely because that static type can lie at runtime in the
-// environment described above.
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+/* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition --
+ * `window.localStorage` is typed as always present and functional — this
+ * check exists precisely because that static type can lie at runtime in the
+ * environment described above. */
 if (typeof window.localStorage?.clear !== 'function') {
   const store = new Map<string, string>();
 
