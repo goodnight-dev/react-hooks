@@ -1,5 +1,6 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
+import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import functional from 'eslint-plugin-functional';
 import perfectionist from 'eslint-plugin-perfectionist';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -21,6 +22,17 @@ export default tseslint.config(
     },
   },
   eslint.configs.recommended,
+  // Keep each disable directive narrow: it names the rules it turns off, a
+  // block `eslint-disable` has a matching `eslint-enable`, and none repeats
+  // another.
+  comments.recommended,
+  {
+    // Every directive comment also says why, after ` -- `, so a reviewer can
+    // judge the exception and a later edit can tell when it no longer applies.
+    rules: {
+      '@eslint-community/eslint-comments/require-description': 'error',
+    },
+  },
   {
     files: ['**/*.ts'],
     extends: [
