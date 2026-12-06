@@ -80,11 +80,13 @@ A consumer who imports one hook must bundle only that hook — never its sibling
 
 `eslint-plugin-react-hooks` (`recommended`) runs as part of `pnpm lint` and
 `pnpm check`, so a hook that violates the Rules of Hooks or has an incomplete
-dependency array fails CI rather than shipping a subtle bug. Hooks that return
-non-primitive values (objects, arrays, callbacks) should keep the reference
-stable across renders where a consumer would reasonably depend on it — memoize
-with `useMemo` / `useCallback` rather than returning a new identity on every
-render.
+dependency array fails CI rather than shipping a subtle bug. The preset ships
+`exhaustive-deps` and two React Compiler rules as warnings; `eslint.config.js`
+raises them to errors, and `pnpm lint` and the pre-commit hook fail on any
+warning (`--max-warnings 0`). Hooks that return non-primitive values (objects,
+arrays, callbacks) should keep the reference stable across renders where a
+consumer would reasonably depend on it — memoize with `useMemo` / `useCallback`
+rather than returning a new identity on every render.
 
 ### 6. Immutable public shapes
 

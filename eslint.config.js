@@ -10,6 +10,16 @@ export default tseslint.config(
   {
     ignores: ['**/dist/**', '**/coverage/**', '**/docs/api/**', '**/.tmp/**'],
   },
+  {
+    // By default ESLint only warns about an `eslint-disable` that suppresses
+    // nothing, and says nothing about an inline `/* eslint ... */` comment that
+    // sets a rule to the severity and options it already has. Make both
+    // errors, so a directive does not outlive the code it was written for.
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+  },
   eslint.configs.recommended,
   {
     files: ['**/*.ts'],
@@ -26,6 +36,17 @@ export default tseslint.config(
       },
     },
     rules: {
+      // `reactHooks.configs.flat.recommended` ships these three as warnings,
+      // unlike the rest of its rules. `--max-warnings 0` (package.json,
+      // lefthook.yml) fails a lint run on any warning, but only a run that
+      // passes the flag: an editor shows a warning as advisory, and
+      // `eslint --quiet` skips warning-level rules entirely. As errors, a
+      // missing effect dependency (`exhaustive-deps`), a library that defeats
+      // memoization (`incompatible-library`), or syntax the React Compiler
+      // cannot handle (`unsupported-syntax`) fails every run.
+      'react-hooks/exhaustive-deps': 'error',
+      'react-hooks/incompatible-library': 'error',
+      'react-hooks/unsupported-syntax': 'error',
       // Keep the barrel (`src/index.ts`) and any named exports alphabetised, so
       // a re-export lands in a deterministic place. Both are autofixable
       // (`eslint --fix`).

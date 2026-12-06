@@ -15,5 +15,6 @@ pre-commit:
       stage_fixed: true
     - name: lint
       glob: '*.{ts,js,mjs,cjs}'
-      run: pnpm exec eslint --fix {staged_files}
+      run:
+        pnpm exec eslint --max-warnings 0 --no-warn-ignored --fix {staged_files}
       stage_fixed: true
