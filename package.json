@@ -71,6 +71,10 @@
       "types": "./dist/use-media-query.d.mts",
       "import": "./dist/use-media-query.mjs"
     },
+    "./useNow": {
+      "types": "./dist/use-now.d.mts",
+      "import": "./dist/use-now.mjs"
+    },
     "./useOnlineStatus": {
       "types": "./dist/use-online-status.d.mts",
       "import": "./dist/use-online-status.mjs"

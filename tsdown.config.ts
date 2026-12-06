@@ -14,6 +14,7 @@ export default defineConfig({
     'src/use-interval.ts',
     'src/use-local-storage.ts',
     'src/use-media-query.ts',
+    'src/use-now.ts',
     'src/use-online-status.ts',
     'src/use-page-visibility.ts',
     'src/use-prefers-reduced-motion.ts',
