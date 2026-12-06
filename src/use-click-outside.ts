@@ -43,9 +43,10 @@ export interface ClickOutsideHandlers {
  *   lifetime, and `onClickOutside` may be an inline closure: the latest one is
  *   always called.
  *
- * Keyboard users cannot click outside, so pair it with an Escape handler. Like
- * {@link useHoverPrefetch}, it reads nothing during render and attaches its
- * listeners in an effect, so it is SSR-safe as is.
+ * Keyboard users cannot click outside, so pair it with {@link useCloseRequest},
+ * which closes on Escape. Like {@link useHoverPrefetch}, it reads nothing
+ * during render and attaches its listeners in an effect, so it is SSR-safe as
+ * is.
  *
  * Spread order matters: an `onPointerDownCapture` of your own placed after the
  * spread replaces the hook's, and one placed before it is replaced. To keep
