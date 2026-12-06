@@ -1,6 +1,7 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
+import vitest from '@vitest/eslint-plugin';
 import functional from 'eslint-plugin-functional';
 import perfectionist from 'eslint-plugin-perfectionist';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -93,6 +94,30 @@ export default tseslint.config(
     files: ['**/*.{js,cjs,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['**/*.test.ts'],
+    extends: [vitest.configs.recommended],
+    rules: {
+      // Vitest rejects `.only` when it runs in CI, but a `.skip` passes there
+      // as quietly as it does locally, and the preset only warns about it.
+      // Fail both, so a focused or disabled test cannot merge.
+      'vitest/no-disabled-tests': 'error',
+      'vitest/no-focused-tests': 'error',
+      // A test without an assertion passes whatever the code does. Count
+      // Vitest's `expectTypeOf` as an assertion alongside `expect` and
+      // `assert`.
+      'vitest/expect-expect': [
+        'error',
+        { assertFunctionNames: ['assert', 'expect', 'expectTypeOf'] },
+      ],
+      // One test function everywhere: `it`, which the suite already uses at
+      // the top level and inside `describe`.
+      'vitest/consistent-test-it': [
+        'error',
+        { fn: 'it', withinDescribe: 'it' },
+      ],
+    },
   },
   {
     // Ban lingering work-in-progress markers everywhere, so a half-wired hook
