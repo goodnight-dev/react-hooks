@@ -1,20 +1,41 @@
 # Git hooks, managed by lefthook (https://lefthook.dev).
 # Registered automatically by the `prepare` script on `pnpm install`.
 
+# Standard glob semantics: `*` stays within one directory and `**/` matches any
+# depth, the root included. Under lefthook's default matcher `*` also crosses
+# `/`, and `**/*.ts` skips files at the root.
+glob_matcher: doublestar
+
 commit-msg:
   jobs:
     - name: commitlint
       run: pnpm exec commitlint --edit {1}
 
 pre-commit:
-  parallel: true
+  # One job at a time, in order, stopping at the first failure. Both jobs
+  # rewrite the staged files and re-stage them (`stage_fixed`), so side by side
+  # one could overwrite or drop the other's edits. ESLint runs first and
+  # Prettier last, so the committed formatting is always Prettier's.
+  piped: true
+  # pnpm writes the lockfile; neither job should rewrite or re-stage it.
+  exclude:
+    - pnpm-lock.yaml
   jobs:
-    - name: format
-      glob: '*.{ts,js,mjs,cjs,json,md,yml,yaml}'
-      run: pnpm exec prettier --write {staged_files}
-      stage_fixed: true
     - name: lint
-      glob: '*.{ts,js,mjs,cjs}'
+      glob: '**/*.{ts,js,mjs,cjs}'
       run:
         pnpm exec eslint --max-warnings 0 --no-warn-ignored --fix {staged_files}
       stage_fixed: true
+    - name: format
+      glob: '**/*.{ts,js,mjs,cjs,json,md,yml,yaml}'
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+
+pre-push:
+  jobs:
+    # The pre-commit jobs see only the staged files, and ESLint does not report
+    # type errors, so a commit can break the types of a file it never touched.
+    # Run the full check (format, lint, build, typecheck, tests, package
+    # exports) before anything is pushed.
+    - name: check
+      run: pnpm check

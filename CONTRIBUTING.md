@@ -258,7 +258,10 @@ chore(repo): bump dev dependencies
 > below). Rationale:
 > [docs/adr/0001-versioning-and-commit-conventions.md](./docs/adr/0001-versioning-and-commit-conventions.md).
 
-The `pre-commit` hook also runs Prettier and ESLint (`--fix`) on staged files.
+The `pre-commit` hook also runs ESLint (`--fix`) and then Prettier on the staged
+files, and the `pre-push` hook runs `pnpm check`, which catches what a
+staged-files lint cannot, such as a type error in a file the commit did not
+touch.
 
 ## Versioning & releases
 
