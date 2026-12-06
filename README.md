@@ -38,7 +38,8 @@ The hooks fall into three families: **subscriptions** that read state living
 outside React through `useSyncExternalStore` — SSR-safe, never guessing a
 client-only value — a few **pure utilities** that keep their own timers or state
 and read nothing outside React, and **interactions** that respond to what the
-user does through event handlers you spread onto your elements.
+user does, through event handlers you spread onto your elements or a function
+you call from your own.
 
 ### Subscriptions
 
@@ -73,6 +74,7 @@ user does through event handlers you spread onto your elements.
 | Hook                           | Description                                                                           |
 | ------------------------------ | ------------------------------------------------------------------------------------- |
 | `useClickOutside(fn)`          | Calls `fn` on a press outside the elements you spread it on; portals count as inside. |
+| `useCopyToClipboard(opts?)`    | Copies text to the clipboard; returns `[status, copy]` for a "Copied!" label.         |
 | `useHoverPrefetch(fn, delay?)` | Prefetches once hover or focus rests on an element; returns handlers to spread.       |
 
 ```tsx
@@ -118,6 +120,7 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-throttled-callback.md`](./src/use-throttled-callback.md),
 [`src/use-previous.md`](./src/use-previous.md),
 [`src/use-click-outside.md`](./src/use-click-outside.md),
+[`src/use-copy-to-clipboard.md`](./src/use-copy-to-clipboard.md),
 [`src/use-hover-prefetch.md`](./src/use-hover-prefetch.md),
 [`src/use-intersection-observer.md`](./src/use-intersection-observer.md), and
 [`src/use-resize-observer.md`](./src/use-resize-observer.md) for the design
@@ -147,8 +150,9 @@ This repo is opinionated about _how_ the code is written. See
   `useState`, so a server render never guesses a client-only value. The few pure
   utilities (debouncing, timers, `usePrevious`) have no external state to read —
   they own their timers or state and are SSR-trivial. The interaction hooks
-  (`useClickOutside`, `useHoverPrefetch`) respond to events rather than read
-  state, and do nothing during render, so they are SSR-trivial too.
+  (`useClickOutside`, `useCopyToClipboard`, `useHoverPrefetch`) respond to
+  events rather than read external state, and do nothing during render, so they
+  are SSR-trivial too.
 - **Zero third-party runtime dependencies.** Installing this package adds
   nothing to your `node_modules` but our own code — React itself is a peer
   dependency.

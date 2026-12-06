@@ -59,9 +59,9 @@ export function useClickOutside(
 
 The package's second interaction hook, after
 [`useHoverPrefetch`](./use-hover-prefetch.md), and the one that gives the README
-its third family, Interactions: hooks that respond to what the user does through
-event handlers spread onto their elements. Like `useHoverPrefetch`, it holds no
-state and reads nothing during render.
+its third family, Interactions: hooks that respond to what the user does. Like
+`useHoverPrefetch`, it works through event handlers spread onto the user's
+elements, holds no state, and reads nothing during render.
 
 Every menu, popover, and dropdown needs this, and most versions in the wild
 check DOM containment against a ref. The interesting decisions are what counts
