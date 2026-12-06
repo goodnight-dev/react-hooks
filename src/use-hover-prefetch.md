@@ -35,7 +35,9 @@ it neither reads an external store (the Subscriptions family) nor exposes a bare
 timing primitive. Underneath, it _is_ a utility — a debounced call plus its
 `cancel()` — so it was listed with the Utilities until a second interaction
 hook, [`useClickOutside`](./use-click-outside.md), arrived. The two now share
-the README's Interactions family; one hook alone did not earn a family.
+the README's Interactions family with
+[`useCopyToClipboard`](./use-copy-to-clipboard.md); one hook alone did not earn
+a family.
 
 It started life in a production app, warming TanStack Query caches from
 navigation links and list cards, and was cleaned up to this package's standards

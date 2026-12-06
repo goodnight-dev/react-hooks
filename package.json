@@ -31,6 +31,10 @@
       "types": "./dist/use-click-outside.d.mts",
       "import": "./dist/use-click-outside.mjs"
     },
+    "./useCopyToClipboard": {
+      "types": "./dist/use-copy-to-clipboard.d.mts",
+      "import": "./dist/use-copy-to-clipboard.mjs"
+    },
     "./useDebouncedCallback": {
       "types": "./dist/use-debounced-callback.d.mts",
       "import": "./dist/use-debounced-callback.mjs"
