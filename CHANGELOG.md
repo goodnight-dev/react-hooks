@@ -1,5 +1,26 @@
 # @goodnight-dev/react-hooks
 
+## 0.19.0
+
+### Minor Changes
+
+- e8b31af: Add `useCloseRequest(onCloseRequest)`: calls `onCloseRequest` when the user asks
+  to close whatever is on top, with Escape on a keyboard or the back gesture on
+  Android. It uses the browser's `CloseWatcher` where there is one, sharing the
+  browser's order with native modal dialogs and popovers, and listens for Escape
+  itself elsewhere. Each request goes to the most recently enabled hook, so one
+  Escape closes a menu inside a dialog and leaves the dialog open. An Escape that
+  another handler canceled is not a request, and without `CloseWatcher`, neither
+  is one that belongs to an IME composition. `undefined` disables it. Pairs with
+  `useClickOutside`.
+- 26d32c5: Add `useNow(interval)`: reads the current time through `useSyncExternalStore`,
+  floored to a multiple of `interval` and updated on each boundary (on the second
+  for `1000`, on the minute for `60_000`). It is `undefined` on the server and
+  during hydration, so a server-rendered time can never mismatch the client's.
+  Every reader of an interval shares one timer and updates in the same render, the
+  clock ticks at once when a hidden page is shown again, and an `interval` that is
+  not a positive, finite number throws a `RangeError`.
+
 ## 0.18.0
 
 ### Minor Changes
