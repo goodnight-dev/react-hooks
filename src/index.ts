@@ -16,6 +16,7 @@ export { useIntersectionObserver } from './use-intersection-observer.js';
 export { useInterval } from './use-interval.js';
 export { useLocalStorage } from './use-local-storage.js';
 export { useMediaQuery } from './use-media-query.js';
+export { useNow } from './use-now.js';
 export { useOnlineStatus } from './use-online-status.js';
 export { usePageVisibility } from './use-page-visibility.js';
 export { usePrefersReducedMotion } from './use-prefers-reduced-motion.js';

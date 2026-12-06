@@ -20,6 +20,7 @@ describe('package entry point', () => {
       'useInterval',
       'useLocalStorage',
       'useMediaQuery',
+      'useNow',
       'useOnlineStatus',
       'usePageVisibility',
       'usePrefersReducedMotion',
