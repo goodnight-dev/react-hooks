@@ -31,6 +31,10 @@
       "types": "./dist/use-click-outside.d.mts",
       "import": "./dist/use-click-outside.mjs"
     },
+    "./useCloseRequest": {
+      "types": "./dist/use-close-request.d.mts",
+      "import": "./dist/use-close-request.mjs"
+    },
     "./useCopyToClipboard": {
       "types": "./dist/use-copy-to-clipboard.d.mts",
       "import": "./dist/use-copy-to-clipboard.mjs"

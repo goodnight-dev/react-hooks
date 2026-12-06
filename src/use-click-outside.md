@@ -228,9 +228,9 @@ return <div ref={panelRef}>…</div>;
   outside: its press closes the panel on `pointerdown`, then its own `onClick`
   opens it again. The tests build that menu the recommended way.
 - **Keyboard users cannot click outside.** Dismissal on Escape is a separate
-  job: pair the hook with an Escape handler. Whether focus leaving the panel
-  should close it depends on the widget (a menu closes; a modal dialog traps
-  focus instead).
+  job: pair the hook with [`useCloseRequest`](./use-close-request.md). Whether
+  focus leaving the panel should close it depends on the widget (a menu closes;
+  a modal dialog traps focus instead).
 - **A press outside that stops propagation does not dismiss.** The document
   listener runs in the bubble phase so that presses inside are already marked
   (alternative #4). If a handler outside calls `stopPropagation()` on
