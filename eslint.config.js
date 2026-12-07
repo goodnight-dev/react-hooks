@@ -10,7 +10,16 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/coverage/**', '**/docs/api/**', '**/.tmp/**'],
+    ignores: [
+      '**/dist/**',
+      '**/coverage/**',
+      '**/docs/api/**',
+      // Local working folders: ESLint reads no ignore file, and `.claude/`
+      // holds full copies of the repository in agent worktrees.
+      '.claude/',
+      '.planning/',
+      '**/.tmp/**',
+    ],
   },
   {
     // By default ESLint only warns about an `eslint-disable` that suppresses
