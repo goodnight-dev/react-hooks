@@ -217,15 +217,17 @@ fires once, on merge to `main`.
    to catch by hand.
 2. `pnpm check` must pass locally before you open the PR; CI re-runs it across
    the full Node matrix (see [`ci.yml`](.github/workflows/ci.yml)).
-3. **Merge with rebase** once CI is green and the PR is approved — the default
-   and preferred method here, matching
-   [`@goodnight-dev/utils`](https://github.com/goodnight-dev/utils). It replays
-   your commits onto `main` individually rather than collapsing them into a
-   merge or squash commit, keeping a linear, readable history where each commit
-   still stands on its own.
+3. **Merge with a merge commit** once CI is green and the PR is approved — the
+   only method this repository allows. Every commit on the branch lands on
+   `main` as it is, so make each one clean and self-contained before the merge;
+   `git log --first-parent main` still lists one merge per pull request.
 
-`main` is protected by a repository ruleset: required status checks, linear
-history, and pull requests are enforced technically, not just by convention.
+`main` is protected by a repository ruleset, enforced technically rather than by
+convention: changes arrive through pull requests merged with a merge commit,
+every commit is signed (GitHub shows it as **Verified**; see
+[Signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)),
+every CI check passes on a branch that is up to date with `main`, and every
+review thread is resolved. The ruleset has no bypass.
 
 ## Commit conventions
 
