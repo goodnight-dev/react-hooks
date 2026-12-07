@@ -9,6 +9,7 @@ coverage/
 # TypeDoc output
 docs/api/
 
-# Local working directories (session notes, scratch output)
+# Local working folders: agent worktrees and settings, notes, drafts
+.claude/
 .planning/
 .tmp/
