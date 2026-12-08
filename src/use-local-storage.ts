@@ -109,8 +109,10 @@ export function useLocalStorage<T>(
       try {
         window.localStorage.setItem(key, JSON.stringify(resolved));
       } catch (error) {
-        // A failed write must not look like a successful one — report it
-        // rather than silently continuing as if the value persisted.
+        /* eslint-disable-next-line no-console --
+         * A failed write must not look like a successful one, so it is
+         * reported rather than swallowed (use-local-storage.md), and the
+         * console is where a developer will see it. */
         console.warn(
           `useLocalStorage: failed to persist "${key}" to localStorage`,
           error,

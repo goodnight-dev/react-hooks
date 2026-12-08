@@ -69,6 +69,67 @@ export default tseslint.config(
     },
   },
   {
+    // Stricter core rules, for every file. Most catch code that reads one way
+    // and runs another: `==`, implicit coercion, a reassigned parameter, a
+    // value returned from a Promise executor or a constructor, `parseInt`
+    // without a radix, a regular expression without the `u` flag. The rest
+    // keep one way to write a thing: shorthand, template literals, `**`,
+    // `Object.hasOwn`, logical assignment. typescript-eslint extends four of
+    // them for TypeScript files, below.
+    rules: {
+      'consistent-return': 'error',
+      'default-case-last': 'error',
+      'default-param-last': 'error',
+      eqeqeq: ['error', 'always'],
+      'logical-assignment-operators': [
+        'error',
+        'always',
+        { enforceForIfStatements: true },
+      ],
+      // Awaits in a loop run one at a time, which is usually an accident.
+      // Where one at a time is the point (ordered steps, a rate limit), the
+      // loop goes through one small, named helper whose body carries the
+      // single reasoned override, so each call site says that order matters.
+      'no-await-in-loop': 'error',
+      'no-caller': 'error',
+      // The console is for a deliberate message, made with an override and
+      // its reason at the call, never for leftover debugging.
+      'no-console': 'error',
+      'no-constructor-return': 'error',
+      'no-else-return': ['error', { allowElseIf: false }],
+      'no-extend-native': 'error',
+      'no-implicit-coercion': 'error',
+      'no-lonely-if': 'error',
+      'no-loop-func': 'error',
+      'no-nested-ternary': 'error',
+      'no-new-wrappers': 'error',
+      'no-param-reassign': ['error', { props: true }],
+      'no-promise-executor-return': 'error',
+      'no-proto': 'error',
+      'no-return-assign': ['error', 'always'],
+      'no-self-compare': 'error',
+      'no-sequences': 'error',
+      'no-shadow': 'error',
+      'no-template-curly-in-string': 'error',
+      'no-unmodified-loop-condition': 'error',
+      'no-unneeded-ternary': ['error', { defaultAssignment: false }],
+      'no-unreachable-loop': 'error',
+      'no-useless-computed-key': 'error',
+      'no-useless-concat': 'error',
+      'no-useless-rename': 'error',
+      'no-useless-return': 'error',
+      'object-shorthand': 'error',
+      'prefer-exponentiation-operator': 'error',
+      'prefer-object-has-own': 'error',
+      'prefer-object-spread': 'error',
+      'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
+      'prefer-template': 'error',
+      radix: 'error',
+      'require-unicode-regexp': 'error',
+      'symbol-description': 'error',
+    },
+  },
+  {
     extends: [
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,
@@ -117,6 +178,50 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'error',
       'react-hooks/incompatible-library': 'error',
       'react-hooks/unsupported-syntax': 'error',
+    },
+  },
+  {
+    // Type-aware rules beyond the two presets above. A condition takes a
+    // boolean, not a string, number or object read as truthy. A `switch` over
+    // a union names every member, with no `default` to hide a new one, and a
+    // `switch` over anything else has a `default`. An exported function
+    // declares its types, a function that returns a promise is `async`, and
+    // type-only imports and exports say so. typescript-eslint's versions of
+    // four core rules replace them here, since they understand TypeScript: a
+    // `void` function's bare `return`, optional parameters, names that exist
+    // only as types.
+    files: ['**/*.ts'],
+    rules: {
+      '@typescript-eslint/consistent-return': 'error',
+      '@typescript-eslint/consistent-type-exports': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/default-param-last': 'error',
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
+      '@typescript-eslint/method-signature-style': 'error',
+      '@typescript-eslint/no-import-type-side-effects': 'error',
+      '@typescript-eslint/no-loop-func': 'error',
+      '@typescript-eslint/no-shadow': 'error',
+      '@typescript-eslint/no-unnecessary-qualifier': 'error',
+      '@typescript-eslint/no-useless-empty-export': 'error',
+      '@typescript-eslint/prefer-readonly': 'error',
+      '@typescript-eslint/promise-function-async': 'error',
+      '@typescript-eslint/require-array-sort-compare': 'error',
+      '@typescript-eslint/strict-boolean-expressions': [
+        'error',
+        { allowNullableObject: false, allowNumber: false, allowString: false },
+      ],
+      '@typescript-eslint/switch-exhaustiveness-check': [
+        'error',
+        {
+          allowDefaultCaseForExhaustiveSwitch: false,
+          considerDefaultExhaustiveForUnions: false,
+          requireDefaultForNonUnion: true,
+        },
+      ],
+      'consistent-return': 'off',
+      'default-param-last': 'off',
+      'no-loop-func': 'off',
+      'no-shadow': 'off',
     },
   },
   {
@@ -173,4 +278,12 @@ export default tseslint.config(
     },
   },
   prettier,
+  {
+    // eslint-config-prettier turns `curly` off, because some of its options
+    // fight Prettier's formatting. `all` never does: every `if`, `else` and
+    // loop body takes braces, so a line added to one cannot land outside it.
+    rules: {
+      curly: ['error', 'all'],
+    },
+  },
 );
