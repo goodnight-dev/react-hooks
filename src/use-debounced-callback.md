@@ -6,10 +6,10 @@
 ## Chosen implementation
 
 ```ts
-export function useDebouncedCallback<Args extends unknown[]>(
-  callback: (...args: Args) => void,
+export function useDebouncedCallback<Arguments extends unknown[]>(
+  callback: (...callArguments: Arguments) => void,
   delay: number,
-): DebouncedCallback<Args> {
+): DebouncedCallback<Arguments> {
   const callbackRef = useLatestRef(callback);
   const delayRef = useLatestRef(delay);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -21,12 +21,12 @@ export function useDebouncedCallback<Args extends unknown[]>(
     [],
   );
 
-  return useMemo<DebouncedCallback<Args>>(() => {
-    function debounced(...args: Args): void {
+  return useMemo<DebouncedCallback<Arguments>>(() => {
+    function debounced(...callArguments: Arguments): void {
       if (timerRef.current !== null) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
-        callbackRef.current(...args);
+        callbackRef.current(...callArguments);
       }, delayRef.current);
     }
     debounced.cancel = (): void => {

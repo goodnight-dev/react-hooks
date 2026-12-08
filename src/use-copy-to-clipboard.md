@@ -28,18 +28,18 @@ export function useCopyToClipboard(
   const latestCopyRef = useRef(0);
 
   useEffect(() => {
-    if (result.status === 'idle' || resetAfter === undefined) return;
+    if (resetAfter === undefined || result.status === 'idle') return;
     const id = setTimeout(() => setResult(IDLE), resetAfter);
     return () => clearTimeout(id);
   }, [result, resetAfter]);
 
   const copy = useCallback(async (text: string): Promise<boolean> => {
     const thisCopy = ++latestCopyRef.current;
-    const copied = await writeText(text);
+    const wasCopied = await writeText(text);
     if (thisCopy === latestCopyRef.current) {
-      setResult({ status: copied ? 'copied' : 'error' });
+      setResult({ status: wasCopied ? 'copied' : 'error' });
     }
-    return copied;
+    return wasCopied;
   }, []);
 
   return [result.status, copy];

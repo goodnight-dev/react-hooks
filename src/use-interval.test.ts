@@ -18,38 +18,38 @@ describe('useInterval', () => {
   });
 
   it('calls the callback on each interval', () => {
-    const fn = vi.fn<() => void>();
+    const callback = vi.fn<() => void>();
     renderHook(() => {
-      useInterval(fn, PERIOD);
+      useInterval(callback, PERIOD);
     });
 
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
 
     const ticks = 3;
     act(() => {
       vi.advanceTimersByTime(PERIOD * ticks);
     });
-    expect(fn).toHaveBeenCalledTimes(ticks);
+    expect(callback).toHaveBeenCalledTimes(ticks);
   });
 
   it('does not run when the delay is null', () => {
-    const fn = vi.fn<() => void>();
+    const callback = vi.fn<() => void>();
     renderHook(() => {
-      useInterval(fn, null);
+      useInterval(callback, null);
     });
 
     act(() => {
       vi.advanceTimersByTime(LONG_WAIT);
     });
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
   });
 
   it('restarts with the new period when the delay changes', () => {
     const shorterPeriod = 500;
-    const fn = vi.fn<() => void>();
+    const callback = vi.fn<() => void>();
     const { rerender } = renderHook(
       ({ delay }) => {
-        useInterval(fn, delay);
+        useInterval(callback, delay);
       },
       { initialProps: { delay: PERIOD } },
     );
@@ -57,14 +57,14 @@ describe('useInterval', () => {
     act(() => {
       vi.advanceTimersByTime(PERIOD);
     });
-    expect(fn).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledTimes(1);
 
     rerender({ delay: shorterPeriod });
     act(() => {
       vi.advanceTimersByTime(PERIOD);
     });
     // One tick at the first period, then a period's worth at the shorter one.
-    expect(fn).toHaveBeenCalledTimes(1 + PERIOD / shorterPeriod);
+    expect(callback).toHaveBeenCalledTimes(1 + PERIOD / shorterPeriod);
   });
 
   it('calls the latest callback without restarting the interval', () => {
@@ -91,15 +91,15 @@ describe('useInterval', () => {
   });
 
   it('stops the interval on unmount', () => {
-    const fn = vi.fn<() => void>();
+    const callback = vi.fn<() => void>();
     const { unmount } = renderHook(() => {
-      useInterval(fn, PERIOD);
+      useInterval(callback, PERIOD);
     });
 
     unmount();
     act(() => {
       vi.advanceTimersByTime(LONG_WAIT);
     });
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
   });
 });

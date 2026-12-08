@@ -20,14 +20,15 @@ export function useResizeObserver<
     (onStoreChange: () => void): (() => void) => {
       if (element === null) return () => {};
       const observer = new ResizeObserver((entries) => {
-        const entry = entries[entries.length - 1];
+        const entry = entries.at(-1);
         if (entry === undefined) return;
-        const { width, height } = entry.contentRect;
-        const prev = sizeRef.current;
-        if (prev?.width !== width || prev.height !== height) {
-          sizeRef.current = { width, height };
-          onStoreChange();
+        const { height, width } = entry.contentRect;
+        const previous = sizeRef.current;
+        if (previous?.width === width && previous.height === height) {
+          return;
         }
+        sizeRef.current = { height, width };
+        onStoreChange();
       });
       observer.observe(element);
       return () => {
@@ -68,10 +69,10 @@ is not repeated here. What's specific to resize:
   observer callback replaces the cached `{ width, height }` only when
   a dimension actually changed, so `getSnapshot` returns a stable
   reference between real changes and a redundant observer callback
-  does not force a re-render. (The `prev?.width` / `prev.height`
-  asymmetry is deliberate: once `prev?.width !== width` is false,
-  `prev` is known non-null, so the second access needs no optional
-  chain.)
+  does not force a re-render. (The `previous?.width` /
+  `previous.height` asymmetry is deliberate: once
+  `previous?.width === width` is true, `previous` is known non-null,
+  so the second access needs no optional chain.)
 - **The whole value is `undefined` until attached and measured**,
   _not_ per-field `undefined` like `useWindowSize`. The viewport
   always exists, so `useWindowSize` can resolve each field

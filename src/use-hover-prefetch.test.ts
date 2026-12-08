@@ -20,12 +20,18 @@ const LONG_WAIT = 500;
 
 // jsdom has no Network Information API (`navigator.connection` is
 // Chromium-only), so the Save-Data tests install a minimal stand-in.
-const setSaveData = (saveData: boolean): void => {
+const setSaveData = (isOn: boolean): void => {
   Object.defineProperty(navigator, 'connection', {
     configurable: true,
-    value: { saveData },
+    value: { saveData: isOn },
   });
 };
+
+// A link that spreads the hook's handlers, as a consumer would.
+function PrefetchLink({ prefetch }: { readonly prefetch: () => void }) {
+  const handlers = useHoverPrefetch(prefetch);
+  return createElement('a', { href: '/next', ...handlers }, 'Next');
+}
 
 describe('useHoverPrefetch', () => {
   beforeEach(() => {
@@ -249,11 +255,6 @@ describe('useHoverPrefetch', () => {
   });
 
   describe('spread onto an element', () => {
-    function PrefetchLink({ prefetch }: { readonly prefetch: () => void }) {
-      const handlers = useHoverPrefetch(prefetch);
-      return createElement('a', { href: '/next', ...handlers }, 'Next');
-    }
-
     it('responds to real hover and focus events', () => {
       const prefetch = vi.fn<() => void>();
       render(createElement(PrefetchLink, { prefetch }));

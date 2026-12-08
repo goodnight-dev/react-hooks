@@ -81,13 +81,13 @@ export function useCloseRequest(
   onCloseRequest: (() => void) | undefined,
 ): void {
   const callbackRef = useLatestRef(onCloseRequest);
-  const enabled = onCloseRequest !== undefined;
+  const isEnabled = onCloseRequest !== undefined;
   // A watcher is destroyed by the request that closes it, so each request bumps
   // this count, and a hook still enabled afterward starts a new watcher.
   const [requests, countRequest] = useReducer((count: number) => count + 1, 0);
 
   useEffect((): (() => void) | undefined => {
-    if (!enabled) {
+    if (!isEnabled) {
       return undefined;
     }
     const watcher = watchCloseRequests(() => {
@@ -97,7 +97,7 @@ export function useCloseRequest(
     return () => {
       watcher.destroy();
     };
-  }, [enabled, requests, callbackRef]);
+  }, [isEnabled, requests, callbackRef]);
 }
 
 // The `keydown` that a browser with close watchers would turn into a close
@@ -112,7 +112,8 @@ function onKeyDown(event: KeyboardEvent): void {
     event.key !== 'Escape' ||
     event.defaultPrevented ||
     event.isComposing ||
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- see above
+    /* eslint-disable-next-line @typescript-eslint/no-deprecated,
+       unicorn/prefer-keyboard-event-key -- see above */
     event.keyCode === IME_KEY_CODE
   ) {
     return;
@@ -122,7 +123,7 @@ function onKeyDown(event: KeyboardEvent): void {
   // the next request goes to the one below it.
   const close = escapeWatchers.pop();
   if (escapeWatchers.length === 0) {
-    window.removeEventListener('keydown', onKeyDown);
+    globalThis.removeEventListener('keydown', onKeyDown);
   }
   close?.();
 }
@@ -152,7 +153,7 @@ function watchEscape(onClose: () => void): Watcher {
     onClose();
   };
   if (escapeWatchers.length === 0) {
-    window.addEventListener('keydown', onKeyDown);
+    globalThis.addEventListener('keydown', onKeyDown);
   }
   escapeWatchers.push(watcher);
 
@@ -164,7 +165,7 @@ function watchEscape(onClose: () => void): Watcher {
       }
       escapeWatchers.splice(index, 1);
       if (escapeWatchers.length === 0) {
-        window.removeEventListener('keydown', onKeyDown);
+        globalThis.removeEventListener('keydown', onKeyDown);
       }
     },
   };

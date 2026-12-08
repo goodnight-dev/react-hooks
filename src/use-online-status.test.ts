@@ -7,27 +7,27 @@ import { useOnlineStatus } from './use-online-status.js';
 // installs a configurable own-property getter over it that the test controls,
 // and fires the real `online` / `offline` window events the hook subscribes
 // to. `afterEach` deletes the override, revealing jsdom's default getter again.
-function mockOnlineStatus(initialOnline: boolean) {
-  let online = initialOnline;
-  Object.defineProperty(window.navigator, 'onLine', {
+function mockOnlineStatus(isInitiallyOnline: boolean) {
+  let isOnline = isInitiallyOnline;
+  Object.defineProperty(globalThis.navigator, 'onLine', {
     configurable: true,
-    get: () => online,
+    get: () => isOnline,
   });
   return {
     goOffline: (): void => {
-      online = false;
-      window.dispatchEvent(new Event('offline'));
+      isOnline = false;
+      globalThis.dispatchEvent(new Event('offline'));
     },
     goOnline: (): void => {
-      online = true;
-      window.dispatchEvent(new Event('online'));
+      isOnline = true;
+      globalThis.dispatchEvent(new Event('online'));
     },
   };
 }
 
 describe('useOnlineStatus', () => {
   afterEach(() => {
-    delete (window.navigator as { onLine?: boolean }).onLine;
+    delete (globalThis.navigator as { onLine?: boolean }).onLine;
     vi.restoreAllMocks();
   });
 
@@ -66,7 +66,7 @@ describe('useOnlineStatus', () => {
 
   it('stops listening after unmount', () => {
     mockOnlineStatus(true);
-    const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
+    const removeEventListenerSpy = vi.spyOn(globalThis, 'removeEventListener');
 
     const { unmount } = renderHook(() => useOnlineStatus());
     unmount();

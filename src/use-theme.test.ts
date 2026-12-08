@@ -3,13 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useTheme } from './use-theme.js';
 
-type ChangeListener = (event: MediaQueryListEvent) => void;
-
 // jsdom does not implement matchMedia. This stands in a minimal
 // MediaQueryList: a single `change` listener slot and a `matches` flag the
 // test can flip to simulate the OS preference changing.
-function mockMatchMedia(initialMatches: boolean) {
-  let matches = initialMatches;
+function mockMatchMedia(isInitiallyMatching: boolean) {
+  type ChangeListener = (event: MediaQueryListEvent) => void;
+  let isMatching = isInitiallyMatching;
   let listener: ChangeListener | undefined;
 
   const addEventListener = vi.fn(
@@ -28,18 +27,18 @@ function mockMatchMedia(initialMatches: boolean) {
   const mediaQueryList = {
     addEventListener,
     get matches() {
-      return matches;
+      return isMatching;
     },
     removeEventListener,
   } as unknown as MediaQueryList;
 
-  window.matchMedia = vi.fn().mockReturnValue(mediaQueryList);
+  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue(mediaQueryList));
 
   return {
     addEventListener,
-    fireChange: (next: boolean): void => {
-      matches = next;
-      listener?.({ matches: next } as MediaQueryListEvent);
+    fireChange: (doesMatch: boolean): void => {
+      isMatching = doesMatch;
+      listener?.({ matches: doesMatch } as MediaQueryListEvent);
     },
     removeEventListener,
   };
@@ -48,6 +47,7 @@ function mockMatchMedia(initialMatches: boolean) {
 describe('useTheme', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('reflects the initial prefers-color-scheme value', () => {

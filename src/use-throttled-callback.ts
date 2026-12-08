@@ -7,8 +7,8 @@ import { useLatestRef } from './use-latest-ref.js';
  * pending trailing invocation. The call returns `void` — a trailing call runs
  * later, so there is nothing to return synchronously.
  */
-export interface ThrottledCallback<Args extends unknown[]> {
-  (...args: Args): void;
+export interface ThrottledCallback<Arguments extends unknown[]> {
+  (...callArguments: Arguments): void;
   readonly cancel: () => void;
 }
 
@@ -43,13 +43,13 @@ export interface ThrottledCallback<Args extends unknown[]> {
  * }, [onScroll]);
  * ```
  */
-export function useThrottledCallback<Args extends unknown[]>(
-  callback: (...args: Args) => void,
+export function useThrottledCallback<Arguments extends unknown[]>(
+  callback: (...callArguments: Arguments) => void,
   delay: number,
-): ThrottledCallback<Args> {
+): ThrottledCallback<Arguments> {
   const callbackRef = useLatestRef(callback);
   const delayRef = useLatestRef(delay);
-  const lastArgsRef = useRef<Args | null>(null);
+  const lastArgumentsRef = useRef<Arguments | null>(null);
   const timerRef = useRef<null | ReturnType<typeof setTimeout>>(null);
 
   // Drop any pending trailing call when the component unmounts.
@@ -61,32 +61,32 @@ export function useThrottledCallback<Args extends unknown[]>(
     };
   }, []);
 
-  return useMemo<ThrottledCallback<Args>>(() => {
+  return useMemo<ThrottledCallback<Arguments>>(() => {
     // A non-null `timerRef` is the "a cooldown window is open" flag — this is
     // why the hook needs no timestamps (and no impure `Date.now()` read during
     // render). When the window elapses, args captured during it fire as one
     // trailing call, which opens a fresh window; otherwise the window closes.
     function openWindow(): void {
       timerRef.current = setTimeout(() => {
-        const trailingArgs = lastArgsRef.current;
-        if (trailingArgs !== null) {
-          lastArgsRef.current = null;
-          callbackRef.current(...trailingArgs);
-          openWindow();
-        } else {
+        const trailingArguments = lastArgumentsRef.current;
+        if (trailingArguments === null) {
           timerRef.current = null;
+        } else {
+          lastArgumentsRef.current = null;
+          callbackRef.current(...trailingArguments);
+          openWindow();
         }
       }, delayRef.current);
     }
 
-    function throttled(...args: Args): void {
+    function throttled(...callArguments: Arguments): void {
       if (timerRef.current === null) {
         // No window open: run immediately (leading edge) and start one.
-        callbackRef.current(...args);
+        callbackRef.current(...callArguments);
         openWindow();
       } else {
         // Inside the window: keep only the most recent args for the trailing run.
-        lastArgsRef.current = args;
+        lastArgumentsRef.current = callArguments;
       }
     }
 
@@ -95,7 +95,7 @@ export function useThrottledCallback<Args extends unknown[]>(
         clearTimeout(timerRef.current);
         timerRef.current = null;
       }
-      lastArgsRef.current = null;
+      lastArgumentsRef.current = null;
     };
 
     return throttled;

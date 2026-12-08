@@ -12,10 +12,10 @@ export function useClickOutside(
 ): ClickOutsideHandlers {
   const callbackRef = useLatestRef(onClickOutside);
   const insidePressRef = useRef<Event | null>(null);
-  const enabled = onClickOutside !== undefined;
+  const isEnabled = onClickOutside !== undefined;
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!isEnabled) return;
     let pendingTouch: PointerEvent | undefined;
 
     const onPointerDown = (event: PointerEvent): void => {
@@ -38,18 +38,16 @@ export function useClickOutside(
 
     const timer = setTimeout(() => {
       document.addEventListener('pointerdown', onPointerDown);
-      document.addEventListener('click', onClick, true);
-      document.addEventListener(
-        'pointercancel',
-        onPointerCancel,
-        true,
-      );
+      document.addEventListener('click', onClick, { capture: true });
+      document.addEventListener('pointercancel', onPointerCancel, {
+        capture: true,
+      });
     }, 0);
     return () => {
       clearTimeout(timer);
       // ...and remove all three listeners
     };
-  }, [enabled, callbackRef]);
+  }, [isEnabled, callbackRef]);
 
   return useMemo<ClickOutsideHandlers>(
     () => ({

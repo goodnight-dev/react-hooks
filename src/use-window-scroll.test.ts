@@ -14,26 +14,28 @@ interface Position {
 // `afterEach` deletes the overrides, revealing jsdom's getters again.
 function mockScroll(initial: Position) {
   let position = initial;
-  Object.defineProperty(window, 'scrollX', {
-    configurable: true,
-    get: () => position.x,
-  });
-  Object.defineProperty(window, 'scrollY', {
-    configurable: true,
-    get: () => position.y,
+  Object.defineProperties(globalThis, {
+    scrollX: {
+      configurable: true,
+      get: () => position.x,
+    },
+    scrollY: {
+      configurable: true,
+      get: () => position.y,
+    },
   });
   return {
     scrollTo: (next: Position): void => {
       position = next;
-      window.dispatchEvent(new Event('scroll'));
+      globalThis.dispatchEvent(new Event('scroll'));
     },
   };
 }
 
 describe('useWindowScroll', () => {
   afterEach(() => {
-    delete (window as { scrollX?: number }).scrollX;
-    delete (window as { scrollY?: number }).scrollY;
+    delete (globalThis as { scrollX?: number }).scrollX;
+    delete (globalThis as { scrollY?: number }).scrollY;
     vi.restoreAllMocks();
   });
 
@@ -70,7 +72,7 @@ describe('useWindowScroll', () => {
 
   it('stops listening after unmount', () => {
     mockScroll({ x: 0, y: 0 });
-    const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
+    const removeEventListenerSpy = vi.spyOn(globalThis, 'removeEventListener');
 
     const { unmount } = renderHook(() => useWindowScroll());
     unmount();

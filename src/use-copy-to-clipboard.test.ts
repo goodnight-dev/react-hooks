@@ -27,12 +27,13 @@ interface Deferred {
   readonly resolve: () => void;
 }
 
-type WriteText = (text: string) => Promise<void>;
-
 // A write that settles only when the test says so.
 const deferred = (): Deferred => {
-  let resolve: () => void = () => undefined;
-  let reject: (reason: Error) => void = () => undefined;
+  let resolve!: () => void;
+  let reject!: (reason: Error) => void;
+  /* eslint-disable-next-line unicorn/prefer-promise-with-resolvers --
+   * Promise.withResolvers is ES2024, newer than the ES2023 lib that this
+   * repository compiles against. */
   const promise = new Promise<void>((onResolve, onReject) => {
     resolve = onResolve;
     reject = onReject;
@@ -44,18 +45,28 @@ const refused = (): DOMException =>
   new DOMException('Write permission denied.', 'NotAllowedError');
 
 // Copies inside `act`, so the status update lands before the test reads it.
+/* eslint-disable-next-line unicorn/consistent-boolean-name --
+ * Actions, named by their verbs; each resolves to whether the write worked. */
 const copyNow = async (copy: Copy, text: string): Promise<boolean> => {
-  let copied: boolean | undefined;
+  let wasCopied: boolean | undefined;
   await act(async () => {
-    copied = await copy(text);
+    wasCopied = await copy(text);
   });
-  if (copied === undefined) {
+  if (wasCopied === undefined) {
     throw new Error('copy did not settle');
   }
-  return copied;
+  return wasCopied;
+};
+
+// Moves the fake clock inside `act`, so a reset lands before the test reads it.
+const advance = (ms: number): void => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 };
 
 describe('useCopyToClipboard', () => {
+  type WriteText = (text: string) => Promise<void>;
   let writeText: Mock<WriteText>;
 
   // jsdom has no Clipboard API, as on a page that is not a secure context.
@@ -85,11 +96,11 @@ describe('useCopyToClipboard', () => {
   it('writes the text, resolves to true, and reports copied', async () => {
     const { result } = renderHook(() => useCopyToClipboard());
 
-    const copied = await copyNow(result.current[1], 'https://example.com');
+    const wasCopied = await copyNow(result.current[1], 'https://example.com');
 
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText).toHaveBeenCalledWith('https://example.com');
-    expect(copied).toBe(true);
+    expect(wasCopied).toBe(true);
     expect(result.current[0]).toBe('copied');
   });
 
@@ -110,9 +121,9 @@ describe('useCopyToClipboard', () => {
     writeText.mockRejectedValueOnce(refused());
     const { result } = renderHook(() => useCopyToClipboard());
 
-    const copied = await copyNow(result.current[1], 'secret');
+    const wasCopied = await copyNow(result.current[1], 'secret');
 
-    expect(copied).toBe(false);
+    expect(wasCopied).toBe(false);
     expect(result.current[0]).toBe('error');
   });
 
@@ -121,9 +132,9 @@ describe('useCopyToClipboard', () => {
     expect('clipboard' in navigator).toBe(false);
     const { result } = renderHook(() => useCopyToClipboard());
 
-    const copied = await copyNow(result.current[1], 'secret');
+    const wasCopied = await copyNow(result.current[1], 'secret');
 
-    expect(copied).toBe(false);
+    expect(wasCopied).toBe(false);
     expect(result.current[0]).toBe('error');
   });
 
@@ -132,9 +143,9 @@ describe('useCopyToClipboard', () => {
     const { result } = renderHook(() => useCopyToClipboard());
     await copyNow(result.current[1], 'first');
 
-    const copied = await copyNow(result.current[1], 'second');
+    const wasCopied = await copyNow(result.current[1], 'second');
 
-    expect(copied).toBe(true);
+    expect(wasCopied).toBe(true);
     expect(result.current[0]).toBe('copied');
   });
 
@@ -199,12 +210,6 @@ describe('useCopyToClipboard', () => {
     beforeEach(() => {
       vi.useFakeTimers();
     });
-
-    const advance = (ms: number): void => {
-      act(() => {
-        vi.advanceTimersByTime(ms);
-      });
-    };
 
     it('returns to idle resetAfter ms after a copy', async () => {
       const { result } = renderHook(() =>

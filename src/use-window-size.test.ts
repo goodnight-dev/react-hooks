@@ -3,39 +3,41 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useWindowSize } from './use-window-size.js';
 
-const ORIGINAL_WIDTH = window.innerWidth;
-const ORIGINAL_HEIGHT = window.innerHeight;
-
-function resize({
-  height,
-  width,
-}: {
+interface Size {
   readonly height: number;
   readonly width: number;
-}): void {
-  window.innerWidth = width;
-  window.innerHeight = height;
-  window.dispatchEvent(new Event('resize'));
+}
+
+// The viewport each test starts with.
+const VIEWPORT: Size = { height: 720, width: 1_280 };
+
+function resize(size: Size): void {
+  setViewport(size);
+  globalThis.dispatchEvent(new Event('resize'));
+}
+
+// jsdom's window has a fixed size, so this stubs the two dimensions the hook
+// reads. `afterEach` puts jsdom's own values back.
+function setViewport({ height, width }: Size): void {
+  vi.stubGlobal('innerWidth', width);
+  vi.stubGlobal('innerHeight', height);
 }
 
 describe('useWindowSize', () => {
   afterEach(() => {
-    window.innerWidth = ORIGINAL_WIDTH;
-    window.innerHeight = ORIGINAL_HEIGHT;
+    vi.unstubAllGlobals();
   });
 
   it('reflects the initial viewport size', () => {
-    window.innerWidth = 1280;
-    window.innerHeight = 720;
+    setViewport(VIEWPORT);
 
     const { result } = renderHook(() => useWindowSize());
 
-    expect(result.current).toEqual({ height: 720, width: 1280 });
+    expect(result.current).toEqual(VIEWPORT);
   });
 
   it('updates when the window is resized', () => {
-    window.innerWidth = 1280;
-    window.innerHeight = 720;
+    setViewport(VIEWPORT);
 
     const { result } = renderHook(() => useWindowSize());
 
@@ -47,8 +49,7 @@ describe('useWindowSize', () => {
   });
 
   it('keeps the same object reference across re-renders when the size has not changed', () => {
-    window.innerWidth = 1280;
-    window.innerHeight = 720;
+    setViewport(VIEWPORT);
 
     const { rerender, result } = renderHook(() => useWindowSize());
     const first = result.current;
@@ -59,7 +60,7 @@ describe('useWindowSize', () => {
   });
 
   it('stops listening after unmount', () => {
-    const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
+    const removeEventListenerSpy = vi.spyOn(globalThis, 'removeEventListener');
 
     const { unmount } = renderHook(() => useWindowSize());
     unmount();

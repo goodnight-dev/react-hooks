@@ -24,18 +24,18 @@ const MINUTE = 60_000;
 // `Document.prototype`, so this installs an own getter the test controls and
 // fires the real `visibilitychange` event. `afterEach` deletes the override.
 function mockVisibility() {
-  let visible = true;
+  let isVisible = true;
   Object.defineProperty(document, 'visibilityState', {
     configurable: true,
-    get: (): DocumentVisibilityState => (visible ? 'visible' : 'hidden'),
+    get: (): DocumentVisibilityState => (isVisible ? 'visible' : 'hidden'),
   });
   return {
     hide: (): void => {
-      visible = false;
+      isVisible = false;
       document.dispatchEvent(new Event('visibilitychange'));
     },
     show: (): void => {
-      visible = true;
+      isVisible = true;
       document.dispatchEvent(new Event('visibilitychange'));
     },
   };
@@ -78,7 +78,7 @@ describe('useNow', () => {
     vi.restoreAllMocks();
     delete (document as { visibilityState?: DocumentVisibilityState })
       .visibilityState;
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   it('returns the current time, floored to the interval', () => {
@@ -222,7 +222,7 @@ describe('useNow', () => {
     container.innerHTML = renderToString(
       createElement(Probe, { onRender: vi.fn() }),
     );
-    document.body.appendChild(container);
+    document.body.append(container);
     const onRender = vi.fn<(now: number | undefined) => void>();
     const onRecoverableError = vi.fn();
 
@@ -259,11 +259,11 @@ describe('useNow', () => {
     expect(onRender).toHaveBeenLastCalledWith(at('12:00:01'));
   });
 
-  it.each([0, -SECOND, Number.NaN, Number.POSITIVE_INFINITY])(
+  it.each([0, -SECOND, NaN, Infinity])(
     'throws a RangeError for an interval of %s',
     (interval) => {
       // React reports the error from the failed render as well as throwing it.
-      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockReturnValue(undefined);
 
       expect(() => renderHook(() => useNow(interval))).toThrow(RangeError);
       expect(vi.getTimerCount()).toBe(0);

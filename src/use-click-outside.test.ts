@@ -20,7 +20,11 @@ import { useClickOutside } from './use-click-outside.js';
 
 type OnClickOutside = (event: PointerEvent) => void;
 
-const LISTENED: readonly string[] = ['pointerdown', 'click', 'pointercancel'];
+const LISTENED: ReadonlySet<string> = new Set([
+  'click',
+  'pointercancel',
+  'pointerdown',
+]);
 
 const button = (name: string): HTMLElement =>
   screen.getByRole('button', { name });
@@ -129,6 +133,10 @@ function Popover({
   readonly onClickOutside: OnClickOutside | undefined;
 }) {
   const inside = useClickOutside(onClickOutside);
+  const portaled = createPortal(
+    createElement('button', { type: 'button' }, 'Portaled'),
+    document.body,
+  );
   return createElement(
     Fragment,
     null,
@@ -147,10 +155,7 @@ function Popover({
         },
         'Stops propagation',
       ),
-      createPortal(
-        createElement('button', { type: 'button' }, 'Portaled'),
-        document.body,
-      ),
+      portaled,
     ),
     createElement('button', { type: 'button' }, 'Elsewhere'),
   );
@@ -333,8 +338,8 @@ describe('useClickOutside', () => {
       createElement(Popover, { onClickOutside: vi.fn<OnClickOutside>() }),
     );
     startListening();
-    const ours = added.mock.calls.filter(([type]) => LISTENED.includes(type));
-    expect(ours).toHaveLength(LISTENED.length);
+    const ours = added.mock.calls.filter(([type]) => LISTENED.has(type));
+    expect(ours).toHaveLength(LISTENED.size);
 
     rerender(createElement(Popover, { onClickOutside: undefined }));
 

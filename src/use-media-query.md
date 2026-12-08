@@ -11,7 +11,7 @@ const getServerSnapshot = (): undefined => undefined;
 export function useMediaQuery(query: string): boolean | undefined {
   const subscribe = useCallback(
     (onStoreChange: () => void): (() => void) => {
-      const mediaQueryList = window.matchMedia(query);
+      const mediaQueryList = globalThis.matchMedia(query);
       mediaQueryList.addEventListener('change', onStoreChange);
       return () => {
         mediaQueryList.removeEventListener('change', onStoreChange);
@@ -21,7 +21,7 @@ export function useMediaQuery(query: string): boolean | undefined {
   );
 
   const getSnapshot = useCallback(
-    (): boolean => window.matchMedia(query).matches,
+    (): boolean => globalThis.matchMedia(query).matches,
     [query],
   );
 

@@ -6,16 +6,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { usePrefersReducedMotion } from './use-prefers-reduced-motion.js';
 
-type ChangeListener = (event: MediaQueryListEvent) => void;
-
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
 // jsdom does not implement matchMedia. This stands in a minimal
 // `MediaQueryList` that matches only the reduce query (any other query string,
 // such as `(prefers-reduced-motion: no-preference)`, never matches), plus a
 // `fireChange` that simulates the user flipping the OS setting.
-function mockMatchMedia(prefersReduced: boolean) {
-  let matches = prefersReduced;
+function mockMatchMedia(shouldReduceMotion: boolean) {
+  type ChangeListener = (event: MediaQueryListEvent) => void;
+  let isMatching = shouldReduceMotion;
   const listeners = new Set<ChangeListener>();
 
   const matchMedia = vi.fn(
@@ -25,7 +24,7 @@ function mockMatchMedia(prefersReduced: boolean) {
           listeners.add(handler);
         },
         get matches() {
-          return query === REDUCE && matches;
+          return query === REDUCE && isMatching;
         },
         removeEventListener: (
           _type: 'change',
@@ -35,13 +34,13 @@ function mockMatchMedia(prefersReduced: boolean) {
         },
       }) as unknown as MediaQueryList,
   );
-  window.matchMedia = matchMedia;
+  vi.stubGlobal('matchMedia', matchMedia);
 
   return {
-    fireChange: (next: boolean): void => {
-      matches = next;
+    fireChange: (doesMatch: boolean): void => {
+      isMatching = doesMatch;
       for (const handler of listeners) {
-        handler({ matches: next } as MediaQueryListEvent);
+        handler({ matches: doesMatch } as MediaQueryListEvent);
       }
     },
     listenerCount: (): number => listeners.size,
@@ -68,8 +67,9 @@ function Probe({
 describe('usePrefersReducedMotion', () => {
   afterEach(() => {
     cleanup();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('is true when the user prefers reduced motion', () => {
@@ -141,7 +141,7 @@ describe('usePrefersReducedMotion', () => {
     container.innerHTML = renderToString(
       createElement(Probe, { onRender: vi.fn() }),
     );
-    document.body.appendChild(container);
+    document.body.append(container);
     const onRender = vi.fn<(value: boolean | undefined) => void>();
     const onRecoverableError = vi.fn();
     let root: Root | undefined;

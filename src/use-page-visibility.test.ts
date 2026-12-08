@@ -8,19 +8,19 @@ import { usePageVisibility } from './use-page-visibility.js';
 // own-property getter over it that the test controls, and fires the real
 // `visibilitychange` event the hook subscribes to. `afterEach` deletes the
 // override, revealing jsdom's prototype getter again.
-function mockVisibility(initialVisible: boolean) {
-  let visible = initialVisible;
+function mockVisibility(isInitiallyVisible: boolean) {
+  let isVisible = isInitiallyVisible;
   Object.defineProperty(document, 'visibilityState', {
     configurable: true,
-    get: (): DocumentVisibilityState => (visible ? 'visible' : 'hidden'),
+    get: (): DocumentVisibilityState => (isVisible ? 'visible' : 'hidden'),
   });
   return {
     hide: (): void => {
-      visible = false;
+      isVisible = false;
       document.dispatchEvent(new Event('visibilitychange'));
     },
     show: (): void => {
-      visible = true;
+      isVisible = true;
       document.dispatchEvent(new Event('visibilitychange'));
     },
   };

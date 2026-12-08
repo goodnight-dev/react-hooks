@@ -12,7 +12,7 @@ export function useHoverPrefetch(
   delay: number = DEFAULT_DELAY, // 100
 ): HoverPrefetchHandlers {
   const intent = useDebouncedCallback(() => {
-    if (prefetch === undefined || prefersSaveData()) return;
+    if (prefetch === undefined || shouldSaveData()) return;
     prefetch();
   }, delay);
 

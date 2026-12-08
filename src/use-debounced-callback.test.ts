@@ -20,29 +20,29 @@ describe('useDebouncedCallback', () => {
   });
 
   it('does not invoke the callback until the delay elapses', () => {
-    const fn = vi.fn<(arg: string) => void>();
-    const { result } = renderHook(() => useDebouncedCallback(fn, DELAY));
+    const callback = vi.fn<(value: string) => void>();
+    const { result } = renderHook(() => useDebouncedCallback(callback, DELAY));
 
     act(() => {
       result.current('a');
     });
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
 
     act(() => {
       vi.advanceTimersByTime(DELAY - 1);
     });
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
 
     act(() => {
       vi.advanceTimersByTime(1);
     });
-    expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn).toHaveBeenCalledWith('a');
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledWith('a');
   });
 
   it('collapses a burst of calls into one trailing call with the latest args', () => {
-    const fn = vi.fn<(arg: string) => void>();
-    const { result } = renderHook(() => useDebouncedCallback(fn, DELAY));
+    const callback = vi.fn<(value: string) => void>();
+    const { result } = renderHook(() => useDebouncedCallback(callback, DELAY));
 
     act(() => {
       result.current('a');
@@ -53,13 +53,13 @@ describe('useDebouncedCallback', () => {
       vi.advanceTimersByTime(DELAY);
     });
 
-    expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn).toHaveBeenCalledWith('c');
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledWith('c');
   });
 
   it('cancel() drops a pending call', () => {
-    const fn = vi.fn<(arg: string) => void>();
-    const { result } = renderHook(() => useDebouncedCallback(fn, DELAY));
+    const callback = vi.fn<(value: string) => void>();
+    const { result } = renderHook(() => useDebouncedCallback(callback, DELAY));
 
     act(() => {
       result.current('a');
@@ -67,12 +67,12 @@ describe('useDebouncedCallback', () => {
       vi.advanceTimersByTime(LONG_WAIT);
     });
 
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
   });
 
   it('invokes the latest callback, not a stale one', () => {
-    const first = vi.fn<(arg: string) => void>();
-    const second = vi.fn<(arg: string) => void>();
+    const first = vi.fn<(value: string) => void>();
+    const second = vi.fn<(value: string) => void>();
     const { rerender, result } = renderHook(
       ({ cb }) => useDebouncedCallback(cb, DELAY),
       { initialProps: { cb: first } },
@@ -93,19 +93,19 @@ describe('useDebouncedCallback', () => {
   it('keeps a stable function identity across renders', () => {
     const { rerender, result } = renderHook(
       ({ cb }) => useDebouncedCallback(cb, DELAY),
-      { initialProps: { cb: vi.fn<(arg: string) => void>() } },
+      { initialProps: { cb: vi.fn<(value: string) => void>() } },
     );
     const first = result.current;
 
-    rerender({ cb: vi.fn<(arg: string) => void>() });
+    rerender({ cb: vi.fn<(value: string) => void>() });
 
     expect(result.current).toBe(first);
   });
 
   it('does not invoke the callback after unmount', () => {
-    const fn = vi.fn<(arg: string) => void>();
+    const callback = vi.fn<(value: string) => void>();
     const { result, unmount } = renderHook(() =>
-      useDebouncedCallback(fn, DELAY),
+      useDebouncedCallback(callback, DELAY),
     );
 
     act(() => {
@@ -116,6 +116,6 @@ describe('useDebouncedCallback', () => {
       vi.advanceTimersByTime(LONG_WAIT);
     });
 
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
   });
 });

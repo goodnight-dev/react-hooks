@@ -18,47 +18,47 @@ describe('useTimeout', () => {
   });
 
   it('calls the callback once after the delay', () => {
-    const fn = vi.fn<() => void>();
+    const callback = vi.fn<() => void>();
     renderHook(() => {
-      useTimeout(fn, DELAY);
+      useTimeout(callback, DELAY);
     });
 
     act(() => {
       vi.advanceTimersByTime(DELAY - 1);
     });
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
 
     act(() => {
       vi.advanceTimersByTime(1);
     });
-    expect(fn).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledTimes(1);
 
     act(() => {
       vi.advanceTimersByTime(LONG_WAIT);
     });
-    expect(fn).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledTimes(1);
   });
 
   it('does not run when the delay is null', () => {
-    const fn = vi.fn<() => void>();
+    const callback = vi.fn<() => void>();
     renderHook(() => {
-      useTimeout(fn, null);
+      useTimeout(callback, null);
     });
 
     act(() => {
       vi.advanceTimersByTime(LONG_WAIT);
     });
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
   });
 
   it('restarts the countdown when the delay changes', () => {
     // Part of the first delay passes before it changes to a longer one.
     const elapsed = 800;
     const longerDelay = 2_000;
-    const fn = vi.fn<() => void>();
+    const callback = vi.fn<() => void>();
     const { rerender } = renderHook(
       ({ delay }) => {
-        useTimeout(fn, delay);
+        useTimeout(callback, delay);
       },
       { initialProps: { delay: DELAY } },
     );
@@ -73,12 +73,12 @@ describe('useTimeout', () => {
     act(() => {
       vi.advanceTimersByTime(longerDelay - elapsed);
     });
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
 
     act(() => {
       vi.advanceTimersByTime(elapsed); // longerDelay after the restart
     });
-    expect(fn).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledTimes(1);
   });
 
   it('calls the latest callback', () => {
@@ -101,15 +101,15 @@ describe('useTimeout', () => {
   });
 
   it('clears the timeout on unmount', () => {
-    const fn = vi.fn<() => void>();
+    const callback = vi.fn<() => void>();
     const { unmount } = renderHook(() => {
-      useTimeout(fn, DELAY);
+      useTimeout(callback, DELAY);
     });
 
     unmount();
     act(() => {
       vi.advanceTimersByTime(LONG_WAIT);
     });
-    expect(fn).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
   });
 });

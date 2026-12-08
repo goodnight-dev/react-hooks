@@ -89,10 +89,10 @@ export function useClickOutside(
   // reaches the document (a handler inside stopped it) cannot leave a stale
   // "inside" behind for the next press to find.
   const insidePressRef = useRef<Event | null>(null);
-  const enabled = onClickOutside !== undefined;
+  const isEnabled = onClickOutside !== undefined;
 
   useEffect((): (() => void) | undefined => {
-    if (!enabled) {
+    if (!isEnabled) {
       return undefined;
     }
 
@@ -131,17 +131,21 @@ export function useClickOutside(
     // listeners, before the press reaches `document`.
     const timer = setTimeout(() => {
       document.addEventListener('pointerdown', onPointerDown);
-      document.addEventListener('click', onClick, true);
-      document.addEventListener('pointercancel', onPointerCancel, true);
+      document.addEventListener('click', onClick, { capture: true });
+      document.addEventListener('pointercancel', onPointerCancel, {
+        capture: true,
+      });
     }, 0);
 
     return () => {
       clearTimeout(timer);
       document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('click', onClick, true);
-      document.removeEventListener('pointercancel', onPointerCancel, true);
+      document.removeEventListener('click', onClick, { capture: true });
+      document.removeEventListener('pointercancel', onPointerCancel, {
+        capture: true,
+      });
     };
-  }, [enabled, callbackRef]);
+  }, [isEnabled, callbackRef]);
 
   // Capture phase: React runs capture handlers top-down along the component
   // tree, portals included, so the press is recorded before anything inside can

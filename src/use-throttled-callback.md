@@ -7,26 +7,26 @@
 ## Chosen implementation
 
 ```ts
-return useMemo<ThrottledCallback<Args>>(() => {
+return useMemo<ThrottledCallback<Arguments>>(() => {
   function openWindow(): void {
     timerRef.current = setTimeout(() => {
-      const trailingArgs = lastArgsRef.current;
-      if (trailingArgs !== null) {
-        lastArgsRef.current = null;
-        callbackRef.current(...trailingArgs);
-        openWindow();
-      } else {
+      const trailingArguments = lastArgumentsRef.current;
+      if (trailingArguments === null) {
         timerRef.current = null;
+      } else {
+        lastArgumentsRef.current = null;
+        callbackRef.current(...trailingArguments);
+        openWindow();
       }
     }, delayRef.current);
   }
 
-  function throttled(...args: Args): void {
+  function throttled(...callArguments: Arguments): void {
     if (timerRef.current === null) {
-      callbackRef.current(...args); // leading edge
+      callbackRef.current(...callArguments); // leading edge
       openWindow();
     } else {
-      lastArgsRef.current = args; // coalesce into the trailing call
+      lastArgumentsRef.current = callArguments; // coalesce into the trailing call
     }
   }
 
@@ -72,10 +72,10 @@ Why this one:
   than letting the next call fire immediately — matching the "at most
   once per `delay`" contract across the boundary, the same behavior
   `lodash.throttle` has.
-- **A `ThrottledCallback<Args>` type, parallel to
-  `DebouncedCallback<Args>`.** The two are structurally identical (a
-  callable with a `readonly cancel`), but named for their hook. They
-  are kept as separate names rather than one shared type because
+- **A `ThrottledCallback<Arguments>` type, parallel to
+  `DebouncedCallback<Arguments>`.** The two are structurally identical
+  (a callable with a `readonly cancel`), but named for their hook.
+  They are kept as separate names rather than one shared type because
   `DebouncedCallback` is already public; unifying them into a neutral
   `CancelableCallback` would be a breaking rename, better left to a
   deliberate future pass than smuggled in here. See alternative #5.

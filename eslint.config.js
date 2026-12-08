@@ -6,6 +6,7 @@ import functional from 'eslint-plugin-functional';
 import perfectionist from 'eslint-plugin-perfectionist';
 import reactHooks from 'eslint-plugin-react-hooks';
 import regexp from 'eslint-plugin-regexp';
+import unicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -70,6 +71,61 @@ export default tseslint.config(
       'regexp/optimal-lookaround-quantifier': 'error',
     },
   },
+  // eslint-plugin-unicorn's recommended rules: modern, readable JavaScript
+  // (`globalThis`, `.at()`, guard clauses, `Set#has`, numeric separators,
+  // names without abbreviations, booleans named as questions) and code that
+  // is likely a mistake. The block after it records each departure from the
+  // preset, with its reason.
+  unicorn.configs.recommended,
+  {
+    rules: {
+      // A hook names its useSyncExternalStore callbacks `getSnapshot` and
+      // `getServerSnapshot`, as React's documentation and ADR 0003 do,
+      // whatever they return.
+      'unicorn/consistent-boolean-name': [
+        'error',
+        { ignore: ['^get(?:Server)?Snapshot$'] },
+      ],
+      // perfectionist's `sort-classes` already orders class members, by more
+      // groups than this rule and alphabetically within each, and fixes the
+      // order itself. The two disagree (private fields before public ones or
+      // after, static methods before the constructor or after), so no class
+      // with both kinds could pass both; the stricter one stays.
+      'unicorn/consistent-class-member-order': 'off',
+      // The options the core rule would take, on the version the preset uses
+      // in its place. The core rule stays off, so the two never report the
+      // same line.
+      'unicorn/logical-assignment-operators': [
+        'error',
+        'always',
+        { enforceForIfStatements: true },
+      ],
+      // `ref` and `props` are React's words (`useRef`, `RefObject`, the `ref`
+      // prop, Testing Library's `initialProps`), so they are not expanded to
+      // `reference` and `properties`. Every other abbreviation is.
+      'unicorn/name-replacements': [
+        'error',
+        { replacements: { props: false, ref: false } },
+      ],
+      // TSDoc and TypeDoc write a doc comment with a ` * ` before each line,
+      // as every doc comment here is written. This rule would strip them all.
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+      // React and the DOM use `null` for "nothing": a component that renders
+      // nothing, `createElement`'s empty props, a callback ref's detached
+      // element, `IntersectionObserver`'s `root`, `Storage#getItem`'s missing
+      // key. So does this package's API: `useInterval` and `useTimeout` pause
+      // on a `null` delay.
+      'unicorn/no-null': 'off',
+      // Group the digits of any number with four or more (`1_000`).
+      'unicorn/numeric-separators-style': [
+        'error',
+        { number: { groupLength: 3, minimumDigits: 4 } },
+      ],
+      // A doc comment with one line of text stays on one line, as TSDoc writes
+      // it (`/** Options for useCopyToClipboard. */`).
+      'unicorn/single-line-block-comment-style': ['error', 'single-line'],
+    },
+  },
   {
     // A number in code gets a name: a `const`, or the key of an object literal
     // (`{ resetAfter: 2_000 }`), so a reader learns what it stands for and a
@@ -94,18 +150,15 @@ export default tseslint.config(
     // value returned from a Promise executor or a constructor, `parseInt`
     // without a radix, a regular expression without the `u` flag. The rest
     // keep one way to write a thing: shorthand, template literals, `**`,
-    // `Object.hasOwn`, logical assignment. typescript-eslint extends four of
-    // them for TypeScript files, below.
+    // `Object.hasOwn`. This block comes after unicorn's preset, which turns
+    // `no-nested-ternary` off in favor of its own version, which
+    // eslint-config-prettier then turns off; the core rule stays on.
+    // typescript-eslint extends four of them for TypeScript files, below.
     rules: {
       'consistent-return': 'error',
       'default-case-last': 'error',
       'default-param-last': 'error',
       eqeqeq: ['error', 'always'],
-      'logical-assignment-operators': [
-        'error',
-        'always',
-        { enforceForIfStatements: true },
-      ],
       // Awaits in a loop run one at a time, which is usually an accident.
       // Where one at a time is the point (ordered steps, a rate limit), the
       // loop goes through one small, named helper whose body carries the
@@ -304,6 +357,19 @@ export default tseslint.config(
     // loop body takes braces, so a line added to one cannot land outside it.
     rules: {
       curly: ['error', 'all'],
+      // eslint-config-prettier turns this off too, since by default it
+      // re-indents tagged templates that Prettier formats (`html`, `css`,
+      // `gql`). Kept to the tags and functions Prettier leaves alone, as
+      // eslint-config-prettier's documentation advises, it cannot conflict.
+      'unicorn/template-indent': [
+        'error',
+        {
+          comments: ['indent'],
+          functions: ['dedent', 'stripIndent'],
+          selectors: [],
+          tags: ['outdent', 'dedent', 'sql', 'styled'],
+        },
+      ],
     },
   },
 );

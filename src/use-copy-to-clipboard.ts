@@ -81,7 +81,7 @@ export function useCopyToClipboard(
   const latestCopyRef = useRef(0);
 
   useEffect((): (() => void) | undefined => {
-    if (result.status === 'idle' || resetAfter === undefined) {
+    if (resetAfter === undefined || result.status === 'idle') {
       return undefined;
     }
     const id = setTimeout(() => {
@@ -92,16 +92,18 @@ export function useCopyToClipboard(
     };
   }, [result, resetAfter]);
 
+  /* eslint-disable-next-line unicorn/consistent-boolean-name --
+   * An action, named by its verb; it resolves to whether the write worked. */
   const copy = useCallback(async (text: string): Promise<boolean> => {
     latestCopyRef.current += 1;
     const thisCopy = latestCopyRef.current;
     // `writeText` starts the write before its first await, so it happens
     // inside the user gesture that called `copy`.
-    const copied = await writeText(text);
+    const wasCopied = await writeText(text);
     if (thisCopy === latestCopyRef.current) {
-      setResult({ status: copied ? 'copied' : 'error' });
+      setResult({ status: wasCopied ? 'copied' : 'error' });
     }
-    return copied;
+    return wasCopied;
   }, []);
 
   return [result.status, copy];
@@ -110,6 +112,8 @@ export function useCopyToClipboard(
 // Resolves to whether the write worked and never rejects. Where the page is
 // not a secure context, `navigator.clipboard` is undefined, and the TypeError
 // that throws counts as a failure like any other.
+/* eslint-disable-next-line unicorn/consistent-boolean-name --
+ * An action, named by its verb; it resolves to whether the write worked. */
 async function writeText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);

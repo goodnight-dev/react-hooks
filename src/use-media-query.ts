@@ -53,7 +53,7 @@ export function useMediaQuery(query: string): boolean | undefined {
   // components (or a changed `query`) subscribe and clean up independently.
   const subscribe = useCallback(
     (onStoreChange: () => void): (() => void) => {
-      const mediaQueryList = window.matchMedia(query);
+      const mediaQueryList = globalThis.matchMedia(query);
       mediaQueryList.addEventListener('change', onStoreChange);
       return () => {
         mediaQueryList.removeEventListener('change', onStoreChange);
@@ -66,7 +66,7 @@ export function useMediaQuery(query: string): boolean | undefined {
   // `useWindowSize` / `useLocalStorage`, whose object/parsed snapshots need a
   // cache — there is nothing to memoize here.
   const getSnapshot = useCallback(
-    (): boolean => window.matchMedia(query).matches,
+    (): boolean => globalThis.matchMedia(query).matches,
     [query],
   );
 
