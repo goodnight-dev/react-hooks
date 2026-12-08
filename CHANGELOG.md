@@ -1,5 +1,24 @@
 # @goodnight-dev/react-hooks
 
+## 0.20.0
+
+### Minor Changes
+
+- c586e8c: **Breaking:** `useHydrated` is renamed `useIsHydrated`, and its
+  subpath export `@goodnight-dev/react-hooks/useHydrated` is now
+  `@goodnight-dev/react-hooks/useIsHydrated`. Its behavior is unchanged;
+  update the import and the call. The new name puts the hook's boolean
+  as a question, with an `is` prefix, the way React names its own
+  (`isPending`).
+
+### Patch Changes
+
+- 3f01701: Internal only: the source now meets stricter lint and TypeScript
+  settings, with no change to any public API, type, or behavior. The
+  declaration files list union members and interface properties in
+  sorted order (`CopyStatus` reads `'copied' | 'error' | 'idle'`), and
+  they are now generated with isolated declarations.
+
 ## 0.19.0
 
 ### Minor Changes
