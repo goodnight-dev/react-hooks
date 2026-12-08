@@ -5,6 +5,7 @@ import prettier from 'eslint-config-prettier';
 import functional from 'eslint-plugin-functional';
 import perfectionist from 'eslint-plugin-perfectionist';
 import reactHooks from 'eslint-plugin-react-hooks';
+import regexp from 'eslint-plugin-regexp';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -50,6 +51,25 @@ export default tseslint.config(
   // than where someone chose to put it. The preset ships every rule as an
   // error, and every one is autofixable (`eslint --fix`).
   perfectionist.configs['recommended-natural'],
+  // Regular expressions: patterns that cannot match what they appear to (an
+  // empty alternative, a backreference that is always empty), that can
+  // backtrack catastrophically, or that carry a needless flag, quantifier or
+  // escape. The preset replaces three core rules (`no-invalid-regexp`,
+  // `no-useless-backreference`, `no-empty-character-class`) with its own,
+  // stricter versions.
+  regexp.configs.recommended,
+  {
+    // The regexp preset ships these six as warnings. As errors, they fail
+    // every lint run, not only the ones that pass `--max-warnings 0`.
+    rules: {
+      'regexp/confusing-quantifier': 'error',
+      'regexp/no-empty-alternative': 'error',
+      'regexp/no-lazy-ends': 'error',
+      'regexp/no-potentially-useless-backreference': 'error',
+      'regexp/no-useless-flag': 'error',
+      'regexp/optimal-lookaround-quantifier': 'error',
+    },
+  },
   {
     // A number in code gets a name: a `const`, or the key of an object literal
     // (`{ resetAfter: 2_000 }`), so a reader learns what it stands for and a
