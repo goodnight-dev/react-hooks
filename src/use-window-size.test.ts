@@ -15,7 +15,7 @@ function resize({
 }): void {
   window.innerWidth = width;
   window.innerHeight = height;
-  window.dispatchEvent(new Event('resize'));
+  globalThis.dispatchEvent(new Event('resize'));
 }
 
 describe('useWindowSize', () => {
@@ -25,16 +25,16 @@ describe('useWindowSize', () => {
   });
 
   it('reflects the initial viewport size', () => {
-    window.innerWidth = 1280;
+    window.innerWidth = 1_280;
     window.innerHeight = 720;
 
     const { result } = renderHook(() => useWindowSize());
 
-    expect(result.current).toEqual({ height: 720, width: 1280 });
+    expect(result.current).toEqual({ height: 720, width: 1_280 });
   });
 
   it('updates when the window is resized', () => {
-    window.innerWidth = 1280;
+    window.innerWidth = 1_280;
     window.innerHeight = 720;
 
     const { result } = renderHook(() => useWindowSize());
@@ -47,7 +47,7 @@ describe('useWindowSize', () => {
   });
 
   it('keeps the same object reference across re-renders when the size has not changed', () => {
-    window.innerWidth = 1280;
+    window.innerWidth = 1_280;
     window.innerHeight = 720;
 
     const { rerender, result } = renderHook(() => useWindowSize());
@@ -59,7 +59,7 @@ describe('useWindowSize', () => {
   });
 
   it('stops listening after unmount', () => {
-    const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
+    const removeEventListenerSpy = vi.spyOn(globalThis, 'removeEventListener');
 
     const { unmount } = renderHook(() => useWindowSize());
     unmount();

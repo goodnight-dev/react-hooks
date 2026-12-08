@@ -78,7 +78,7 @@ describe('useNow', () => {
     vi.restoreAllMocks();
     delete (document as { visibilityState?: DocumentVisibilityState })
       .visibilityState;
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   it('returns the current time, floored to the interval', () => {
@@ -222,7 +222,7 @@ describe('useNow', () => {
     container.innerHTML = renderToString(
       createElement(Probe, { onRender: vi.fn() }),
     );
-    document.body.appendChild(container);
+    document.body.append(container);
     const onRender = vi.fn<(now: number | undefined) => void>();
     const onRecoverableError = vi.fn();
 
@@ -259,7 +259,7 @@ describe('useNow', () => {
     expect(onRender).toHaveBeenLastCalledWith(at('12:00:01'));
   });
 
-  it.each([0, -SECOND, Number.NaN, Number.POSITIVE_INFINITY])(
+  it.each([0, -SECOND, NaN, Infinity])(
     'throws a RangeError for an interval of %s',
     (interval) => {
       // React reports the error from the failed render as well as throwing it.

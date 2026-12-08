@@ -64,11 +64,13 @@ export function useIntersectionObserver<T extends Element = Element>(
       }
       const observer = new IntersectionObserver(
         (entries) => {
-          const entry = entries[entries.length - 1];
-          if (entry !== undefined) {
-            entryRef.current = entry;
-            onStoreChange();
+          const entry = entries.at(-1);
+          if (entry === undefined) {
+            return;
           }
+
+          entryRef.current = entry;
+          onStoreChange();
         },
         { root, rootMargin, threshold },
       );

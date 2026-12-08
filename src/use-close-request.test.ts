@@ -111,7 +111,7 @@ describe('useCloseRequest', () => {
     cleanup();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   describe('without CloseWatcher', () => {
@@ -152,7 +152,7 @@ describe('useCloseRequest', () => {
         useCloseRequest(onCloseRequest);
       });
       const input = document.createElement('input');
-      document.body.appendChild(input);
+      document.body.append(input);
       input.addEventListener('keydown', (event) => {
         event.preventDefault();
       });
@@ -282,8 +282,8 @@ describe('useCloseRequest', () => {
     });
 
     it('shares one keydown listener, removed once no hook is enabled', () => {
-      const add = vi.spyOn(window, 'addEventListener');
-      const remove = vi.spyOn(window, 'removeEventListener');
+      const add = vi.spyOn(globalThis, 'addEventListener');
+      const remove = vi.spyOn(globalThis, 'removeEventListener');
       const keydown = (calls: readonly (readonly unknown[])[]) =>
         calls.filter(([type]) => type === 'keydown').length;
 

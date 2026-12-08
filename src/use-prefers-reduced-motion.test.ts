@@ -6,8 +6,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { usePrefersReducedMotion } from './use-prefers-reduced-motion.js';
 
-type ChangeListener = (event: MediaQueryListEvent) => void;
-
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
 // jsdom does not implement matchMedia. This stands in a minimal
@@ -15,6 +13,7 @@ const REDUCE = '(prefers-reduced-motion: reduce)';
 // such as `(prefers-reduced-motion: no-preference)`, never matches), plus a
 // `fireChange` that simulates the user flipping the OS setting.
 function mockMatchMedia(prefersReduced: boolean) {
+  type ChangeListener = (event: MediaQueryListEvent) => void;
   let matches = prefersReduced;
   const listeners = new Set<ChangeListener>();
 
@@ -35,7 +34,7 @@ function mockMatchMedia(prefersReduced: boolean) {
         },
       }) as unknown as MediaQueryList,
   );
-  window.matchMedia = matchMedia;
+  globalThis.matchMedia = matchMedia;
 
   return {
     fireChange: (next: boolean): void => {
@@ -68,7 +67,7 @@ function Probe({
 describe('usePrefersReducedMotion', () => {
   afterEach(() => {
     cleanup();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
     vi.restoreAllMocks();
   });
 
@@ -141,7 +140,7 @@ describe('usePrefersReducedMotion', () => {
     container.innerHTML = renderToString(
       createElement(Probe, { onRender: vi.fn() }),
     );
-    document.body.appendChild(container);
+    document.body.append(container);
     const onRender = vi.fn<(value: boolean | undefined) => void>();
     const onRecoverableError = vi.fn();
     let root: Root | undefined;

@@ -11,7 +11,7 @@
  * `window.localStorage` is typed as always present and functional — this
  * check exists precisely because that static type can lie at runtime in the
  * environment described above. */
-if (typeof window.localStorage?.clear !== 'function') {
+if (typeof globalThis.localStorage?.clear !== 'function') {
   const store = new Map<string, string>();
 
   const polyfill: Storage = {
@@ -31,7 +31,7 @@ if (typeof window.localStorage?.clear !== 'function') {
     },
   };
 
-  Object.defineProperty(window, 'localStorage', {
+  Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     value: polyfill,
     writable: true,

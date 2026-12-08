@@ -7,11 +7,11 @@ import { useSyncExternalStore } from 'react';
 // rebuilding, so — like `useTheme` — they live at module scope and are shared
 // across every hook instance rather than recreated per render.
 const subscribe = (onStoreChange: () => void): (() => void) => {
-  window.addEventListener('online', onStoreChange);
-  window.addEventListener('offline', onStoreChange);
+  globalThis.addEventListener('online', onStoreChange);
+  globalThis.addEventListener('offline', onStoreChange);
   return () => {
-    window.removeEventListener('online', onStoreChange);
-    window.removeEventListener('offline', onStoreChange);
+    globalThis.removeEventListener('online', onStoreChange);
+    globalThis.removeEventListener('offline', onStoreChange);
   };
 };
 

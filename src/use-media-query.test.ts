@@ -14,7 +14,7 @@ function mockMatchMedia(initialMatches: Record<string, boolean>) {
   const matches: Record<string, boolean> = { ...initialMatches };
   const listeners = new Map<string, Set<ChangeListener>>();
 
-  window.matchMedia = vi.fn((query: string): MediaQueryList => {
+  globalThis.matchMedia = vi.fn((query: string): MediaQueryList => {
     return {
       addEventListener: (_type: 'change', handler: ChangeListener): void => {
         const set = listeners.get(query) ?? new Set<ChangeListener>();

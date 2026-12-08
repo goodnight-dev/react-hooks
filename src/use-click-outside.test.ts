@@ -20,7 +20,11 @@ import { useClickOutside } from './use-click-outside.js';
 
 type OnClickOutside = (event: PointerEvent) => void;
 
-const LISTENED: readonly string[] = ['pointerdown', 'click', 'pointercancel'];
+const LISTENED: ReadonlySet<string> = new Set([
+  'click',
+  'pointercancel',
+  'pointerdown',
+]);
 
 const button = (name: string): HTMLElement =>
   screen.getByRole('button', { name });
@@ -333,8 +337,8 @@ describe('useClickOutside', () => {
       createElement(Popover, { onClickOutside: vi.fn<OnClickOutside>() }),
     );
     startListening();
-    const ours = added.mock.calls.filter(([type]) => LISTENED.includes(type));
-    expect(ours).toHaveLength(LISTENED.length);
+    const ours = added.mock.calls.filter(([type]) => LISTENED.has(type));
+    expect(ours).toHaveLength(LISTENED.size);
 
     rerender(createElement(Popover, { onClickOutside: undefined }));
 

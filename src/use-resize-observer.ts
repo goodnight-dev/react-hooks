@@ -62,7 +62,7 @@ export function useResizeObserver<T extends Element = Element>(): readonly [
         };
       }
       const observer = new ResizeObserver((entries) => {
-        const entry = entries[entries.length - 1];
+        const entry = entries.at(-1);
         if (entry === undefined) {
           return;
         }
@@ -71,10 +71,12 @@ export function useResizeObserver<T extends Element = Element>(): readonly [
         // Only replace the cached snapshot when a dimension actually changed, so
         // getSnapshot stays reference-stable and a redundant callback does not
         // force a re-render (same technique as useWindowSize).
-        if (prev?.width !== width || prev.height !== height) {
-          sizeRef.current = { height, width };
-          onStoreChange();
+        if (prev?.width === width && prev.height === height) {
+          return;
         }
+
+        sizeRef.current = { height, width };
+        onStoreChange();
       });
       observer.observe(element);
       return () => {

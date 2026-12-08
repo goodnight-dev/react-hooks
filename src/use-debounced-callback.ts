@@ -76,10 +76,12 @@ export function useDebouncedCallback<Args extends unknown[]>(
       }, delayRef.current);
     }
     debounced.cancel = (): void => {
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
+      if (timerRef.current === null) {
+        return;
       }
+
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
     };
     return debounced;
   }, [callbackRef, delayRef]);

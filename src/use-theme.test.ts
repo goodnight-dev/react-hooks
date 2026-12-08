@@ -33,7 +33,7 @@ function mockMatchMedia(initialMatches: boolean) {
     removeEventListener,
   } as unknown as MediaQueryList;
 
-  window.matchMedia = vi.fn().mockReturnValue(mediaQueryList);
+  globalThis.matchMedia = vi.fn().mockReturnValue(mediaQueryList);
 
   return {
     addEventListener,

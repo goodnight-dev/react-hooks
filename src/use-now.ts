@@ -45,10 +45,12 @@ function startClock(interval: number): Clock {
   // the clock can fall behind while nobody is looking. When the page is shown
   // again, it ticks at once rather than wait for the throttled timer.
   function onVisibilityChange(): void {
-    if (document.visibilityState === 'visible') {
-      clearTimeout(timer);
-      tick();
+    if (document.visibilityState !== 'visible') {
+      return;
     }
+
+    clearTimeout(timer);
+    tick();
   }
 
   schedule();
@@ -77,10 +79,12 @@ function subscribeToClock(interval: number, onTick: () => void): () => void {
   return () => {
     // `delete` reports whether `onTick` was still subscribed, so a second call
     // cannot stop a clock that a later reader has started for this interval.
-    if (listeners.delete(onTick) && listeners.size === 0) {
-      stop();
-      clocks.delete(interval);
+    if (!(listeners.delete(onTick) && listeners.size === 0)) {
+      return;
     }
+
+    stop();
+    clocks.delete(interval);
   };
 }
 

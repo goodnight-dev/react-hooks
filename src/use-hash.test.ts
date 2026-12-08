@@ -9,8 +9,8 @@ import { useHash } from './use-hash.js';
 // rendering, so there is no between-tests reset that could update a still-mounted
 // hook outside `act`.
 function setHash(hash: string): void {
-  window.location.hash = hash;
-  window.dispatchEvent(new Event('hashchange'));
+  globalThis.location.hash = hash;
+  globalThis.dispatchEvent(new Event('hashchange'));
 }
 
 describe('useHash', () => {
@@ -19,7 +19,7 @@ describe('useHash', () => {
   });
 
   it('reflects the initial fragment', () => {
-    window.location.hash = '#intro';
+    globalThis.location.hash = '#intro';
 
     const { result } = renderHook(() => useHash());
 
@@ -27,7 +27,7 @@ describe('useHash', () => {
   });
 
   it('is an empty string when the URL has no fragment', () => {
-    window.location.hash = '';
+    globalThis.location.hash = '';
 
     const { result } = renderHook(() => useHash());
 
@@ -35,7 +35,7 @@ describe('useHash', () => {
   });
 
   it('updates when the fragment changes', () => {
-    window.location.hash = '#intro';
+    globalThis.location.hash = '#intro';
 
     const { result } = renderHook(() => useHash());
     expect(result.current).toBe('#intro');
@@ -48,7 +48,7 @@ describe('useHash', () => {
   });
 
   it('stops listening after unmount', () => {
-    const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
+    const removeEventListenerSpy = vi.spyOn(globalThis, 'removeEventListener');
 
     const { unmount } = renderHook(() => useHash());
     unmount();

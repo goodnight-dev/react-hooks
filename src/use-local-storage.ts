@@ -88,11 +88,11 @@ export function useLocalStorage<T>(
           onStoreChange();
         }
       };
-      window.addEventListener('storage', handleStorage);
-      window.addEventListener(SAME_TAB_EVENT, handleSameTab);
+      globalThis.addEventListener('storage', handleStorage);
+      globalThis.addEventListener(SAME_TAB_EVENT, handleSameTab);
       return () => {
-        window.removeEventListener('storage', handleStorage);
-        window.removeEventListener(SAME_TAB_EVENT, handleSameTab);
+        globalThis.removeEventListener('storage', handleStorage);
+        globalThis.removeEventListener(SAME_TAB_EVENT, handleSameTab);
       };
     },
     [key],
@@ -107,7 +107,7 @@ export function useLocalStorage<T>(
           ? (next as (previous: T) => T)(getSnapshot())
           : next;
       try {
-        window.localStorage.setItem(key, JSON.stringify(resolved));
+        globalThis.localStorage.setItem(key, JSON.stringify(resolved));
       } catch (error) {
         /* eslint-disable-next-line no-console --
          * A failed write must not look like a successful one, so it is
@@ -119,7 +119,9 @@ export function useLocalStorage<T>(
         );
         return;
       }
-      window.dispatchEvent(new CustomEvent(SAME_TAB_EVENT, { detail: key }));
+      globalThis.dispatchEvent(
+        new CustomEvent(SAME_TAB_EVENT, { detail: key }),
+      );
     },
     [key, getSnapshot],
   );
@@ -129,7 +131,7 @@ export function useLocalStorage<T>(
 
 function readRaw(key: string): null | string {
   try {
-    return window.localStorage.getItem(key);
+    return globalThis.localStorage.getItem(key);
   } catch {
     // Storage can be unavailable entirely (e.g. some private-browsing modes)
     // — treat that the same as "nothing stored yet" rather than crashing.

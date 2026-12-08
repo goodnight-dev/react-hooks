@@ -6,7 +6,7 @@ import { useLocalStorage } from './use-local-storage.js';
 const KEY = 'use-local-storage-test';
 
 beforeEach(() => {
-  window.localStorage.clear();
+  globalThis.localStorage.clear();
 });
 
 describe('useLocalStorage', () => {
@@ -17,7 +17,7 @@ describe('useLocalStorage', () => {
   });
 
   it('reads an already-stored value instead of the initial value', () => {
-    window.localStorage.setItem(KEY, JSON.stringify({ count: 5 }));
+    globalThis.localStorage.setItem(KEY, JSON.stringify({ count: 5 }));
 
     const { result } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
 
@@ -25,7 +25,7 @@ describe('useLocalStorage', () => {
   });
 
   it('falls back to the initial value when the stored JSON is corrupted', () => {
-    window.localStorage.setItem(KEY, 'not valid json');
+    globalThis.localStorage.setItem(KEY, 'not valid json');
 
     const { result } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
 
@@ -40,7 +40,7 @@ describe('useLocalStorage', () => {
     });
 
     expect(result.current[0]).toEqual({ count: 1 });
-    expect(window.localStorage.getItem(KEY)).toBe('{"count":1}');
+    expect(globalThis.localStorage.getItem(KEY)).toBe('{"count":1}');
   });
 
   it('supports functional updates against the latest stored value', () => {
@@ -69,8 +69,8 @@ describe('useLocalStorage', () => {
     const { result } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
 
     act(() => {
-      window.localStorage.setItem(KEY, JSON.stringify({ count: 9 }));
-      window.dispatchEvent(
+      globalThis.localStorage.setItem(KEY, JSON.stringify({ count: 9 }));
+      globalThis.dispatchEvent(
         new StorageEvent('storage', {
           key: KEY,
           newValue: JSON.stringify({ count: 9 }),
@@ -86,7 +86,7 @@ describe('useLocalStorage', () => {
     const first = result.current[0];
 
     act(() => {
-      window.dispatchEvent(
+      globalThis.dispatchEvent(
         new StorageEvent('storage', {
           key: 'some-other-key',
           newValue: '{"count":9}',
@@ -98,8 +98,8 @@ describe('useLocalStorage', () => {
   });
 
   it('reads independently when the key changes', () => {
-    window.localStorage.setItem('key-a', JSON.stringify({ count: 1 }));
-    window.localStorage.setItem('key-b', JSON.stringify({ count: 2 }));
+    globalThis.localStorage.setItem('key-a', JSON.stringify({ count: 1 }));
+    globalThis.localStorage.setItem('key-b', JSON.stringify({ count: 2 }));
 
     const { rerender, result } = renderHook(
       ({ key }: { key: string }) => useLocalStorage(key, { count: 0 }),
@@ -113,7 +113,7 @@ describe('useLocalStorage', () => {
   });
 
   it('stops listening after unmount', () => {
-    const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
+    const removeEventListenerSpy = vi.spyOn(globalThis, 'removeEventListener');
 
     const { unmount } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
     unmount();

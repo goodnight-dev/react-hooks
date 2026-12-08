@@ -94,8 +94,8 @@ describe('usePrevious', () => {
     });
 
     // With `!==`, NaN would differ from itself on every pass and loop.
-    rerender({ value: Number.NaN });
-    rerender({ value: Number.NaN });
+    rerender({ value: NaN });
+    rerender({ value: NaN });
 
     expect(result.current).toBe(1);
   });

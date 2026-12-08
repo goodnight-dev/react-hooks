@@ -122,7 +122,7 @@ function onKeyDown(event: KeyboardEvent): void {
   // the next request goes to the one below it.
   const close = escapeWatchers.pop();
   if (escapeWatchers.length === 0) {
-    window.removeEventListener('keydown', onKeyDown);
+    globalThis.removeEventListener('keydown', onKeyDown);
   }
   close?.();
 }
@@ -152,7 +152,7 @@ function watchEscape(onClose: () => void): Watcher {
     onClose();
   };
   if (escapeWatchers.length === 0) {
-    window.addEventListener('keydown', onKeyDown);
+    globalThis.addEventListener('keydown', onKeyDown);
   }
   escapeWatchers.push(watcher);
 
@@ -164,7 +164,7 @@ function watchEscape(onClose: () => void): Watcher {
       }
       escapeWatchers.splice(index, 1);
       if (escapeWatchers.length === 0) {
-        window.removeEventListener('keydown', onKeyDown);
+        globalThis.removeEventListener('keydown', onKeyDown);
       }
     },
   };

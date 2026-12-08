@@ -13,7 +13,7 @@ function hydrateProbe(onRender: (isHydrated: boolean) => void) {
   container.innerHTML = renderToString(
     createElement(Probe, { onRender: vi.fn() }),
   );
-  document.body.appendChild(container);
+  document.body.append(container);
 
   const onRecoverableError = vi.fn();
   let root: Root | undefined;
@@ -42,7 +42,7 @@ function Probe({
 describe('useIsHydrated', () => {
   afterEach(() => {
     cleanup();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   it('is false during server rendering', () => {

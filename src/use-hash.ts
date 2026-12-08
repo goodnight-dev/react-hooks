@@ -8,9 +8,9 @@ import { useSyncExternalStore } from 'react';
 // scope and are shared across every hook instance rather than recreated per
 // render.
 const subscribe = (onStoreChange: () => void): (() => void) => {
-  window.addEventListener('hashchange', onStoreChange);
+  globalThis.addEventListener('hashchange', onStoreChange);
   return () => {
-    window.removeEventListener('hashchange', onStoreChange);
+    globalThis.removeEventListener('hashchange', onStoreChange);
   };
 };
 
@@ -18,7 +18,7 @@ const subscribe = (onStoreChange: () => void): (() => void) => {
 // other fixed hooks, and unlike `useWindowSize` / `useWindowScroll` (whose
 // object snapshots need a cache) — there is nothing to memoize. Returned raw:
 // the leading `#` is kept, and it is `''` when the URL has no fragment.
-const getSnapshot = (): string => window.location.hash;
+const getSnapshot = (): string => globalThis.location.hash;
 
 // The fragment is never sent to the server — the browser strips everything from
 // `#` on before issuing the request — so the server cannot know it, even in

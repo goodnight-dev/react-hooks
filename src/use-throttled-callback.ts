@@ -69,12 +69,12 @@ export function useThrottledCallback<Args extends unknown[]>(
     function openWindow(): void {
       timerRef.current = setTimeout(() => {
         const trailingArgs = lastArgsRef.current;
-        if (trailingArgs !== null) {
+        if (trailingArgs === null) {
+          timerRef.current = null;
+        } else {
           lastArgsRef.current = null;
           callbackRef.current(...trailingArgs);
           openWindow();
-        } else {
-          timerRef.current = null;
         }
       }, delayRef.current);
     }
