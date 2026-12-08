@@ -52,17 +52,17 @@ const getServerSnapshot = (): boolean => false;
  * @example
  * ```tsx
  * function LocalTime({ iso }: { iso: string }) {
- *   const hydrated = useHydrated();
+ *   const isHydrated = useIsHydrated();
  *   // The server's locale and time zone are not the reader's: render the
  *   // neutral ISO string until the client takes over.
  *   return (
  *     <time dateTime={iso}>
- *       {hydrated ? new Date(iso).toLocaleString() : iso}
+ *       {isHydrated ? new Date(iso).toLocaleString() : iso}
  *     </time>
  *   );
  * }
  * ```
  */
-export function useHydrated(): boolean {
+export function useIsHydrated(): boolean {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

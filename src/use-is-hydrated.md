@@ -1,4 +1,4 @@
-# `useHydrated`
+# `useIsHydrated`
 
 > Read whether the app has hydrated — whether it is safe to render
 > output that only the client can produce, without a hydration
@@ -12,7 +12,7 @@ const subscribe = (): (() => void) => unsubscribe;
 const getSnapshot = (): boolean => true;
 const getServerSnapshot = (): boolean => false;
 
-export function useHydrated(): boolean {
+export function useIsHydrated(): boolean {
   return useSyncExternalStore(
     subscribe,
     getSnapshot,
@@ -129,7 +129,7 @@ return isClient ? <LocalTime /> : <Placeholder />;
   gets the same answer from React itself, which already knows whether
   it is hydrating, with no setup.
 
-### 5. Naming: `useIsClient`, `useHasMounted`, `useMounted`
+### 5. Naming: `useIsClient`, `useHasMounted`, `useMounted`, `useHydrated`
 
 - **`useIsClient`** is the most common name, but it is wrong at the
   one moment the hook matters: during the hydration render the code
@@ -138,9 +138,10 @@ return isClient ? <LocalTime /> : <Placeholder />;
   implementation rather than the question, and collide with the old
   `isMounted` anti-pattern ("is this component still mounted?", used
   to guard async `setState`), which is a different thing entirely.
-  **`useHydrated`** names what the boolean answers — whether
-  client-only output is now safe — and matches the name `remix-utils`
-  uses for this hook.
+- **`useHydrated`**, the name `remix-utils` uses and this hook's first
+  name, names the state without saying the answer is yes or no.
+  **`useIsHydrated`** puts it as a question, with an `is` prefix, the
+  way React names its own booleans (`isPending` from `useTransition`).
 
 ## Gotchas
 
@@ -148,8 +149,8 @@ return isClient ? <LocalTime /> : <Placeholder />;
   client-only thing is one browser value, use that value's hook
   (`useMediaQuery`, `useWindowSize`, `useHash`, …): they return
   `undefined` until the client knows, which is the same protection,
-  scoped to the value. Reach for `useHydrated` when the difference has
-  no hook of its own — locale and time-zone formatting,
+  scoped to the value. Reach for `useIsHydrated` when the difference
+  has no hook of its own — locale and time-zone formatting,
   `Math.random()`-seeded output, a browser-only widget.
 - **Hydrated components render twice; nothing else does.** The `false`
   → `true` switch is one extra render per hydrated component that

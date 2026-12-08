@@ -55,10 +55,6 @@
       "types": "./dist/use-hover-prefetch.d.mts",
       "import": "./dist/use-hover-prefetch.mjs"
     },
-    "./useHydrated": {
-      "types": "./dist/use-hydrated.d.mts",
-      "import": "./dist/use-hydrated.mjs"
-    },
     "./useIntersectionObserver": {
       "types": "./dist/use-intersection-observer.d.mts",
       "import": "./dist/use-intersection-observer.mjs"
@@ -66,6 +62,10 @@
     "./useInterval": {
       "types": "./dist/use-interval.d.mts",
       "import": "./dist/use-interval.mjs"
+    },
+    "./useIsHydrated": {
+      "types": "./dist/use-is-hydrated.d.mts",
+      "import": "./dist/use-is-hydrated.mjs"
     },
     "./useLocalStorage": {
       "types": "./dist/use-local-storage.d.mts",
