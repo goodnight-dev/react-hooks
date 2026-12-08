@@ -51,6 +51,24 @@ export default tseslint.config(
   // error, and every one is autofixable (`eslint --fix`).
   perfectionist.configs['recommended-natural'],
   {
+    // A number in code gets a name: a `const`, or the key of an object literal
+    // (`{ resetAfter: 2_000 }`), so a reader learns what it stands for and a
+    // change to it happens in one place. Tests too, where a sample value is
+    // named for what it stands for (`DELAY`, not `200`). Only -1, 0 and 1 go
+    // unnamed, and `enforceConst` refuses a name declared with `let`, whose
+    // value could drift. The typescript-eslint version also understands
+    // TypeScript syntax, such as enums and numeric literal types; the core rule
+    // it extends stays off, so no number is reported twice.
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: {
+      '@typescript-eslint/no-magic-numbers': [
+        'error',
+        { enforceConst: true, ignore: [-1, 0, 1] },
+      ],
+      'no-magic-numbers': 'off',
+    },
+  },
+  {
     extends: [
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,

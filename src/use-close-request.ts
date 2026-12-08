@@ -18,6 +18,9 @@ interface Watcher {
 // receives at most one close request: the one that closes it.
 const escapeWatchers: (() => void)[] = [];
 
+// The `keyCode` of a `keydown` that an input method editor (IME) processed.
+const IME_KEY_CODE = 229;
+
 /**
  * Call `onCloseRequest` when the user asks to close whatever is on top: Escape
  * on a keyboard, the back gesture on Android. The keyboard half of dismissing
@@ -110,7 +113,7 @@ function onKeyDown(event: KeyboardEvent): void {
     event.defaultPrevented ||
     event.isComposing ||
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- see above
-    event.keyCode === 229
+    event.keyCode === IME_KEY_CODE
   ) {
     return;
   }
