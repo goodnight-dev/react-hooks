@@ -149,6 +149,20 @@ export default tseslint.config(
     },
   },
   {
+    // At most 10 paths through a function: every `if`, loop, `case`, `catch`,
+    // ternary, `&&`, `||`, `??`, optional chain and default value adds one
+    // (`classic` counts each `case`; `modified` would count a whole `switch`
+    // once). Over the cap, split the function, or break the rule at that one
+    // function with the reason in the directive. The same holds for every
+    // rule: an override covers a line or a function, never a file or the
+    // repository, and its reason after ` -- ` says why the rule is wrong there,
+    // citing the benchmark when the reason is performance (CONTRIBUTING.md,
+    // principle 7).
+    rules: {
+      complexity: ['error', { max: 10, variant: 'classic' }],
+    },
+  },
+  {
     // Ban lingering work-in-progress markers everywhere, so a half-wired hook
     // cannot merge — `pnpm check` stays red until each one is resolved.
     rules: {

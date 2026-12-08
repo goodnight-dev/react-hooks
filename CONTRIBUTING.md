@@ -113,6 +113,28 @@ a shape the consumer reads, never mutates in place.
   than the previous bullet's real, type-checked property, for no type-safety
   gain of its own. Apply it by hand and hold it in review instead.
 
+### 7. A lint rule bends at one site, with a reason
+
+The lint rules hold for tests as they do for source, and every finding fails
+`pnpm lint`. Where following a rule would make the code worse, break it at one
+site and say why there:
+
+- **A line or a function, never a file or the whole repository.** Put
+  `// eslint-disable-next-line <rule> -- <reason>` above the line, or wrap one
+  function in `/* eslint-disable <rule> -- <reason> */` and
+  `/* eslint-enable <rule> -- <reason> */`. A reason too long for one line runs
+  over several lines of a block comment, as in `vitest.setup.ts`. ESLint rejects
+  a directive that gives no reason, names no rule, or suppresses nothing.
+- **The reason says why the rule is wrong at that site.** Performance is a
+  reason, and an override made for performance cites the benchmark that measured
+  it.
+- **A function's cyclomatic complexity stays at 10 or below** (`complexity`).
+  Every `if`, loop, `case`, `catch`, ternary, `&&`, `||`, `??`, optional chain
+  and default value adds a path through it. Over the cap, split the function, or
+  override at that function with the reason.
+- **Turning a rule off, or narrowing where it applies, for the whole repository
+  is a maintainer's decision,** recorded in `eslint.config.js` with its reason.
+
 ## Development
 
 This is a [pnpm](https://pnpm.io) project; Node `>=22` (see `.nvmrc`).
