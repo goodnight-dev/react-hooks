@@ -43,6 +43,13 @@ export default tseslint.config(
       '@eslint-community/eslint-comments/require-description': 'error',
     },
   },
+  // Sort everything perfectionist can sort, in natural order (`item2` before
+  // `item10`): imports and exports, object keys, interface and type members,
+  // union members, class members, and each module's top-level declarations by
+  // kind. A new line has one place to go, so a diff shows what changed rather
+  // than where someone chose to put it. The preset ships every rule as an
+  // error, and every one is autofixable (`eslint --fix`).
+  perfectionist.configs['recommended-natural'],
   {
     extends: [
       tseslint.configs.strictTypeChecked,
@@ -56,7 +63,7 @@ export default tseslint.config(
         tsconfigRootDir: import.meta.dirname,
       },
     },
-    plugins: { functional, perfectionist },
+    plugins: { functional },
     rules: {
       // Every property of an exported `interface`/`type` must be `readonly`
       // (CONTRIBUTING.md §1) — a hook's return value and any props/options
@@ -81,11 +88,6 @@ export default tseslint.config(
           ],
         },
       ],
-      // Keep the barrel (`src/index.ts`) and any named exports alphabetised, so
-      // a re-export lands in a deterministic place. Both are autofixable
-      // (`eslint --fix`).
-      'perfectionist/sort-exports': 'error',
-      'perfectionist/sort-named-exports': 'error',
       // `reactHooks.configs.flat.recommended` ships these three as warnings,
       // unlike the rest of its rules. `--max-warnings 0` (package.json,
       // lefthook.yml) fails a lint run on any warning, but only a run that
