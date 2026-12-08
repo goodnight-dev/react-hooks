@@ -59,7 +59,7 @@ own, or a callback the hook calls for you.
 | `useOnlineStatus()`              | Reads whether the browser is online (`navigator.onLine`), live-updating.                      |
 | `usePageVisibility()`            | Reads whether the page is visible (Page Visibility API), live-updating on tab switch.         |
 | `useHash()`                      | Reads the URL fragment (`location.hash`), live-updating on `hashchange`.                      |
-| `useHydrated()`                  | Reads whether the app has hydrated: `false` on the server and while hydrating, then `true`.   |
+| `useIsHydrated()`                | Reads whether the app has hydrated: `false` on the server and while hydrating, then `true`.   |
 | `useNow(interval)`               | Reads the current time, ticking on each `interval` boundary; `undefined` on the server.       |
 | `useIntersectionObserver(opts?)` | Observes an element's viewport intersection (`IntersectionObserver`); returns `[ref, entry]`. |
 | `useResizeObserver()`            | Observes an element's size (`ResizeObserver`); returns `[ref, { width, height }]`.            |
@@ -124,7 +124,7 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-online-status.md`](./src/use-online-status.md),
 [`src/use-page-visibility.md`](./src/use-page-visibility.md),
 [`src/use-hash.md`](./src/use-hash.md),
-[`src/use-hydrated.md`](./src/use-hydrated.md),
+[`src/use-is-hydrated.md`](./src/use-is-hydrated.md),
 [`src/use-now.md`](./src/use-now.md),
 [`src/use-debounced-callback.md`](./src/use-debounced-callback.md),
 [`src/use-debounced-value.md`](./src/use-debounced-value.md),

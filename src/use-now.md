@@ -139,9 +139,9 @@ Why this one:
   uses a timestamp as its example of content that is "unavoidably
   different between the server and the client." `undefined` makes that
   mismatch impossible instead of silenced.
-  [`useHydrated`](./use-hydrated.md) returns a known `false` on the
-  server; here the server's only answer would be its own time, which
-  is a guess. See alternative #4.
+  [`useIsHydrated`](./use-is-hydrated.md) returns a known `false` on
+  the server; here the server's only answer would be its own time,
+  which is a guess. See alternative #4.
 - **One clock per interval.** A module-level map holds the running
   clocks, one per interval. A reader's `subscribe` adds its listener
   to the interval's clock, starting the clock if it is the first; the

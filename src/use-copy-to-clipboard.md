@@ -237,7 +237,7 @@ useTimeout(
   `localhost` (MDN). A phone opening a dev server at
   `http://192.168.1.20:3000` is not one, so every copy there reports
   `'error'`. To hide a button that cannot work, check after hydration:
-  `const canCopy = useHydrated() && 'clipboard' in navigator;`.
+  `const canCopy = useIsHydrated() && 'clipboard' in navigator;`.
 - **Iframes need permission.** In Chromium, an iframe that writes to
   the clipboard needs the `clipboard-write` permission policy, as in
   `<iframe allow="clipboard-write">` (MDN).

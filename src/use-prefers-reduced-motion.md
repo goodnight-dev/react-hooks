@@ -99,18 +99,19 @@ return prefersReducedMotion;
   component back entirely until it knows cannot tell "unknown" from
   "reduce."
 - **It pays on every mount.** This is the `useEffect` + `useState`
-  shape that [use-hydrated.md § 1](./use-hydrated.md) describes. State
-  starts at `true` on every mount, so every component that mounts long
-  after hydration renders its still version first, commits it, and
-  only then switches to the animated one. An entry animation starts a
-  frame late on every client-side navigation. `useSyncExternalStore`
-  limits the unknown state to the hydration render.
+  shape that [use-is-hydrated.md § 1](./use-is-hydrated.md) describes.
+  State starts at `true` on every mount, so every component that
+  mounts long after hydration renders its still version first, commits
+  it, and only then switches to the animated one. An entry animation
+  starts a frame late on every client-side navigation.
+  `useSyncExternalStore` limits the unknown state to the hydration
+  render.
 - Defaulting to `true` through `useSyncExternalStore` instead
   (`getServerSnapshot` returning `true`) would fix the second problem
   but not the first. The one subscription in this package whose server
-  snapshot is not `undefined` is [`useHydrated`](./use-hydrated.md),
-  and its `false` is a known fact about the server, not a guess about
-  the user.
+  snapshot is not `undefined` is
+  [`useIsHydrated`](./use-is-hydrated.md), and its `false` is a known
+  fact about the server, not a guess about the user.
 
 ### 2. Returning a policy alongside the preference
 

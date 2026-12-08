@@ -4,11 +4,11 @@ import { hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useHydrated } from './use-hydrated.js';
+import { useIsHydrated } from './use-is-hydrated.js';
 
 // Server-renders `Probe`, then hydrates that markup in a real container, the
 // way a server-rendered app boots in the browser.
-function hydrateProbe(onRender: (hydrated: boolean) => void) {
+function hydrateProbe(onRender: (isHydrated: boolean) => void) {
   const container = document.createElement('div');
   container.innerHTML = renderToString(
     createElement(Probe, { onRender: vi.fn() }),
@@ -32,21 +32,21 @@ function hydrateProbe(onRender: (hydrated: boolean) => void) {
 function Probe({
   onRender,
 }: {
-  readonly onRender: (hydrated: boolean) => void;
+  readonly onRender: (isHydrated: boolean) => void;
 }) {
-  const hydrated = useHydrated();
-  onRender(hydrated);
-  return createElement('span', null, hydrated ? 'client' : 'server');
+  const isHydrated = useIsHydrated();
+  onRender(isHydrated);
+  return createElement('span', null, isHydrated ? 'client' : 'server');
 }
 
-describe('useHydrated', () => {
+describe('useIsHydrated', () => {
   afterEach(() => {
     cleanup();
     document.body.innerHTML = '';
   });
 
   it('is false during server rendering', () => {
-    const onRender = vi.fn<(hydrated: boolean) => void>();
+    const onRender = vi.fn<(isHydrated: boolean) => void>();
 
     const html = renderToString(createElement(Probe, { onRender }));
 
@@ -55,7 +55,7 @@ describe('useHydrated', () => {
   });
 
   it('is true on the first render when nothing is hydrating', () => {
-    const onRender = vi.fn<(hydrated: boolean) => void>();
+    const onRender = vi.fn<(isHydrated: boolean) => void>();
 
     const { container } = render(createElement(Probe, { onRender }));
 
@@ -65,7 +65,7 @@ describe('useHydrated', () => {
   });
 
   it('hydrates as false, then re-renders once as true, without a mismatch', () => {
-    const onRender = vi.fn<(hydrated: boolean) => void>();
+    const onRender = vi.fn<(isHydrated: boolean) => void>();
 
     const { container, onRecoverableError, root } = hydrateProbe(onRender);
 
@@ -80,7 +80,7 @@ describe('useHydrated', () => {
 
   it('is true immediately for a component that mounts after hydration', () => {
     const { root } = hydrateProbe(vi.fn());
-    const lateOnRender = vi.fn<(hydrated: boolean) => void>();
+    const lateOnRender = vi.fn<(isHydrated: boolean) => void>();
 
     act(() => {
       root?.render(
@@ -103,7 +103,7 @@ describe('useHydrated', () => {
   });
 
   it('stays true across re-renders', () => {
-    const { rerender, result } = renderHook(() => useHydrated());
+    const { rerender, result } = renderHook(() => useIsHydrated());
 
     rerender();
 
