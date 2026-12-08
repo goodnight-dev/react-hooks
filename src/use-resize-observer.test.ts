@@ -13,10 +13,11 @@ class MockResizeObserver {
   constructor(private readonly callback: ResizeObserverCallback) {
     MockResizeObserver.instances.push(this);
   }
-  trigger(width: number, height: number): void {
-    const entry = {
-      contentRect: { height, width },
-    } as unknown as ResizeObserverEntry;
+  trigger(contentRect: {
+    readonly height: number;
+    readonly width: number;
+  }): void {
+    const entry = { contentRect } as unknown as ResizeObserverEntry;
     this.callback([entry], this);
   }
 }
@@ -55,7 +56,7 @@ describe('useResizeObserver', () => {
     expect(lastObserver().observe).toHaveBeenCalledWith(node);
 
     act(() => {
-      lastObserver().trigger(100, 40);
+      lastObserver().trigger({ height: 40, width: 100 });
     });
 
     expect(result.current[1]).toEqual({ height: 40, width: 100 });
@@ -69,12 +70,12 @@ describe('useResizeObserver', () => {
       result.current[0](node);
     });
     act(() => {
-      lastObserver().trigger(100, 40);
+      lastObserver().trigger({ height: 40, width: 100 });
     });
     expect(result.current[1]).toEqual({ height: 40, width: 100 });
 
     act(() => {
-      lastObserver().trigger(200, 80);
+      lastObserver().trigger({ height: 80, width: 200 });
     });
     expect(result.current[1]).toEqual({ height: 80, width: 200 });
   });

@@ -190,8 +190,9 @@ describe('useCloseRequest', () => {
       pressEscape();
       expect(log.mock.calls).toStrictEqual([['inner'], ['outer']]);
 
+      // No panel is left to close, so nothing more is logged.
       pressEscape();
-      expect(log).toHaveBeenCalledTimes(2);
+      expect(log.mock.calls).toStrictEqual([['inner'], ['outer']]);
     });
 
     it('calls the callback again if it leaves the hook enabled', () => {
@@ -203,7 +204,7 @@ describe('useCloseRequest', () => {
       pressEscape();
       pressEscape();
 
-      expect(onCloseRequest).toHaveBeenCalledTimes(2);
+      expect(onCloseRequest.mock.calls).toStrictEqual([[], []]);
     });
 
     it('holds no place in the order while disabled', () => {
@@ -346,7 +347,7 @@ describe('useCloseRequest', () => {
       requestClose();
       expect(active).toHaveLength(1);
       requestClose();
-      expect(onCloseRequest).toHaveBeenCalledTimes(2);
+      expect(onCloseRequest.mock.calls).toStrictEqual([[], []]);
 
       rerender({ onCloseRequest: undefined });
       expect(active).toHaveLength(0);

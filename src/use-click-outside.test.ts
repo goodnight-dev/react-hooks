@@ -334,7 +334,7 @@ describe('useClickOutside', () => {
     );
     startListening();
     const ours = added.mock.calls.filter(([type]) => LISTENED.includes(type));
-    expect(ours).toHaveLength(3);
+    expect(ours).toHaveLength(LISTENED.length);
 
     rerender(createElement(Popover, { onClickOutside: undefined }));
 

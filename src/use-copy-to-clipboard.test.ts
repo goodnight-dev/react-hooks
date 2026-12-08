@@ -14,6 +14,12 @@ import {
   useCopyToClipboard,
 } from './use-copy-to-clipboard.js';
 
+// The resetAfter under test, in milliseconds, and half of it.
+const RESET_AFTER = 2_000;
+const HALFWAY = 1_000;
+// Far longer than any reset countdown.
+const LONG_WAIT = 60_000;
+
 type Copy = (text: string) => Promise<boolean>;
 interface Deferred {
   readonly promise: Promise<void>;
@@ -202,11 +208,11 @@ describe('useCopyToClipboard', () => {
 
     it('returns to idle resetAfter ms after a copy', async () => {
       const { result } = renderHook(() =>
-        useCopyToClipboard({ resetAfter: 2000 }),
+        useCopyToClipboard({ resetAfter: RESET_AFTER }),
       );
       await copyNow(result.current[1], 'text');
 
-      advance(1999);
+      advance(RESET_AFTER - 1);
       expect(result.current[0]).toBe('copied');
 
       advance(1);
@@ -216,12 +222,12 @@ describe('useCopyToClipboard', () => {
     it('resets an error too', async () => {
       writeText.mockRejectedValueOnce(refused());
       const { result } = renderHook(() =>
-        useCopyToClipboard({ resetAfter: 2000 }),
+        useCopyToClipboard({ resetAfter: RESET_AFTER }),
       );
       await copyNow(result.current[1], 'text');
       expect(result.current[0]).toBe('error');
 
-      advance(2000);
+      advance(RESET_AFTER);
 
       expect(result.current[0]).toBe('idle');
     });
@@ -230,17 +236,19 @@ describe('useCopyToClipboard', () => {
     // count from its own finish, or "Copied!" would vanish 500 ms after the
     // second click.
     it('restarts the countdown for every copy, even with the same outcome', async () => {
+      // The second click comes this far into the first copy's countdown.
+      const secondClick = 1_500;
       const { result } = renderHook(() =>
-        useCopyToClipboard({ resetAfter: 2000 }),
+        useCopyToClipboard({ resetAfter: RESET_AFTER }),
       );
       await copyNow(result.current[1], 'first');
-      advance(1500);
+      advance(secondClick);
 
       await copyNow(result.current[1], 'second');
-      advance(1000);
+      advance(HALFWAY);
       expect(result.current[0]).toBe('copied');
 
-      advance(1000);
+      advance(HALFWAY);
       expect(result.current[0]).toBe('idle');
     });
 
@@ -248,29 +256,29 @@ describe('useCopyToClipboard', () => {
       const { result } = renderHook(() => useCopyToClipboard());
       await copyNow(result.current[1], 'text');
 
-      advance(60_000);
+      advance(LONG_WAIT);
 
       expect(result.current[0]).toBe('copied');
     });
 
     it('stops the countdown when resetAfter is removed', async () => {
-      const initialProps: CopyToClipboardOptions = { resetAfter: 2000 };
+      const initialProps: CopyToClipboardOptions = { resetAfter: RESET_AFTER };
       const { rerender, result } = renderHook(
         (options: CopyToClipboardOptions) => useCopyToClipboard(options),
         { initialProps },
       );
       await copyNow(result.current[1], 'text');
-      advance(1000);
+      advance(HALFWAY);
 
       rerender({ resetAfter: undefined });
-      advance(60_000);
+      advance(LONG_WAIT);
 
       expect(result.current[0]).toBe('copied');
     });
 
     it('clears its countdown when unmounted', async () => {
       const { result, unmount } = renderHook(() =>
-        useCopyToClipboard({ resetAfter: 2000 }),
+        useCopyToClipboard({ resetAfter: RESET_AFTER }),
       );
       await copyNow(result.current[1], 'text');
       expect(vi.getTimerCount()).toBe(1);

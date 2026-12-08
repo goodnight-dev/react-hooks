@@ -3,6 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTimeout } from './use-timeout.js';
 
+// The timeout's delay under test, in milliseconds.
+const DELAY = 1_000;
+// Long enough for any pending timeout to have fired.
+const LONG_WAIT = 5_000;
+
 describe('useTimeout', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -15,11 +20,11 @@ describe('useTimeout', () => {
   it('calls the callback once after the delay', () => {
     const fn = vi.fn<() => void>();
     renderHook(() => {
-      useTimeout(fn, 1000);
+      useTimeout(fn, DELAY);
     });
 
     act(() => {
-      vi.advanceTimersByTime(999);
+      vi.advanceTimersByTime(DELAY - 1);
     });
     expect(fn).not.toHaveBeenCalled();
 
@@ -29,7 +34,7 @@ describe('useTimeout', () => {
     expect(fn).toHaveBeenCalledTimes(1);
 
     act(() => {
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(LONG_WAIT);
     });
     expect(fn).toHaveBeenCalledTimes(1);
   });
@@ -41,32 +46,37 @@ describe('useTimeout', () => {
     });
 
     act(() => {
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(LONG_WAIT);
     });
     expect(fn).not.toHaveBeenCalled();
   });
 
   it('restarts the countdown when the delay changes', () => {
+    // Part of the first delay passes before it changes to a longer one.
+    const elapsed = 800;
+    const longerDelay = 2_000;
     const fn = vi.fn<() => void>();
     const { rerender } = renderHook(
       ({ delay }) => {
         useTimeout(fn, delay);
       },
-      { initialProps: { delay: 1000 } },
+      { initialProps: { delay: DELAY } },
     );
 
     act(() => {
-      vi.advanceTimersByTime(800);
+      vi.advanceTimersByTime(elapsed);
     });
-    rerender({ delay: 2000 }); // clears the original, counts fresh from here
+    // Clears the original timeout and counts fresh from here.
+    rerender({ delay: longerDelay });
 
+    // The original timeout would have fired by now.
     act(() => {
-      vi.advanceTimersByTime(1200); // the original would have fired by now
+      vi.advanceTimersByTime(longerDelay - elapsed);
     });
     expect(fn).not.toHaveBeenCalled();
 
     act(() => {
-      vi.advanceTimersByTime(800); // 800 + 2000 after the restart
+      vi.advanceTimersByTime(elapsed); // longerDelay after the restart
     });
     expect(fn).toHaveBeenCalledTimes(1);
   });
@@ -76,14 +86,14 @@ describe('useTimeout', () => {
     const second = vi.fn<() => void>();
     const { rerender } = renderHook(
       ({ cb }) => {
-        useTimeout(cb, 1000);
+        useTimeout(cb, DELAY);
       },
       { initialProps: { cb: first } },
     );
 
     rerender({ cb: second });
     act(() => {
-      vi.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(DELAY);
     });
 
     expect(first).not.toHaveBeenCalled();
@@ -93,12 +103,12 @@ describe('useTimeout', () => {
   it('clears the timeout on unmount', () => {
     const fn = vi.fn<() => void>();
     const { unmount } = renderHook(() => {
-      useTimeout(fn, 1000);
+      useTimeout(fn, DELAY);
     });
 
     unmount();
     act(() => {
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(LONG_WAIT);
     });
     expect(fn).not.toHaveBeenCalled();
   });
