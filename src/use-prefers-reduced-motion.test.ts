@@ -12,9 +12,9 @@ const REDUCE = '(prefers-reduced-motion: reduce)';
 // `MediaQueryList` that matches only the reduce query (any other query string,
 // such as `(prefers-reduced-motion: no-preference)`, never matches), plus a
 // `fireChange` that simulates the user flipping the OS setting.
-function mockMatchMedia(prefersReduced: boolean) {
+function mockMatchMedia(shouldReduceMotion: boolean) {
   type ChangeListener = (event: MediaQueryListEvent) => void;
-  let matches = prefersReduced;
+  let isMatching = shouldReduceMotion;
   const listeners = new Set<ChangeListener>();
 
   const matchMedia = vi.fn(
@@ -24,7 +24,7 @@ function mockMatchMedia(prefersReduced: boolean) {
           listeners.add(handler);
         },
         get matches() {
-          return query === REDUCE && matches;
+          return query === REDUCE && isMatching;
         },
         removeEventListener: (
           _type: 'change',
@@ -37,10 +37,10 @@ function mockMatchMedia(prefersReduced: boolean) {
   globalThis.matchMedia = matchMedia;
 
   return {
-    fireChange: (next: boolean): void => {
-      matches = next;
+    fireChange: (doesMatch: boolean): void => {
+      isMatching = doesMatch;
       for (const handler of listeners) {
-        handler({ matches: next } as MediaQueryListEvent);
+        handler({ matches: doesMatch } as MediaQueryListEvent);
       }
     },
     listenerCount: (): number => listeners.size,

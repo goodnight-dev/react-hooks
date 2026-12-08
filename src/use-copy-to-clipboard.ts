@@ -97,11 +97,11 @@ export function useCopyToClipboard(
     const thisCopy = latestCopyRef.current;
     // `writeText` starts the write before its first await, so it happens
     // inside the user gesture that called `copy`.
-    const copied = await writeText(text);
+    const wasCopied = await writeText(text);
     if (thisCopy === latestCopyRef.current) {
-      setResult({ status: copied ? 'copied' : 'error' });
+      setResult({ status: wasCopied ? 'copied' : 'error' });
     }
-    return copied;
+    return wasCopied;
   }, []);
 
   return [result.status, copy];

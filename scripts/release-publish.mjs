@@ -17,8 +17,8 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const run = (command, args, options = {}) =>
-  execFileSync(command, args, { encoding: 'utf8', ...options });
+const run = (command, commandArguments, options = {}) =>
+  execFileSync(command, commandArguments, { encoding: 'utf8', ...options });
 
 const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
 
@@ -35,9 +35,9 @@ const changelogNotes = (release) => {
     return '';
   }
   let end = lines.length;
-  for (let i = start + 1; i < lines.length; i++) {
-    if (lines[i].startsWith('## ')) {
-      end = i;
+  for (let index = start + 1; index < lines.length; index++) {
+    if (lines[index].startsWith('## ')) {
+      end = index;
       break;
     }
   }
@@ -61,10 +61,10 @@ if (isPublished(name, version)) {
     `${name}@${version} already on npm — nothing to publish.\n`,
   );
 } else {
-  const tmp = mkdtempSync(join(tmpdir(), 'release-'));
+  const packDirectory = mkdtempSync(join(tmpdir(), 'release-'));
 
   process.stdout.write(`packing ${name}@${version}\n`);
-  const packOutput = run('pnpm', ['pack', '--pack-destination', tmp]);
+  const packOutput = run('pnpm', ['pack', '--pack-destination', packDirectory]);
   const tarball = packOutput
     .split('\n')
     .map((line) => line.trim())

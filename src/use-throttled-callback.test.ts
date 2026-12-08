@@ -21,20 +21,20 @@ describe('useThrottledCallback', () => {
   });
 
   it('invokes on the leading edge immediately', () => {
-    const fn = vi.fn<(arg: string) => void>();
-    const { result } = renderHook(() => useThrottledCallback(fn, DELAY));
+    const callback = vi.fn<(value: string) => void>();
+    const { result } = renderHook(() => useThrottledCallback(callback, DELAY));
 
     act(() => {
       result.current('a');
     });
 
-    expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn).toHaveBeenCalledWith('a');
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledWith('a');
   });
 
   it('throttles calls within the window, then runs a trailing call with the latest args', () => {
-    const fn = vi.fn<(arg: string) => void>();
-    const { result } = renderHook(() => useThrottledCallback(fn, DELAY));
+    const callback = vi.fn<(value: string) => void>();
+    const { result } = renderHook(() => useThrottledCallback(callback, DELAY));
 
     act(() => {
       result.current('a'); // leading — fires now
@@ -43,18 +43,18 @@ describe('useThrottledCallback', () => {
       vi.advanceTimersByTime(GAP);
       result.current('c'); // within window — updates the trailing args
     });
-    expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn).toHaveBeenLastCalledWith('a');
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenLastCalledWith('a');
 
     act(() => {
       vi.advanceTimersByTime(DELAY - GAP - GAP); // reach the end of the window
     });
-    expect(fn.mock.calls).toStrictEqual([['a'], ['c']]);
+    expect(callback.mock.calls).toStrictEqual([['a'], ['c']]);
   });
 
   it('allows another leading call once the window elapses', () => {
-    const fn = vi.fn<(arg: string) => void>();
-    const { result } = renderHook(() => useThrottledCallback(fn, DELAY));
+    const callback = vi.fn<(value: string) => void>();
+    const { result } = renderHook(() => useThrottledCallback(callback, DELAY));
 
     act(() => {
       result.current('a');
@@ -66,12 +66,12 @@ describe('useThrottledCallback', () => {
       result.current('b');
     });
 
-    expect(fn.mock.calls).toStrictEqual([['a'], ['b']]);
+    expect(callback.mock.calls).toStrictEqual([['a'], ['b']]);
   });
 
   it('cancel() drops a pending trailing call', () => {
-    const fn = vi.fn<(arg: string) => void>();
-    const { result } = renderHook(() => useThrottledCallback(fn, DELAY));
+    const callback = vi.fn<(value: string) => void>();
+    const { result } = renderHook(() => useThrottledCallback(callback, DELAY));
 
     act(() => {
       result.current('a'); // leading
@@ -81,13 +81,13 @@ describe('useThrottledCallback', () => {
       vi.advanceTimersByTime(LONG_WAIT);
     });
 
-    expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn).toHaveBeenCalledWith('a');
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledWith('a');
   });
 
   it('invokes the latest callback on the trailing call', () => {
-    const first = vi.fn<(arg: string) => void>();
-    const second = vi.fn<(arg: string) => void>();
+    const first = vi.fn<(value: string) => void>();
+    const second = vi.fn<(value: string) => void>();
     const { rerender, result } = renderHook(
       ({ cb }) => useThrottledCallback(cb, DELAY),
       { initialProps: { cb: first } },
@@ -113,19 +113,19 @@ describe('useThrottledCallback', () => {
   it('keeps a stable function identity across renders', () => {
     const { rerender, result } = renderHook(
       ({ cb }) => useThrottledCallback(cb, DELAY),
-      { initialProps: { cb: vi.fn<(arg: string) => void>() } },
+      { initialProps: { cb: vi.fn<(value: string) => void>() } },
     );
     const first = result.current;
 
-    rerender({ cb: vi.fn<(arg: string) => void>() });
+    rerender({ cb: vi.fn<(value: string) => void>() });
 
     expect(result.current).toBe(first);
   });
 
   it('clears a pending trailing call on unmount', () => {
-    const fn = vi.fn<(arg: string) => void>();
+    const callback = vi.fn<(value: string) => void>();
     const { result, unmount } = renderHook(() =>
-      useThrottledCallback(fn, DELAY),
+      useThrottledCallback(callback, DELAY),
     );
 
     act(() => {
@@ -138,6 +138,6 @@ describe('useThrottledCallback', () => {
       vi.advanceTimersByTime(LONG_WAIT);
     });
 
-    expect(fn).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledTimes(1);
   });
 });

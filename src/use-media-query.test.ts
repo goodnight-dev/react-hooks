@@ -33,10 +33,10 @@ function mockMatchMedia(initialMatches: Record<string, boolean>) {
   return {
     activeListenerCount: (query: string): number =>
       listeners.get(query)?.size ?? 0,
-    fireChange: (query: string, next: boolean): void => {
-      matches[query] = next;
+    fireChange: (query: string, doesMatch: boolean): void => {
+      matches[query] = doesMatch;
       for (const handler of listeners.get(query) ?? []) {
-        handler({ matches: next } as MediaQueryListEvent);
+        handler({ matches: doesMatch } as MediaQueryListEvent);
       }
     },
   };

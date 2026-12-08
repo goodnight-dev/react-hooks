@@ -81,13 +81,13 @@ export function useCloseRequest(
   onCloseRequest: (() => void) | undefined,
 ): void {
   const callbackRef = useLatestRef(onCloseRequest);
-  const enabled = onCloseRequest !== undefined;
+  const isEnabled = onCloseRequest !== undefined;
   // A watcher is destroyed by the request that closes it, so each request bumps
   // this count, and a hook still enabled afterward starts a new watcher.
   const [requests, countRequest] = useReducer((count: number) => count + 1, 0);
 
   useEffect((): (() => void) | undefined => {
-    if (!enabled) {
+    if (!isEnabled) {
       return undefined;
     }
     const watcher = watchCloseRequests(() => {
@@ -97,7 +97,7 @@ export function useCloseRequest(
     return () => {
       watcher.destroy();
     };
-  }, [enabled, requests, callbackRef]);
+  }, [isEnabled, requests, callbackRef]);
 }
 
 // The `keydown` that a browser with close watchers would turn into a close

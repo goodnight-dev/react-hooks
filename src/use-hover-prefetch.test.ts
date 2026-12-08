@@ -20,10 +20,10 @@ const LONG_WAIT = 500;
 
 // jsdom has no Network Information API (`navigator.connection` is
 // Chromium-only), so the Save-Data tests install a minimal stand-in.
-const setSaveData = (saveData: boolean): void => {
+const setSaveData = (isOn: boolean): void => {
   Object.defineProperty(navigator, 'connection', {
     configurable: true,
-    value: { saveData },
+    value: { saveData: isOn },
   });
 };
 

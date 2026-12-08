@@ -8,8 +8,8 @@ type ChangeListener = (event: MediaQueryListEvent) => void;
 // jsdom does not implement matchMedia. This stands in a minimal
 // MediaQueryList: a single `change` listener slot and a `matches` flag the
 // test can flip to simulate the OS preference changing.
-function mockMatchMedia(initialMatches: boolean) {
-  let matches = initialMatches;
+function mockMatchMedia(isInitiallyMatching: boolean) {
+  let isMatching = isInitiallyMatching;
   let listener: ChangeListener | undefined;
 
   const addEventListener = vi.fn(
@@ -28,7 +28,7 @@ function mockMatchMedia(initialMatches: boolean) {
   const mediaQueryList = {
     addEventListener,
     get matches() {
-      return matches;
+      return isMatching;
     },
     removeEventListener,
   } as unknown as MediaQueryList;
@@ -37,9 +37,9 @@ function mockMatchMedia(initialMatches: boolean) {
 
   return {
     addEventListener,
-    fireChange: (next: boolean): void => {
-      matches = next;
-      listener?.({ matches: next } as MediaQueryListEvent);
+    fireChange: (doesMatch: boolean): void => {
+      isMatching = doesMatch;
+      listener?.({ matches: doesMatch } as MediaQueryListEvent);
     },
     removeEventListener,
   };

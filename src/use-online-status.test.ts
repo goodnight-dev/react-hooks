@@ -7,19 +7,19 @@ import { useOnlineStatus } from './use-online-status.js';
 // installs a configurable own-property getter over it that the test controls,
 // and fires the real `online` / `offline` window events the hook subscribes
 // to. `afterEach` deletes the override, revealing jsdom's default getter again.
-function mockOnlineStatus(initialOnline: boolean) {
-  let online = initialOnline;
+function mockOnlineStatus(isInitiallyOnline: boolean) {
+  let isOnline = isInitiallyOnline;
   Object.defineProperty(globalThis.navigator, 'onLine', {
     configurable: true,
-    get: () => online,
+    get: () => isOnline,
   });
   return {
     goOffline: (): void => {
-      online = false;
+      isOnline = false;
       globalThis.dispatchEvent(new Event('offline'));
     },
     goOnline: (): void => {
-      online = true;
+      isOnline = true;
       globalThis.dispatchEvent(new Event('online'));
     },
   };

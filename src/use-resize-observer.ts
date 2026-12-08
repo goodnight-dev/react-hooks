@@ -67,11 +67,11 @@ export function useResizeObserver<T extends Element = Element>(): readonly [
           return;
         }
         const { height, width } = entry.contentRect;
-        const prev = sizeRef.current;
+        const previous = sizeRef.current;
         // Only replace the cached snapshot when a dimension actually changed, so
         // getSnapshot stays reference-stable and a redundant callback does not
         // force a re-render (same technique as useWindowSize).
-        if (prev?.width === width && prev.height === height) {
+        if (previous?.width === width && previous.height === height) {
           return;
         }
 

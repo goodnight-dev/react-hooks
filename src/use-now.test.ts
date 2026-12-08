@@ -24,18 +24,18 @@ const MINUTE = 60_000;
 // `Document.prototype`, so this installs an own getter the test controls and
 // fires the real `visibilitychange` event. `afterEach` deletes the override.
 function mockVisibility() {
-  let visible = true;
+  let isVisible = true;
   Object.defineProperty(document, 'visibilityState', {
     configurable: true,
-    get: (): DocumentVisibilityState => (visible ? 'visible' : 'hidden'),
+    get: (): DocumentVisibilityState => (isVisible ? 'visible' : 'hidden'),
   });
   return {
     hide: (): void => {
-      visible = false;
+      isVisible = false;
       document.dispatchEvent(new Event('visibilitychange'));
     },
     show: (): void => {
-      visible = true;
+      isVisible = true;
       document.dispatchEvent(new Event('visibilitychange'));
     },
   };

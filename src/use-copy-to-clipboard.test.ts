@@ -45,14 +45,14 @@ const refused = (): DOMException =>
 
 // Copies inside `act`, so the status update lands before the test reads it.
 const copyNow = async (copy: Copy, text: string): Promise<boolean> => {
-  let copied: boolean | undefined;
+  let wasCopied: boolean | undefined;
   await act(async () => {
-    copied = await copy(text);
+    wasCopied = await copy(text);
   });
-  if (copied === undefined) {
+  if (wasCopied === undefined) {
     throw new Error('copy did not settle');
   }
-  return copied;
+  return wasCopied;
 };
 
 describe('useCopyToClipboard', () => {
@@ -85,11 +85,11 @@ describe('useCopyToClipboard', () => {
   it('writes the text, resolves to true, and reports copied', async () => {
     const { result } = renderHook(() => useCopyToClipboard());
 
-    const copied = await copyNow(result.current[1], 'https://example.com');
+    const wasCopied = await copyNow(result.current[1], 'https://example.com');
 
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText).toHaveBeenCalledWith('https://example.com');
-    expect(copied).toBe(true);
+    expect(wasCopied).toBe(true);
     expect(result.current[0]).toBe('copied');
   });
 
@@ -110,9 +110,9 @@ describe('useCopyToClipboard', () => {
     writeText.mockRejectedValueOnce(refused());
     const { result } = renderHook(() => useCopyToClipboard());
 
-    const copied = await copyNow(result.current[1], 'secret');
+    const wasCopied = await copyNow(result.current[1], 'secret');
 
-    expect(copied).toBe(false);
+    expect(wasCopied).toBe(false);
     expect(result.current[0]).toBe('error');
   });
 
@@ -121,9 +121,9 @@ describe('useCopyToClipboard', () => {
     expect('clipboard' in navigator).toBe(false);
     const { result } = renderHook(() => useCopyToClipboard());
 
-    const copied = await copyNow(result.current[1], 'secret');
+    const wasCopied = await copyNow(result.current[1], 'secret');
 
-    expect(copied).toBe(false);
+    expect(wasCopied).toBe(false);
     expect(result.current[0]).toBe('error');
   });
 
@@ -132,9 +132,9 @@ describe('useCopyToClipboard', () => {
     const { result } = renderHook(() => useCopyToClipboard());
     await copyNow(result.current[1], 'first');
 
-    const copied = await copyNow(result.current[1], 'second');
+    const wasCopied = await copyNow(result.current[1], 'second');
 
-    expect(copied).toBe(true);
+    expect(wasCopied).toBe(true);
     expect(result.current[0]).toBe('copied');
   });
 

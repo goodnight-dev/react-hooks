@@ -7,8 +7,8 @@ import { useLatestRef } from './use-latest-ref.js';
  * pending invocation. The call itself returns `void` — the real call runs later,
  * so there is nothing to return synchronously.
  */
-export interface DebouncedCallback<Args extends unknown[]> {
-  (...args: Args): void;
+export interface DebouncedCallback<Arguments extends unknown[]> {
+  (...callArguments: Arguments): void;
   readonly cancel: () => void;
 }
 
@@ -48,10 +48,10 @@ export interface DebouncedCallback<Args extends unknown[]> {
  * );
  * ```
  */
-export function useDebouncedCallback<Args extends unknown[]>(
-  callback: (...args: Args) => void,
+export function useDebouncedCallback<Arguments extends unknown[]>(
+  callback: (...callArguments: Arguments) => void,
   delay: number,
-): DebouncedCallback<Args> {
+): DebouncedCallback<Arguments> {
   const callbackRef = useLatestRef(callback);
   const delayRef = useLatestRef(delay);
   const timerRef = useRef<null | ReturnType<typeof setTimeout>>(null);
@@ -65,14 +65,14 @@ export function useDebouncedCallback<Args extends unknown[]>(
     };
   }, []);
 
-  return useMemo<DebouncedCallback<Args>>(() => {
-    function debounced(...args: Args): void {
+  return useMemo<DebouncedCallback<Arguments>>(() => {
+    function debounced(...callArguments: Arguments): void {
       if (timerRef.current !== null) {
         clearTimeout(timerRef.current);
       }
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
-        callbackRef.current(...args);
+        callbackRef.current(...callArguments);
       }, delayRef.current);
     }
     debounced.cancel = (): void => {

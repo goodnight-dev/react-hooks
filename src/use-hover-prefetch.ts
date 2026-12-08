@@ -88,7 +88,7 @@ export function useHoverPrefetch(
   // it is scheduled: the debounced callback always runs the latest committed
   // closure, so a prefetch disabled mid-hover is honored.
   const intent = useDebouncedCallback(() => {
-    if (prefetch === undefined || prefersSaveData()) {
+    if (prefetch === undefined || shouldSaveData()) {
       return;
     }
     prefetch();
@@ -116,7 +116,7 @@ export function useHoverPrefetch(
  * is Chromium-only and absent from TypeScript's DOM lib, hence the structural
  * read; where it does not exist this is `false` and the prefetch runs.
  */
-function prefersSaveData(): boolean {
+function shouldSaveData(): boolean {
   const { connection } = navigator as Navigator & {
     readonly connection?: { readonly saveData?: boolean };
   };
