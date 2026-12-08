@@ -1,6 +1,8 @@
-import { defineConfig } from 'tsdown';
+import { defineConfig, type UserConfig } from 'tsdown';
 
-export default defineConfig({
+// Typed by hand: `isolatedDeclarations` wants every export's type readable
+// without inference.
+const config: UserConfig = defineConfig({
   clean: true,
   dts: true,
   entry: [
@@ -31,3 +33,5 @@ export default defineConfig({
   ],
   format: 'esm',
 });
+
+export default config;

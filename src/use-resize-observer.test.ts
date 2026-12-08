@@ -10,7 +10,9 @@ class MockResizeObserver {
   readonly disconnect = vi.fn();
   readonly observe = vi.fn();
   readonly unobserve = vi.fn();
-  constructor(private readonly callback: ResizeObserverCallback) {
+  readonly #callback: ResizeObserverCallback;
+  constructor(callback: ResizeObserverCallback) {
+    this.#callback = callback;
     MockResizeObserver.instances.push(this);
   }
   trigger(contentRect: {
@@ -18,7 +20,7 @@ class MockResizeObserver {
     readonly width: number;
   }): void {
     const entry = { contentRect } as unknown as ResizeObserverEntry;
-    this.callback([entry], this);
+    this.#callback([entry], this);
   }
 }
 

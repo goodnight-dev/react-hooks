@@ -1,6 +1,8 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type ViteUserConfig } from 'vitest/config';
 
-export default defineConfig({
+// Typed by hand: `isolatedDeclarations` wants every export's type readable
+// without inference.
+const config: ViteUserConfig = defineConfig({
   test: {
     coverage: {
       // Exclude entry barrels and repo-only files (tests, notes) — none of
@@ -15,3 +17,5 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
   },
 });
+
+export default config;
