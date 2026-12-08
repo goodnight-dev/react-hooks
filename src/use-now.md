@@ -57,10 +57,10 @@ function subscribeToClock(
   const { listeners, stop } = clock;
   listeners.add(onTick);
   return () => {
-    if (listeners.delete(onTick) && listeners.size === 0) {
-      stop();
-      clocks.delete(interval);
-    }
+    const wasSubscribed = listeners.delete(onTick);
+    if (!wasSubscribed || listeners.size > 0) return;
+    stop();
+    clocks.delete(interval);
   };
 }
 

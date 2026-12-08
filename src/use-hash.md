@@ -7,13 +7,13 @@
 
 ```ts
 const subscribe = (onStoreChange: () => void): (() => void) => {
-  window.addEventListener('hashchange', onStoreChange);
+  globalThis.addEventListener('hashchange', onStoreChange);
   return () => {
-    window.removeEventListener('hashchange', onStoreChange);
+    globalThis.removeEventListener('hashchange', onStoreChange);
   };
 };
 
-const getSnapshot = (): string => window.location.hash;
+const getSnapshot = (): string => globalThis.location.hash;
 const getServerSnapshot = (): undefined => undefined;
 
 export function useHash(): string | undefined {

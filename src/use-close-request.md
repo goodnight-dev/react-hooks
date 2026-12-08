@@ -19,19 +19,21 @@ interface NativeCloseWatcher extends Watcher {
 }
 
 const escapeWatchers: (() => void)[] = [];
+// The `keyCode` of a `keydown` that an IME processed.
+const IME_KEY_CODE = 229;
 
 function onKeyDown(event: KeyboardEvent): void {
   if (
     event.key !== 'Escape' ||
     event.defaultPrevented ||
     event.isComposing ||
-    event.keyCode === 229
+    event.keyCode === IME_KEY_CODE
   ) {
     return;
   }
   const close = escapeWatchers.pop();
   if (escapeWatchers.length === 0) {
-    window.removeEventListener('keydown', onKeyDown);
+    globalThis.removeEventListener('keydown', onKeyDown);
   }
   close?.();
 }
@@ -41,7 +43,7 @@ function watchEscape(onClose: () => void): Watcher {
     onClose();
   };
   if (escapeWatchers.length === 0) {
-    window.addEventListener('keydown', onKeyDown);
+    globalThis.addEventListener('keydown', onKeyDown);
   }
   escapeWatchers.push(watcher);
   return {
@@ -67,14 +69,14 @@ export function useCloseRequest(
   onCloseRequest: (() => void) | undefined,
 ): void {
   const callbackRef = useLatestRef(onCloseRequest);
-  const enabled = onCloseRequest !== undefined;
+  const isEnabled = onCloseRequest !== undefined;
   const [requests, countRequest] = useReducer(
     (count: number) => count + 1,
     0,
   );
 
   useEffect(() => {
-    if (!enabled) {
+    if (!isEnabled) {
       return;
     }
     const watcher = watchCloseRequests(() => {
@@ -84,7 +86,7 @@ export function useCloseRequest(
     return () => {
       watcher.destroy();
     };
-  }, [enabled, requests, callbackRef]);
+  }, [isEnabled, requests, callbackRef]);
 }
 ```
 
