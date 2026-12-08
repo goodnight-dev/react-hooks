@@ -19,7 +19,9 @@ function mockMatchMedia(initialMatches: boolean) {
   );
   const removeEventListener = vi.fn(
     (_type: 'change', handler: ChangeListener): void => {
-      if (listener === handler) listener = undefined;
+      if (listener === handler) {
+        listener = undefined;
+      }
     },
   );
 

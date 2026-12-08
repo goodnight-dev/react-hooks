@@ -62,7 +62,7 @@ describe('useCopyToClipboard', () => {
   // Each test gets a working stub, and the test for the missing clipboard
   // removes it.
   beforeEach(() => {
-    writeText = vi.fn<WriteText>(() => Promise.resolve());
+    writeText = vi.fn<WriteText>().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText },

@@ -32,9 +32,9 @@ import { useLatestRef } from './use-latest-ref.js';
 export function useInterval(callback: () => void, delay: null | number): void {
   const callbackRef = useLatestRef(callback);
 
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (delay === null) {
-      return;
+      return undefined;
     }
     const id = setInterval(() => {
       callbackRef.current();

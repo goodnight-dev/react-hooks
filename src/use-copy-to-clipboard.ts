@@ -80,9 +80,9 @@ export function useCopyToClipboard(
   // Numbers the copies, so only the latest one may set the status.
   const latestCopyRef = useRef(0);
 
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (result.status === 'idle' || resetAfter === undefined) {
-      return;
+      return undefined;
     }
     const id = setTimeout(() => {
       setResult(IDLE);

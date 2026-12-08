@@ -233,18 +233,20 @@ describe('usePrevious', () => {
       createElement(Suspense, { fallback: null }, createElement(App)),
     );
 
-    // Each callback returns a promise so `act` runs in its async mode, which
-    // React asks for whenever a component suspends inside it.
-    await act(() => {
+    // Each callback is async so `act` runs in its async mode, which React asks
+    // for whenever a component suspends inside it. A click needs no waiting:
+    // the `await Promise.resolve()` is only there because an async function
+    // must await something (`require-await`).
+    await act(async () => {
       getByText('transition to 2').click();
-      return Promise.resolve();
+      await Promise.resolve();
     });
-    await act(() => {
+    await act(async () => {
       getByText('set 3').click();
-      return Promise.resolve();
+      await Promise.resolve();
     });
     unblock();
-    await act(() => blocked);
+    await act(async () => blocked);
 
     // `Probe` did render with 2 ...
     expect(onRender).toHaveBeenCalledWith(SECOND, FIRST);
@@ -266,6 +268,6 @@ describe('usePrevious', () => {
     // records another change. React stops the loop instead of hanging.
     expect(() => {
       rerender();
-    }).toThrow(/Too many re-renders/);
+    }).toThrow(/Too many re-renders/u);
   });
 });

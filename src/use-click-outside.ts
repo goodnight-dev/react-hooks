@@ -91,9 +91,9 @@ export function useClickOutside(
   const insidePressRef = useRef<Event | null>(null);
   const enabled = onClickOutside !== undefined;
 
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (!enabled) {
-      return;
+      return undefined;
     }
 
     // A touch outside waits for its tap's click. A touch that turns into a

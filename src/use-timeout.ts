@@ -31,9 +31,9 @@ import { useLatestRef } from './use-latest-ref.js';
 export function useTimeout(callback: () => void, delay: null | number): void {
   const callbackRef = useLatestRef(callback);
 
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (delay === null) {
-      return;
+      return undefined;
     }
     const id = setTimeout(() => {
       callbackRef.current();

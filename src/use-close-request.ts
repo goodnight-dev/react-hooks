@@ -86,9 +86,9 @@ export function useCloseRequest(
   // this count, and a hook still enabled afterward starts a new watcher.
   const [requests, countRequest] = useReducer((count: number) => count + 1, 0);
 
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (!enabled) {
-      return;
+      return undefined;
     }
     const watcher = watchCloseRequests(() => {
       countRequest();

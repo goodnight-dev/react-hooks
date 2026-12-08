@@ -79,10 +79,14 @@ export function useLocalStorage<T>(
       const handleStorage = (event: StorageEvent): void => {
         // `event.key` is `null` when the change was `localStorage.clear()`,
         // which affects every key, this one included.
-        if (event.key === null || event.key === key) onStoreChange();
+        if (event.key === null || event.key === key) {
+          onStoreChange();
+        }
       };
       const handleSameTab = (event: Event): void => {
-        if ((event as CustomEvent<string>).detail === key) onStoreChange();
+        if ((event as CustomEvent<string>).detail === key) {
+          onStoreChange();
+        }
       };
       window.addEventListener('storage', handleStorage);
       window.addEventListener(SAME_TAB_EVENT, handleSameTab);
