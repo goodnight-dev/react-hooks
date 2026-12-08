@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * before the first copy and after a reset, `'copied'` when the write
  * succeeded, and `'error'` when it failed.
  */
-export type CopyStatus = 'idle' | 'copied' | 'error';
+export type CopyStatus = 'copied' | 'error' | 'idle';
 
 /** Options for {@link useCopyToClipboard}. */
 export interface CopyToClipboardOptions {
@@ -26,18 +26,6 @@ interface CopyResult {
 }
 
 const IDLE: CopyResult = { status: 'idle' };
-
-// Resolves to whether the write worked and never rejects. Where the page is
-// not a secure context, `navigator.clipboard` is undefined, and the TypeError
-// that throws counts as a failure like any other.
-async function writeText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Copy text to the clipboard and report how it went: the "Copy link" button
@@ -117,4 +105,16 @@ export function useCopyToClipboard(
   }, []);
 
   return [result.status, copy];
+}
+
+// Resolves to whether the write worked and never rejects. Where the page is
+// not a secure context, `navigator.clipboard` is undefined, and the TypeError
+// that throws counts as a failure like any other.
+async function writeText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }

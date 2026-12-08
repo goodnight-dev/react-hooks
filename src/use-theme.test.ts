@@ -24,10 +24,10 @@ function mockMatchMedia(initialMatches: boolean) {
   );
 
   const mediaQueryList = {
+    addEventListener,
     get matches() {
       return matches;
     },
-    addEventListener,
     removeEventListener,
   } as unknown as MediaQueryList;
 
@@ -35,11 +35,11 @@ function mockMatchMedia(initialMatches: boolean) {
 
   return {
     addEventListener,
-    removeEventListener,
     fireChange: (next: boolean): void => {
       matches = next;
       listener?.({ matches: next } as MediaQueryListEvent);
     },
+    removeEventListener,
   };
 }
 
@@ -54,9 +54,9 @@ describe('useTheme', () => {
     const { result } = renderHook(() => useTheme());
 
     expect(result.current).toEqual({
-      theme: 'dark',
       isDarkMode: true,
       isLightMode: false,
+      theme: 'dark',
     });
   });
 
@@ -65,9 +65,9 @@ describe('useTheme', () => {
 
     const { result } = renderHook(() => useTheme());
     expect(result.current).toEqual({
-      theme: 'light',
       isDarkMode: false,
       isLightMode: true,
+      theme: 'light',
     });
 
     act(() => {
@@ -75,16 +75,16 @@ describe('useTheme', () => {
     });
 
     expect(result.current).toEqual({
-      theme: 'dark',
       isDarkMode: true,
       isLightMode: false,
+      theme: 'dark',
     });
   });
 
   it('keeps the same object reference across re-renders when the theme has not changed', () => {
     mockMatchMedia(false);
 
-    const { result, rerender } = renderHook(() => useTheme());
+    const { rerender, result } = renderHook(() => useTheme());
     const first = result.current;
 
     rerender();

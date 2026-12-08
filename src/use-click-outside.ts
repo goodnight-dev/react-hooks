@@ -1,8 +1,8 @@
 import {
+  type PointerEvent as ReactPointerEvent,
   useEffect,
   useMemo,
   useRef,
-  type PointerEvent as ReactPointerEvent,
 } from 'react';
 
 import { useLatestRef } from './use-latest-ref.js';

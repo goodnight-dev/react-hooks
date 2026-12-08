@@ -83,7 +83,7 @@ describe('useThrottledCallback', () => {
   it('invokes the latest callback on the trailing call', () => {
     const first = vi.fn<(arg: string) => void>();
     const second = vi.fn<(arg: string) => void>();
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ cb }) => useThrottledCallback(cb, 1000),
       { initialProps: { cb: first } },
     );
@@ -106,7 +106,7 @@ describe('useThrottledCallback', () => {
   });
 
   it('keeps a stable function identity across renders', () => {
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ cb }) => useThrottledCallback(cb, 1000),
       { initialProps: { cb: vi.fn<(arg: string) => void>() } },
     );

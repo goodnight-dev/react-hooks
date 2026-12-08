@@ -7,15 +7,15 @@ import { useResizeObserver } from './use-resize-observer.js';
 // records observe/disconnect and lets a test fire a size.
 class MockResizeObserver {
   static instances: MockResizeObserver[] = [];
-  readonly observe = vi.fn();
   readonly disconnect = vi.fn();
+  readonly observe = vi.fn();
   readonly unobserve = vi.fn();
   constructor(private readonly callback: ResizeObserverCallback) {
     MockResizeObserver.instances.push(this);
   }
   trigger(width: number, height: number): void {
     const entry = {
-      contentRect: { width, height },
+      contentRect: { height, width },
     } as unknown as ResizeObserverEntry;
     this.callback([entry], this);
   }
@@ -58,7 +58,7 @@ describe('useResizeObserver', () => {
       lastObserver().trigger(100, 40);
     });
 
-    expect(result.current[1]).toEqual({ width: 100, height: 40 });
+    expect(result.current[1]).toEqual({ height: 40, width: 100 });
   });
 
   it('updates when the element resizes', () => {
@@ -71,12 +71,12 @@ describe('useResizeObserver', () => {
     act(() => {
       lastObserver().trigger(100, 40);
     });
-    expect(result.current[1]).toEqual({ width: 100, height: 40 });
+    expect(result.current[1]).toEqual({ height: 40, width: 100 });
 
     act(() => {
       lastObserver().trigger(200, 80);
     });
-    expect(result.current[1]).toEqual({ width: 200, height: 80 });
+    expect(result.current[1]).toEqual({ height: 80, width: 200 });
   });
 
   it('disconnects the observer on unmount', () => {

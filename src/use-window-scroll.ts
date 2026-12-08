@@ -72,7 +72,7 @@ export function useWindowScroll(): Readonly<WindowScroll> {
   // the last snapshot and only replace it when an offset actually changed.
   // Scoped to this hook instance via `useRef`, not module state — see
   // use-window-scroll.md for why a value this small isn't worth sharing.
-  const cacheRef = useRef<WindowScroll | null>(null);
+  const cacheRef = useRef<null | WindowScroll>(null);
 
   const getSnapshot = useCallback((): WindowScroll => {
     const x = window.scrollX;

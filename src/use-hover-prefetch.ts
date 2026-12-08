@@ -21,19 +21,6 @@ export interface HoverPrefetchHandlers {
 const DEFAULT_DELAY = 100;
 
 /**
- * Whether the user has asked the browser to cut data usage (`Save-Data`), per
- * the Network Information API. Read at fire time, never during render. The API
- * is Chromium-only and absent from TypeScript's DOM lib, hence the structural
- * read; where it does not exist this is `false` and the prefetch runs.
- */
-function prefersSaveData(): boolean {
-  const { connection } = navigator as Navigator & {
-    readonly connection?: { readonly saveData?: boolean };
-  };
-  return connection?.saveData === true;
-}
-
-/**
  * Warm a destination before the user commits to it: call `prefetch` once the
  * pointer has rested on an element — or keyboard focus has landed on it — for
  * `delay` ms, and drop the pending call if they move on first ("hover intent").
@@ -121,4 +108,17 @@ export function useHoverPrefetch(
       onMouseLeave: intent.cancel,
     };
   }, [intent]);
+}
+
+/**
+ * Whether the user has asked the browser to cut data usage (`Save-Data`), per
+ * the Network Information API. Read at fire time, never during render. The API
+ * is Chromium-only and absent from TypeScript's DOM lib, hence the structural
+ * read; where it does not exist this is `false` and the prefetch runs.
+ */
+function prefersSaveData(): boolean {
+  const { connection } = navigator as Navigator & {
+    readonly connection?: { readonly saveData?: boolean };
+  };
+  return connection?.saveData === true;
 }

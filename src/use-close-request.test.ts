@@ -13,69 +13,6 @@ import { useCloseRequest } from './use-close-request.js';
 
 type OnCloseRequest = (() => void) | undefined;
 
-// Renders the hook with its callback as a prop, so a test can replace the
-// callback or remove it later.
-function renderWithCallback(onCloseRequest: OnCloseRequest) {
-  return renderHook(
-    ({
-      onCloseRequest: callback,
-    }: {
-      readonly onCloseRequest: OnCloseRequest;
-    }) => {
-      useCloseRequest(callback);
-    },
-    { initialProps: { onCloseRequest } },
-  );
-}
-
-// Presses Escape the way a keyboard does: a cancelable `keydown` at the focused
-// element (the body, when nothing has focus) that bubbles up to `window`.
-function pressEscape(
-  target: Element = document.body,
-  init: KeyboardEventInit = {},
-): void {
-  fireEvent.keyDown(target, { key: 'Escape', ...init });
-}
-
-// A panel that closes itself on a close request and logs its name, the way a
-// menu or dialog uses the hook. It stays mounted once closed, with the hook
-// disabled.
-function Panel({
-  name,
-  log,
-}: {
-  readonly name: string;
-  readonly log: (name: string) => void;
-}) {
-  const [open, setOpen] = useState(true);
-  useCloseRequest(
-    open
-      ? () => {
-          log(name);
-          setOpen(false);
-        }
-      : undefined,
-  );
-  return null;
-}
-
-// An outer panel, and an inner one that opens on a later render, the way a
-// menu opens inside a dialog.
-function Layers({
-  inner,
-  log,
-}: {
-  readonly inner: boolean;
-  readonly log: (name: string) => void;
-}) {
-  return createElement(
-    Fragment,
-    null,
-    createElement(Panel, { name: 'outer', log }),
-    inner ? createElement(Panel, { name: 'inner', log }) : null,
-  );
-}
-
 // A stand-in for the browser's `CloseWatcher` with the behavior the hook relies
 // on: watchers join a stack as they are created, a close request goes to the
 // newest, and that watcher is destroyed before its `close` event fires.
@@ -104,6 +41,69 @@ function installCloseWatcher() {
       });
     },
   };
+}
+
+// An outer panel, and an inner one that opens on a later render, the way a
+// menu opens inside a dialog.
+function Layers({
+  inner,
+  log,
+}: {
+  readonly inner: boolean;
+  readonly log: (name: string) => void;
+}) {
+  return createElement(
+    Fragment,
+    null,
+    createElement(Panel, { log, name: 'outer' }),
+    inner ? createElement(Panel, { log, name: 'inner' }) : null,
+  );
+}
+
+// A panel that closes itself on a close request and logs its name, the way a
+// menu or dialog uses the hook. It stays mounted once closed, with the hook
+// disabled.
+function Panel({
+  log,
+  name,
+}: {
+  readonly log: (name: string) => void;
+  readonly name: string;
+}) {
+  const [open, setOpen] = useState(true);
+  useCloseRequest(
+    open
+      ? () => {
+          log(name);
+          setOpen(false);
+        }
+      : undefined,
+  );
+  return null;
+}
+
+// Presses Escape the way a keyboard does: a cancelable `keydown` at the focused
+// element (the body, when nothing has focus) that bubbles up to `window`.
+function pressEscape(
+  target: Element = document.body,
+  init: KeyboardEventInit = {},
+): void {
+  fireEvent.keyDown(target, { key: 'Escape', ...init });
+}
+
+// Renders the hook with its callback as a prop, so a test can replace the
+// callback or remove it later.
+function renderWithCallback(onCloseRequest: OnCloseRequest) {
+  return renderHook(
+    ({
+      onCloseRequest: callback,
+    }: {
+      readonly onCloseRequest: OnCloseRequest;
+    }) => {
+      useCloseRequest(callback);
+    },
+    { initialProps: { onCloseRequest } },
+  );
 }
 
 describe('useCloseRequest', () => {
@@ -307,7 +307,7 @@ describe('useCloseRequest', () => {
         createElement(
           StrictMode,
           null,
-          createElement(Panel, { name: 'panel', log }),
+          createElement(Panel, { log, name: 'panel' }),
         ),
       );
 
@@ -361,7 +361,7 @@ describe('useCloseRequest', () => {
     it('starts no new watcher once the callback disables the hook', () => {
       const { active, requestClose } = installCloseWatcher();
       const log = vi.fn<(name: string) => void>();
-      render(createElement(Panel, { name: 'panel', log }));
+      render(createElement(Panel, { log, name: 'panel' }));
 
       requestClose();
 
@@ -372,7 +372,7 @@ describe('useCloseRequest', () => {
     it('does nothing during server rendering', () => {
       const { active } = installCloseWatcher();
 
-      renderToString(createElement(Panel, { name: 'panel', log: vi.fn() }));
+      renderToString(createElement(Panel, { log: vi.fn(), name: 'panel' }));
 
       expect(active).toHaveLength(0);
     });

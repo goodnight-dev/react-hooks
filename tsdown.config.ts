@@ -1,6 +1,8 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
+  clean: true,
+  dts: true,
   entry: [
     'src/index.ts',
     'src/use-click-outside.ts',
@@ -28,6 +30,4 @@ export default defineConfig({
     'src/use-window-size.ts',
   ],
   format: 'esm',
-  dts: true,
-  clean: true,
 });

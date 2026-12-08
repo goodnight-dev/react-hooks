@@ -5,23 +5,23 @@ import {
   describe,
   expect,
   it,
-  vi,
   type Mock,
+  vi,
 } from 'vitest';
 
 import {
-  useCopyToClipboard,
   type CopyToClipboardOptions,
+  useCopyToClipboard,
 } from './use-copy-to-clipboard.js';
 
-type WriteText = (text: string) => Promise<void>;
 type Copy = (text: string) => Promise<boolean>;
-
 interface Deferred {
   readonly promise: Promise<void>;
-  readonly resolve: () => void;
   readonly reject: (reason: Error) => void;
+  readonly resolve: () => void;
 }
+
+type WriteText = (text: string) => Promise<void>;
 
 // A write that settles only when the test says so.
 const deferred = (): Deferred => {
@@ -31,7 +31,7 @@ const deferred = (): Deferred => {
     resolve = onResolve;
     reject = onReject;
   });
-  return { promise, resolve, reject };
+  return { promise, reject, resolve };
 };
 
 const refused = (): DOMException =>
@@ -255,7 +255,7 @@ describe('useCopyToClipboard', () => {
 
     it('stops the countdown when resetAfter is removed', async () => {
       const initialProps: CopyToClipboardOptions = { resetAfter: 2000 };
-      const { result, rerender } = renderHook(
+      const { rerender, result } = renderHook(
         (options: CopyToClipboardOptions) => useCopyToClipboard(options),
         { initialProps },
       );
@@ -282,7 +282,7 @@ describe('useCopyToClipboard', () => {
   });
 
   it('returns the same copy function across renders and copies', async () => {
-    const { result, rerender } = renderHook(() => useCopyToClipboard());
+    const { rerender, result } = renderHook(() => useCopyToClipboard());
     const [, copy] = result.current;
 
     await copyNow(copy, 'text');

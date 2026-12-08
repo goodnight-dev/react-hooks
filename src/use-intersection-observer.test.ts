@@ -7,8 +7,8 @@ import { useIntersectionObserver } from './use-intersection-observer.js';
 // that records its options and lets a test fire an intersection entry.
 class MockIntersectionObserver {
   static instances: MockIntersectionObserver[] = [];
-  readonly observe = vi.fn();
   readonly disconnect = vi.fn();
+  readonly observe = vi.fn();
   readonly unobserve = vi.fn();
   constructor(
     private readonly callback: IntersectionObserverCallback,

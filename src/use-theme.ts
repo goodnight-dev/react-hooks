@@ -52,12 +52,12 @@ export function useTheme(): Readonly<ThemePreference> {
   // the preference actually flips.
   return useMemo((): ThemePreference => {
     if (isDark === undefined) {
-      return { theme: undefined, isDarkMode: false, isLightMode: false };
+      return { isDarkMode: false, isLightMode: false, theme: undefined };
     }
     return {
-      theme: isDark ? 'dark' : 'light',
       isDarkMode: isDark,
       isLightMode: !isDark,
+      theme: isDark ? 'dark' : 'light',
     };
   }, [isDark]);
 }

@@ -66,7 +66,7 @@ describe('useDebouncedCallback', () => {
   it('invokes the latest callback, not a stale one', () => {
     const first = vi.fn<(arg: string) => void>();
     const second = vi.fn<(arg: string) => void>();
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ cb }) => useDebouncedCallback(cb, 200),
       { initialProps: { cb: first } },
     );
@@ -84,7 +84,7 @@ describe('useDebouncedCallback', () => {
   });
 
   it('keeps a stable function identity across renders', () => {
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ cb }) => useDebouncedCallback(cb, 200),
       { initialProps: { cb: vi.fn<(arg: string) => void>() } },
     );

@@ -28,7 +28,7 @@ import { useLatestRef } from './use-latest-ref.js';
  * useTimeout(() => setVisible(false), visible ? 3000 : null);
  * ```
  */
-export function useTimeout(callback: () => void, delay: number | null): void {
+export function useTimeout(callback: () => void, delay: null | number): void {
   const callbackRef = useLatestRef(callback);
 
   useEffect(() => {

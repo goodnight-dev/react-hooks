@@ -47,7 +47,7 @@ describe('usePrevious', () => {
   });
 
   it('returns the value from before the most recent change', () => {
-    const { result, rerender } = renderHook(({ value }) => usePrevious(value), {
+    const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: 'a' },
     });
 
@@ -59,7 +59,7 @@ describe('usePrevious', () => {
   });
 
   it('keeps its answer across re-renders that leave the value unchanged', () => {
-    const { result, rerender } = renderHook(({ value }) => usePrevious(value), {
+    const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: 'a' },
     });
 
@@ -73,7 +73,7 @@ describe('usePrevious', () => {
   });
 
   it('counts a return to an earlier value as a change', () => {
-    const { result, rerender } = renderHook(({ value }) => usePrevious(value), {
+    const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: 'a' },
     });
 
@@ -84,7 +84,7 @@ describe('usePrevious', () => {
   });
 
   it('compares with Object.is, so NaN is not a change', () => {
-    const { result, rerender } = renderHook(({ value }) => usePrevious(value), {
+    const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: 1 },
     });
 
@@ -98,7 +98,7 @@ describe('usePrevious', () => {
   it('stores a function value as data, never calling it', () => {
     const first = vi.fn();
     const second = vi.fn();
-    const { result, rerender } = renderHook(({ value }) => usePrevious(value), {
+    const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: first },
     });
 

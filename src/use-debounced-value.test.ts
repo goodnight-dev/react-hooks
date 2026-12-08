@@ -19,7 +19,7 @@ describe('useDebouncedValue', () => {
   });
 
   it('does not update until the value settles for the delay', () => {
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ value }) => useDebouncedValue(value, 200),
       { initialProps: { value: 'a' } },
     );
@@ -35,7 +35,7 @@ describe('useDebouncedValue', () => {
   });
 
   it('reflects only the latest value for rapid changes', () => {
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ value }) => useDebouncedValue(value, 200),
       { initialProps: { value: 'a' } },
     );
@@ -55,7 +55,7 @@ describe('useDebouncedValue', () => {
   it('returns a function value as-is, never calling it', () => {
     const first = vi.fn();
     const second = vi.fn();
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ value }) => useDebouncedValue(value, 200),
       { initialProps: { value: first } },
     );

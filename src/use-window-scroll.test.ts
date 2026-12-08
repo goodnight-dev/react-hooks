@@ -57,7 +57,7 @@ describe('useWindowScroll', () => {
   it('keeps the same object reference across re-renders when the position has not changed', () => {
     mockScroll(40, 120);
 
-    const { result, rerender } = renderHook(() => useWindowScroll());
+    const { rerender, result } = renderHook(() => useWindowScroll());
     const first = result.current;
 
     rerender();

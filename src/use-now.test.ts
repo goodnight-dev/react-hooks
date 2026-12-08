@@ -10,22 +10,6 @@ import { useNow } from './use-now.js';
 // clock face: `NOON + 400` is 12:00:00.400.
 const NOON = Date.UTC(2026, 0, 1, 12);
 
-// Reports the hook's value on every render, so a test can assert the exact
-// sequence of renders.
-function Probe({
-  onRender,
-}: {
-  readonly onRender: (now: number | undefined) => void;
-}) {
-  const now = useNow(1000);
-  onRender(now);
-  return createElement(
-    'time',
-    null,
-    now === undefined ? 'unknown' : String(now),
-  );
-}
-
 // jsdom implements `document.visibilityState` as a read-only getter on
 // `Document.prototype`, so this installs an own getter the test controls and
 // fires the real `visibilitychange` event. `afterEach` deletes the override.
@@ -45,6 +29,22 @@ function mockVisibility() {
       document.dispatchEvent(new Event('visibilitychange'));
     },
   };
+}
+
+// Reports the hook's value on every render, so a test can assert the exact
+// sequence of renders.
+function Probe({
+  onRender,
+}: {
+  readonly onRender: (now: number | undefined) => void;
+}) {
+  const now = useNow(1000);
+  onRender(now);
+  return createElement(
+    'time',
+    null,
+    now === undefined ? 'unknown' : String(now),
+  );
 }
 
 describe('useNow', () => {
@@ -146,7 +146,7 @@ describe('useNow', () => {
 
   it("moves to the new interval's clock when the interval changes", () => {
     vi.setSystemTime(NOON + 30_400);
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ interval }) => useNow(interval),
       { initialProps: { interval: 1000 } },
     );

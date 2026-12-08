@@ -21,11 +21,11 @@ function mockMatchMedia(prefersReduced: boolean) {
   const matchMedia = vi.fn(
     (query: string): MediaQueryList =>
       ({
-        get matches() {
-          return query === REDUCE && matches;
-        },
         addEventListener: (_type: 'change', handler: ChangeListener): void => {
           listeners.add(handler);
+        },
+        get matches() {
+          return query === REDUCE && matches;
         },
         removeEventListener: (
           _type: 'change',
@@ -38,7 +38,6 @@ function mockMatchMedia(prefersReduced: boolean) {
   window.matchMedia = matchMedia;
 
   return {
-    matchMedia,
     fireChange: (next: boolean): void => {
       matches = next;
       for (const handler of listeners) {
@@ -46,6 +45,7 @@ function mockMatchMedia(prefersReduced: boolean) {
       }
     },
     listenerCount: (): number => listeners.size,
+    matchMedia,
   };
 }
 

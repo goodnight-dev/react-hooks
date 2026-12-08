@@ -24,7 +24,7 @@ describe('useWindowSize', () => {
 
     const { result } = renderHook(() => useWindowSize());
 
-    expect(result.current).toEqual({ width: 1280, height: 720 });
+    expect(result.current).toEqual({ height: 720, width: 1280 });
   });
 
   it('updates when the window is resized', () => {
@@ -37,14 +37,14 @@ describe('useWindowSize', () => {
       resize(800, 600);
     });
 
-    expect(result.current).toEqual({ width: 800, height: 600 });
+    expect(result.current).toEqual({ height: 600, width: 800 });
   });
 
   it('keeps the same object reference across re-renders when the size has not changed', () => {
     window.innerWidth = 1280;
     window.innerHeight = 720;
 
-    const { result, rerender } = renderHook(() => useWindowSize());
+    const { rerender, result } = renderHook(() => useWindowSize());
     const first = result.current;
 
     rerender();

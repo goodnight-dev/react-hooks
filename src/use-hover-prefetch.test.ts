@@ -137,7 +137,7 @@ describe('useHoverPrefetch', () => {
   it('calls the latest prefetch, not a stale one', () => {
     const first = vi.fn<() => void>();
     const second = vi.fn<() => void>();
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ prefetch }) => useHoverPrefetch(prefetch),
       { initialProps: { prefetch: first } },
     );
@@ -169,7 +169,7 @@ describe('useHoverPrefetch', () => {
   it('drops a pending prefetch that is disabled before it fires', () => {
     const prefetch = vi.fn<() => void>();
     const initialProps: { fn: (() => void) | undefined } = { fn: prefetch };
-    const { result, rerender } = renderHook(({ fn }) => useHoverPrefetch(fn), {
+    const { rerender, result } = renderHook(({ fn }) => useHoverPrefetch(fn), {
       initialProps,
     });
 
@@ -211,7 +211,7 @@ describe('useHoverPrefetch', () => {
   });
 
   it('returns the same handlers object across renders', () => {
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ prefetch }) => useHoverPrefetch(prefetch),
       { initialProps: { prefetch: vi.fn<() => void>() } },
     );
