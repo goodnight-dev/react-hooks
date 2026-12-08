@@ -1,15 +1,16 @@
 # @goodnight-dev/react-hooks
 
-Small, strict, modern React hooks — the ones you end up writing in every
-project, packaged the right way.
+Small, strict, modern React hooks — the ones you end up writing in
+every project, packaged the right way.
 
 [![npm](https://img.shields.io/npm/v/@goodnight-dev/react-hooks)](https://www.npmjs.com/package/@goodnight-dev/react-hooks)
 [![CI](https://github.com/goodnight-dev/react-hooks/actions/workflows/ci.yml/badge.svg)](https://github.com/goodnight-dev/react-hooks/actions/workflows/ci.yml)
 [![docs](https://img.shields.io/badge/docs-online-blue)](https://goodnight-dev.github.io/react-hooks/)
 
-> **Status:** bootstrapping — the packaging, CI, docs, and release pipeline are
-> in place; the hook surface is still small and growing. As much a showcase of
-> hook-packaging best practices as a hooks library.
+> **Status:** bootstrapping — the packaging, CI, docs, and release
+> pipeline are in place; the hook surface is still small and growing.
+> As much a showcase of hook-packaging best practices as a hooks
+> library.
 
 ## Install
 
@@ -23,7 +24,10 @@ Requires React `>=19`.
 
 ```ts
 // 1. Barrel — everything from one entry point.
-import { useLocalStorage, useTheme } from '@goodnight-dev/react-hooks';
+import {
+  useLocalStorage,
+  useTheme,
+} from '@goodnight-dev/react-hooks';
 
 // 2. Subpath — smallest possible import, no barrel involved at all.
 import { useTheme } from '@goodnight-dev/react-hooks/useTheme';
@@ -34,12 +38,13 @@ Both are fully typed, ESM-only, and tree-shakable.
 
 ## API
 
-The hooks fall into three families: **subscriptions** that read state living
-outside React through `useSyncExternalStore` — SSR-safe, never guessing a
-client-only value — a few **pure utilities** that keep their own timers or state
-and read nothing outside React, and **interactions** that respond to what the
-user does, through event handlers you spread onto your elements, a function you
-call from your own, or a callback the hook calls for you.
+The hooks fall into three families: **subscriptions** that read state
+living outside React through `useSyncExternalStore` — SSR-safe, never
+guessing a client-only value — a few **pure utilities** that keep
+their own timers or state and read nothing outside React, and
+**interactions** that respond to what the user does, through event
+handlers you spread onto your elements, a function you call from your
+own, or a callback the hook calls for you.
 
 ### Subscriptions
 
@@ -80,7 +85,10 @@ call from your own, or a callback the hook calls for you.
 | `useHoverPrefetch(fn, delay?)` | Prefetches once hover or focus rests on an element; returns handlers to spread.       |
 
 ```tsx
-import { useLocalStorage, useTheme } from '@goodnight-dev/react-hooks';
+import {
+  useLocalStorage,
+  useTheme,
+} from '@goodnight-dev/react-hooks';
 
 // Module scope: created once when this file loads, never re-allocated on
 // render, so there's nothing to memoize.
@@ -97,7 +105,9 @@ function App() {
   return (
     <div data-theme={theme}>
       {isDarkMode ? '🌙' : '☀️'}
-      <button onClick={() => setSettings((s) => ({ ...s, seen: true }))}>
+      <button
+        onClick={() => setSettings((s) => ({ ...s, seen: true }))}
+      >
         Dismiss
       </button>
     </div>
@@ -126,18 +136,18 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-close-request.md`](./src/use-close-request.md),
 [`src/use-copy-to-clipboard.md`](./src/use-copy-to-clipboard.md),
 [`src/use-hover-prefetch.md`](./src/use-hover-prefetch.md),
-[`src/use-intersection-observer.md`](./src/use-intersection-observer.md), and
-[`src/use-resize-observer.md`](./src/use-resize-observer.md) for the design
-rationale behind each.
+[`src/use-intersection-observer.md`](./src/use-intersection-observer.md),
+and [`src/use-resize-observer.md`](./src/use-resize-observer.md) for
+the design rationale behind each.
 
 ## Project goals
 
 - 100% TypeScript with declaration files generated for consumers
 - Modern ESM only, React `>=19` peer dependency
-- SSR-safe and concurrent-safe: subscription hooks read external state through
-  `useSyncExternalStore`, never guessing a client-only value on the server; the
-  utilities and interactions read nothing outside React during render, so they
-  are SSR-trivial
+- SSR-safe and concurrent-safe: subscription hooks read external state
+  through `useSyncExternalStore`, never guessing a client-only value
+  on the server; the utilities and interactions read nothing outside
+  React during render, so they are SSR-trivial
 - Strictest practical linting + formatting (typescript-eslint
   `strictTypeChecked`, `eslint-plugin-react-hooks`, Prettier)
 - Importable as a whole or by tree-shakable subpath, per hook
@@ -149,20 +159,21 @@ rationale behind each.
 This repo is opinionated about _how_ the code is written. See
 [CONTRIBUTING.md](./CONTRIBUTING.md) for the full rationale; in short:
 
-- **SSR-safe and concurrent-safe by default.** External state (browser APIs,
-  storage, sockets) is read through `useSyncExternalStore`, never `useEffect` +
-  `useState`, so a server render never guesses a client-only value. The few pure
-  utilities (debouncing, timers, `usePrevious`) have no external state to read —
-  they own their timers or state and are SSR-trivial. The interaction hooks
+- **SSR-safe and concurrent-safe by default.** External state (browser
+  APIs, storage, sockets) is read through `useSyncExternalStore`,
+  never `useEffect` + `useState`, so a server render never guesses a
+  client-only value. The few pure utilities (debouncing, timers,
+  `usePrevious`) have no external state to read — they own their
+  timers or state and are SSR-trivial. The interaction hooks
   (`useClickOutside`, `useCloseRequest`, `useCopyToClipboard`,
-  `useHoverPrefetch`) respond to events rather than read external state, and do
-  nothing during render, so they are SSR-trivial too.
-- **Zero third-party runtime dependencies.** Installing this package adds
-  nothing to your `node_modules` but our own code — React itself is a peer
-  dependency.
-- **Per-hook notes.** Hooks carry a sibling `*.md` (repo-only, academic)
-  explaining alternative implementations and why we chose ours — e.g.
-  [`use-theme.md`](./src/use-theme.md).
+  `useHoverPrefetch`) respond to events rather than read external
+  state, and do nothing during render, so they are SSR-trivial too.
+- **Zero third-party runtime dependencies.** Installing this package
+  adds nothing to your `node_modules` but our own code — React itself
+  is a peer dependency.
+- **Per-hook notes.** Hooks carry a sibling `*.md` (repo-only,
+  academic) explaining alternative implementations and why we chose
+  ours — e.g. [`use-theme.md`](./src/use-theme.md).
 
 ## Development
 
@@ -181,10 +192,10 @@ pnpm docs:build     # generate the API docs site (TypeDoc)
 
 ## Documentation
 
-- **[API reference](https://goodnight-dev.github.io/react-hooks/)** — generated
-  from TSDoc comments.
-- **[`docs/`](./docs/)** — recipes (adding a hook, cutting a release) and
-  architecture decision records.
+- **[API reference](https://goodnight-dev.github.io/react-hooks/)** —
+  generated from TSDoc comments.
+- **[`docs/`](./docs/)** — recipes (adding a hook, cutting a release)
+  and architecture decision records.
 
 ## License
 
