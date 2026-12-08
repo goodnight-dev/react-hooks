@@ -3,5 +3,19 @@
   "proseWrap": "always",
   "semi": true,
   "singleQuote": true,
-  "trailingComma": "all"
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": "*.md",
+      "options": {
+        "printWidth": 70
+      }
+    },
+    {
+      "files": ".github/PULL_REQUEST_TEMPLATE.md",
+      "options": {
+        "proseWrap": "never"
+      }
+    }
+  ]
 }
