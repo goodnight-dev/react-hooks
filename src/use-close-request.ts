@@ -112,7 +112,8 @@ function onKeyDown(event: KeyboardEvent): void {
     event.key !== 'Escape' ||
     event.defaultPrevented ||
     event.isComposing ||
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- see above
+    /* eslint-disable-next-line @typescript-eslint/no-deprecated,
+       unicorn/prefer-keyboard-event-key -- see above */
     event.keyCode === IME_KEY_CODE
   ) {
     return;

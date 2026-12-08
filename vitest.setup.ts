@@ -19,6 +19,9 @@ if (typeof globalThis.localStorage?.clear !== 'function') {
       store.clear();
     },
     getItem: (key) => store.get(key) ?? null,
+    /* eslint-disable-next-line unicorn/prefer-iterator-to-array --
+     * Iterator#toArray is ES2025, newer than the ES2023 lib that this
+     * repository compiles against, and Array.from trips prefer-spread. */
     key: (index) => [...store.keys()][index] ?? null,
     get length() {
       return store.size;

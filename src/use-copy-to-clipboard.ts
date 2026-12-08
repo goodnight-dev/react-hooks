@@ -92,6 +92,8 @@ export function useCopyToClipboard(
     };
   }, [result, resetAfter]);
 
+  /* eslint-disable-next-line unicorn/consistent-boolean-name --
+   * An action, named by its verb; it resolves to whether the write worked. */
   const copy = useCallback(async (text: string): Promise<boolean> => {
     latestCopyRef.current += 1;
     const thisCopy = latestCopyRef.current;
@@ -110,6 +112,8 @@ export function useCopyToClipboard(
 // Resolves to whether the write worked and never rejects. Where the page is
 // not a secure context, `navigator.clipboard` is undefined, and the TypeError
 // that throws counts as a failure like any other.
+/* eslint-disable-next-line unicorn/consistent-boolean-name --
+ * An action, named by its verb; it resolves to whether the write worked. */
 async function writeText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);

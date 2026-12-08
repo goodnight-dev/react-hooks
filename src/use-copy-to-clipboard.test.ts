@@ -31,6 +31,9 @@ interface Deferred {
 const deferred = (): Deferred => {
   let resolve!: () => void;
   let reject!: (reason: Error) => void;
+  /* eslint-disable-next-line unicorn/prefer-promise-with-resolvers --
+   * Promise.withResolvers is ES2024, newer than the ES2023 lib that this
+   * repository compiles against. */
   const promise = new Promise<void>((onResolve, onReject) => {
     resolve = onResolve;
     reject = onReject;
@@ -42,6 +45,8 @@ const refused = (): DOMException =>
   new DOMException('Write permission denied.', 'NotAllowedError');
 
 // Copies inside `act`, so the status update lands before the test reads it.
+/* eslint-disable-next-line unicorn/consistent-boolean-name --
+ * Actions, named by their verbs; each resolves to whether the write worked. */
 const copyNow = async (copy: Copy, text: string): Promise<boolean> => {
   let wasCopied: boolean | undefined;
   await act(async () => {

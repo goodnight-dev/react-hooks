@@ -189,6 +189,9 @@ describe('usePrevious', () => {
     const onCommit = vi.fn<Report>();
     const onRender = vi.fn<Report>();
     let unblock = (): void => undefined;
+    /* eslint-disable-next-line unicorn/prefer-promise-with-resolvers --
+     * Promise.withResolvers is ES2024, newer than the ES2023 lib that this
+     * repository compiles against. */
     const blocked = new Promise<void>((resolve) => {
       unblock = resolve;
     });
