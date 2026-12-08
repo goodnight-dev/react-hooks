@@ -14,6 +14,11 @@ import { usePrevious } from './use-previous.js';
 
 type Report = (value: number, previous: number | undefined) => void;
 
+// The values a test renders `Probe` with, in order.
+const FIRST = 1;
+const SECOND = 2;
+const THIRD = 3;
+
 // Reports what the hook returned on every render (`onRender`) and what each
 // commit actually put on screen (`onCommit`), so a test can tell a discarded
 // render pass from a committed one.
@@ -47,7 +52,7 @@ describe('usePrevious', () => {
   });
 
   it('returns the value from before the most recent change', () => {
-    const { result, rerender } = renderHook(({ value }) => usePrevious(value), {
+    const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: 'a' },
     });
 
@@ -59,7 +64,7 @@ describe('usePrevious', () => {
   });
 
   it('keeps its answer across re-renders that leave the value unchanged', () => {
-    const { result, rerender } = renderHook(({ value }) => usePrevious(value), {
+    const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: 'a' },
     });
 
@@ -73,7 +78,7 @@ describe('usePrevious', () => {
   });
 
   it('counts a return to an earlier value as a change', () => {
-    const { result, rerender } = renderHook(({ value }) => usePrevious(value), {
+    const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: 'a' },
     });
 
@@ -84,7 +89,7 @@ describe('usePrevious', () => {
   });
 
   it('compares with Object.is, so NaN is not a change', () => {
-    const { result, rerender } = renderHook(({ value }) => usePrevious(value), {
+    const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: 1 },
     });
 
@@ -98,7 +103,7 @@ describe('usePrevious', () => {
   it('stores a function value as data, never calling it', () => {
     const first = vi.fn();
     const second = vi.fn();
-    const { result, rerender } = renderHook(({ value }) => usePrevious(value), {
+    const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: first },
     });
 
@@ -112,36 +117,42 @@ describe('usePrevious', () => {
   it('never commits a new value alongside a stale previous one', () => {
     const onCommit = vi.fn<Report>();
     const { rerender } = render(
-      createElement(Probe, { onCommit, onRender: vi.fn(), value: 1 }),
+      createElement(Probe, { onCommit, onRender: vi.fn(), value: FIRST }),
     );
 
-    rerender(createElement(Probe, { onCommit, onRender: vi.fn(), value: 2 }));
+    rerender(
+      createElement(Probe, { onCommit, onRender: vi.fn(), value: SECOND }),
+    );
 
     // An effect-based version would commit [2, undefined] first, then
     // re-render: a frame showing the new value without its previous one.
     expect(onCommit.mock.calls).toStrictEqual([
-      [1, undefined],
-      [2, 1],
+      [FIRST, undefined],
+      [SECOND, FIRST],
     ]);
   });
 
   it('costs one discarded pass per change, and nothing when unchanged', () => {
     const onRender = vi.fn<Report>();
     const { rerender } = render(
-      createElement(Probe, { onCommit: vi.fn(), onRender, value: 1 }),
+      createElement(Probe, { onCommit: vi.fn(), onRender, value: FIRST }),
     );
 
-    rerender(createElement(Probe, { onCommit: vi.fn(), onRender, value: 2 }));
-    rerender(createElement(Probe, { onCommit: vi.fn(), onRender, value: 2 }));
+    rerender(
+      createElement(Probe, { onCommit: vi.fn(), onRender, value: SECOND }),
+    );
+    rerender(
+      createElement(Probe, { onCommit: vi.fn(), onRender, value: SECOND }),
+    );
 
     expect(onRender.mock.calls).toStrictEqual([
-      [1, undefined],
+      [FIRST, undefined],
       // The change: a pass React discards (already giving the right answer),
       // then the re-run it commits.
-      [2, 1],
-      [2, 1],
+      [SECOND, FIRST],
+      [SECOND, FIRST],
       // The unchanged re-render: a single pass.
-      [2, 1],
+      [SECOND, FIRST],
     ]);
   });
 
@@ -151,7 +162,7 @@ describe('usePrevious', () => {
       createElement(
         StrictMode,
         null,
-        createElement(Probe, { onCommit, onRender: vi.fn(), value: 1 }),
+        createElement(Probe, { onCommit, onRender: vi.fn(), value: FIRST }),
       ),
     );
 
@@ -159,7 +170,7 @@ describe('usePrevious', () => {
       createElement(
         StrictMode,
         null,
-        createElement(Probe, { onCommit, onRender: vi.fn(), value: 2 }),
+        createElement(Probe, { onCommit, onRender: vi.fn(), value: SECOND }),
       ),
     );
 
@@ -167,9 +178,9 @@ describe('usePrevious', () => {
     // on mount) to expose impure renders. A ref written during render would
     // have answered with the current value by the second call.
     expect(onCommit.mock.calls).toStrictEqual([
-      [1, undefined],
-      [1, undefined],
-      [2, 1],
+      [FIRST, undefined],
+      [FIRST, undefined],
+      [SECOND, FIRST],
     ]);
   });
 
@@ -184,13 +195,13 @@ describe('usePrevious', () => {
     // Suspends while `value` is 2, so a transition to 2 renders `Probe` with
     // 2 and is then abandoned: React keeps showing 1 and never commits it.
     function Gate({ value }: { readonly value: number }) {
-      if (value === 2) {
+      if (value === SECOND) {
         use(blocked);
       }
       return null;
     }
     function App() {
-      const [value, setValue] = useState(1);
+      const [value, setValue] = useState(FIRST);
       return createElement(
         'div',
         null,
@@ -201,7 +212,7 @@ describe('usePrevious', () => {
           {
             onClick: () => {
               startTransition(() => {
-                setValue(2);
+                setValue(SECOND);
               });
             },
           },
@@ -211,7 +222,7 @@ describe('usePrevious', () => {
           'button',
           {
             onClick: () => {
-              setValue(3);
+              setValue(THIRD);
             },
           },
           'set 3',
@@ -222,27 +233,29 @@ describe('usePrevious', () => {
       createElement(Suspense, { fallback: null }, createElement(App)),
     );
 
-    // Each callback returns a promise so `act` runs in its async mode, which
-    // React asks for whenever a component suspends inside it.
-    await act(() => {
+    // Each callback is async so `act` runs in its async mode, which React asks
+    // for whenever a component suspends inside it. A click needs no waiting:
+    // the `await Promise.resolve()` is only there because an async function
+    // must await something (`require-await`).
+    await act(async () => {
       getByText('transition to 2').click();
-      return Promise.resolve();
+      await Promise.resolve();
     });
-    await act(() => {
+    await act(async () => {
       getByText('set 3').click();
-      return Promise.resolve();
+      await Promise.resolve();
     });
     unblock();
-    await act(() => blocked);
+    await act(async () => blocked);
 
     // `Probe` did render with 2 ...
-    expect(onRender).toHaveBeenCalledWith(2, 1);
+    expect(onRender).toHaveBeenCalledWith(SECOND, FIRST);
     // ... but that render was thrown away, and its state update with it, so
     // 3's previous value is 1: the value that was actually on screen. A ref
     // written during render would keep the 2 and commit [3, 2].
     expect(onCommit.mock.calls).toStrictEqual([
-      [1, undefined],
-      [3, 1],
+      [FIRST, undefined],
+      [THIRD, FIRST],
     ]);
   });
 
@@ -255,6 +268,6 @@ describe('usePrevious', () => {
     // records another change. React stops the loop instead of hanging.
     expect(() => {
       rerender();
-    }).toThrow(/Too many re-renders/);
+    }).toThrow(/Too many re-renders/u);
   });
 });

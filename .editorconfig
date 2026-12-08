@@ -10,3 +10,10 @@ trim_trailing_whitespace = true
 
 [*.md]
 trim_trailing_whitespace = false
+# Prettier wraps Markdown prose at 70 columns (its override for *.md).
+max_line_length = 70
+
+# GitHub renders every line break in a pull request description as a break,
+# so the template is not wrapped at all (Prettier's proseWrap: never).
+[.github/PULL_REQUEST_TEMPLATE.md]
+max_line_length = off

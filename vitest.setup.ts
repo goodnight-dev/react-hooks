@@ -15,25 +15,25 @@ if (typeof window.localStorage?.clear !== 'function') {
   const store = new Map<string, string>();
 
   const polyfill: Storage = {
-    getItem: (key) => store.get(key) ?? null,
-    setItem: (key, value) => {
-      store.set(key, value);
-    },
-    removeItem: (key) => {
-      store.delete(key);
-    },
     clear: () => {
       store.clear();
     },
+    getItem: (key) => store.get(key) ?? null,
     key: (index) => Array.from(store.keys())[index] ?? null,
     get length() {
       return store.size;
     },
+    removeItem: (key) => {
+      store.delete(key);
+    },
+    setItem: (key, value) => {
+      store.set(key, value);
+    },
   };
 
   Object.defineProperty(window, 'localStorage', {
-    value: polyfill,
     configurable: true,
+    value: polyfill,
     writable: true,
   });
 }

@@ -6,7 +6,13 @@ import { useWindowSize } from './use-window-size.js';
 const ORIGINAL_WIDTH = window.innerWidth;
 const ORIGINAL_HEIGHT = window.innerHeight;
 
-function resize(width: number, height: number): void {
+function resize({
+  height,
+  width,
+}: {
+  readonly height: number;
+  readonly width: number;
+}): void {
   window.innerWidth = width;
   window.innerHeight = height;
   window.dispatchEvent(new Event('resize'));
@@ -24,7 +30,7 @@ describe('useWindowSize', () => {
 
     const { result } = renderHook(() => useWindowSize());
 
-    expect(result.current).toEqual({ width: 1280, height: 720 });
+    expect(result.current).toEqual({ height: 720, width: 1280 });
   });
 
   it('updates when the window is resized', () => {
@@ -34,17 +40,17 @@ describe('useWindowSize', () => {
     const { result } = renderHook(() => useWindowSize());
 
     act(() => {
-      resize(800, 600);
+      resize({ height: 600, width: 800 });
     });
 
-    expect(result.current).toEqual({ width: 800, height: 600 });
+    expect(result.current).toEqual({ height: 600, width: 800 });
   });
 
   it('keeps the same object reference across re-renders when the size has not changed', () => {
     window.innerWidth = 1280;
     window.innerHeight = 720;
 
-    const { result, rerender } = renderHook(() => useWindowSize());
+    const { rerender, result } = renderHook(() => useWindowSize());
     const first = result.current;
 
     rerender();

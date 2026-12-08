@@ -9,9 +9,9 @@ import {
 import {
   createElement,
   Fragment,
+  type PointerEvent as ReactPointerEvent,
   StrictMode,
   useState,
-  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -38,6 +38,72 @@ const press = (element: HTMLElement): void => {
   fireEvent.pointerDown(element);
   fireEvent.click(element);
 };
+
+// A toggle menu built the way the TSDoc recommends: the trigger carries the
+// handler too, and the hook is enabled only while the menu is open.
+function Menu() {
+  const [open, setOpen] = useState(false);
+  const inside = useClickOutside(
+    open
+      ? () => {
+          setOpen(false);
+        }
+      : undefined,
+  );
+  return createElement(
+    Fragment,
+    null,
+    createElement(
+      'button',
+      {
+        ...inside,
+        onClick: () => {
+          setOpen((wasOpen) => !wasOpen);
+        },
+        type: 'button',
+      },
+      'Menu',
+    ),
+    open
+      ? createElement('ul', inside, createElement('li', null, 'Item'))
+      : null,
+    createElement('button', { type: 'button' }, 'Elsewhere'),
+  );
+}
+
+// Opens its panel on `pointerdown`, like a menu button that responds to the
+// press rather than the click. The opener deliberately does not carry the
+// handler, so the opening press counts as outside: only the late registration
+// keeps it from closing the panel it just opened.
+function OpensOnPress({
+  onClickOutside,
+}: {
+  readonly onClickOutside: OnClickOutside;
+}) {
+  const [open, setOpen] = useState(false);
+  const inside = useClickOutside(open ? onClickOutside : undefined);
+  return createElement(
+    Fragment,
+    null,
+    createElement(
+      'button',
+      {
+        onPointerDown: () => {
+          // A browser renders this update and runs its effects before the
+          // press reaches `document`: it runs microtasks between listeners.
+          // jsdom's synthetic dispatch does not, so flushSync supplies that
+          // timing.
+          flushSync(() => {
+            setOpen(true);
+          });
+        },
+        type: 'button',
+      },
+      'Open',
+    ),
+    open ? createElement('div', { ...inside, role: 'dialog' }, 'Panel') : null,
+  );
+}
 
 // Testing Library marks the environment as act-managed, so React would warn
 // about the bare native dispatch in the race test; lift that around it.
@@ -74,10 +140,10 @@ function Popover({
       createElement(
         'button',
         {
-          type: 'button',
           onPointerDown: (event: ReactPointerEvent) => {
             event.stopPropagation();
           },
+          type: 'button',
         },
         'Stops propagation',
       ),
@@ -87,72 +153,6 @@ function Popover({
       ),
     ),
     createElement('button', { type: 'button' }, 'Elsewhere'),
-  );
-}
-
-// A toggle menu built the way the TSDoc recommends: the trigger carries the
-// handler too, and the hook is enabled only while the menu is open.
-function Menu() {
-  const [open, setOpen] = useState(false);
-  const inside = useClickOutside(
-    open
-      ? () => {
-          setOpen(false);
-        }
-      : undefined,
-  );
-  return createElement(
-    Fragment,
-    null,
-    createElement(
-      'button',
-      {
-        ...inside,
-        type: 'button',
-        onClick: () => {
-          setOpen((wasOpen) => !wasOpen);
-        },
-      },
-      'Menu',
-    ),
-    open
-      ? createElement('ul', inside, createElement('li', null, 'Item'))
-      : null,
-    createElement('button', { type: 'button' }, 'Elsewhere'),
-  );
-}
-
-// Opens its panel on `pointerdown`, like a menu button that responds to the
-// press rather than the click. The opener deliberately does not carry the
-// handler, so the opening press counts as outside: only the late registration
-// keeps it from closing the panel it just opened.
-function OpensOnPress({
-  onClickOutside,
-}: {
-  readonly onClickOutside: OnClickOutside;
-}) {
-  const [open, setOpen] = useState(false);
-  const inside = useClickOutside(open ? onClickOutside : undefined);
-  return createElement(
-    Fragment,
-    null,
-    createElement(
-      'button',
-      {
-        type: 'button',
-        onPointerDown: () => {
-          // A browser renders this update and runs its effects before the
-          // press reaches `document`: it runs microtasks between listeners.
-          // jsdom's synthetic dispatch does not, so flushSync supplies that
-          // timing.
-          flushSync(() => {
-            setOpen(true);
-          });
-        },
-      },
-      'Open',
-    ),
-    open ? createElement('div', { ...inside, role: 'dialog' }, 'Panel') : null,
   );
 }
 
@@ -334,7 +334,7 @@ describe('useClickOutside', () => {
     );
     startListening();
     const ours = added.mock.calls.filter(([type]) => LISTENED.includes(type));
-    expect(ours).toHaveLength(3);
+    expect(ours).toHaveLength(LISTENED.length);
 
     rerender(createElement(Popover, { onClickOutside: undefined }));
 
@@ -389,7 +389,7 @@ describe('useClickOutside', () => {
     const initialProps: {
       readonly onClickOutside: OnClickOutside | undefined;
     } = { onClickOutside: vi.fn<OnClickOutside>() };
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ onClickOutside }) => useClickOutside(onClickOutside),
       { initialProps },
     );

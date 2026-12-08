@@ -1,16 +1,16 @@
 import {
+  type RefCallback,
   useCallback,
   useRef,
   useState,
   useSyncExternalStore,
-  type RefCallback,
 } from 'react';
 
 export interface ElementSize {
-  /** The observed element's content-box width in CSS pixels. */
-  readonly width: number;
   /** The observed element's content-box height in CSS pixels. */
   readonly height: number;
+  /** The observed element's content-box width in CSS pixels. */
+  readonly width: number;
 }
 
 const getServerSnapshot = (): undefined => undefined;
@@ -47,7 +47,7 @@ export function useResizeObserver<T extends Element = Element>(): readonly [
   RefCallback<T>,
   ElementSize | undefined,
 ] {
-  const [element, setElement] = useState<T | null>(null);
+  const [element, setElement] = useState<null | T>(null);
   const ref = useCallback<RefCallback<T>>((node) => {
     setElement(node);
   }, []);
@@ -66,13 +66,13 @@ export function useResizeObserver<T extends Element = Element>(): readonly [
         if (entry === undefined) {
           return;
         }
-        const { width, height } = entry.contentRect;
+        const { height, width } = entry.contentRect;
         const prev = sizeRef.current;
         // Only replace the cached snapshot when a dimension actually changed, so
         // getSnapshot stays reference-stable and a redundant callback does not
         // force a re-render (same technique as useWindowSize).
         if (prev?.width !== width || prev.height !== height) {
-          sizeRef.current = { width, height };
+          sizeRef.current = { height, width };
           onStoreChange();
         }
       });

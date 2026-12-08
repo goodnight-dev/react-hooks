@@ -9,14 +9,14 @@ Report them privately through GitHub's
 
 1. Go to the **Security** tab of this repository.
 2. Click **Report a vulnerability**.
-3. Fill out the advisory form with as much detail as you can — the affected
-   version, reproduction steps, and the impact.
+3. Fill out the advisory form with as much detail as you can — the
+   affected version, reproduction steps, and the impact.
 
-You'll get a response as soon as possible, and we'll coordinate a fix and
-disclosure with you privately before anything is made public.
+You'll get a response as soon as possible, and we'll coordinate a fix
+and disclosure with you privately before anything is made public.
 
 ## Supported versions
 
-This project is pre-1.0 and under active development. Security fixes land on the
-latest released version. Until it reaches 1.0, pin to a known-good version and
-watch releases.
+This project is pre-1.0 and under active development. Security fixes
+land on the latest released version. Until it reaches 1.0, pin to a
+known-good version and watch releases.

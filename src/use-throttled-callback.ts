@@ -50,7 +50,7 @@ export function useThrottledCallback<Args extends unknown[]>(
   const callbackRef = useLatestRef(callback);
   const delayRef = useLatestRef(delay);
   const lastArgsRef = useRef<Args | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timerRef = useRef<null | ReturnType<typeof setTimeout>>(null);
 
   // Drop any pending trailing call when the component unmounts.
   useEffect(() => {

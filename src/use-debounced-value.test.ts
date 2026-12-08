@@ -3,6 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useDebouncedValue } from './use-debounced-value.js';
 
+// The debounce delay under test, in milliseconds.
+const DELAY = 200;
+// A pause shorter than the delay, so the value has not settled yet.
+const SHORT_PAUSE = 100;
+
 describe('useDebouncedValue', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -13,14 +18,14 @@ describe('useDebouncedValue', () => {
   });
 
   it('returns the initial value immediately', () => {
-    const { result } = renderHook(() => useDebouncedValue('a', 200));
+    const { result } = renderHook(() => useDebouncedValue('a', DELAY));
 
     expect(result.current).toBe('a');
   });
 
   it('does not update until the value settles for the delay', () => {
-    const { result, rerender } = renderHook(
-      ({ value }) => useDebouncedValue(value, 200),
+    const { rerender, result } = renderHook(
+      ({ value }) => useDebouncedValue(value, DELAY),
       { initialProps: { value: 'a' } },
     );
     expect(result.current).toBe('a');
@@ -29,24 +34,24 @@ describe('useDebouncedValue', () => {
     expect(result.current).toBe('a');
 
     act(() => {
-      vi.advanceTimersByTime(200);
+      vi.advanceTimersByTime(DELAY);
     });
     expect(result.current).toBe('b');
   });
 
   it('reflects only the latest value for rapid changes', () => {
-    const { result, rerender } = renderHook(
-      ({ value }) => useDebouncedValue(value, 200),
+    const { rerender, result } = renderHook(
+      ({ value }) => useDebouncedValue(value, DELAY),
       { initialProps: { value: 'a' } },
     );
 
     rerender({ value: 'b' });
     act(() => {
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(SHORT_PAUSE);
     });
     rerender({ value: 'c' });
     act(() => {
-      vi.advanceTimersByTime(200);
+      vi.advanceTimersByTime(DELAY);
     });
 
     expect(result.current).toBe('c');
@@ -55,15 +60,15 @@ describe('useDebouncedValue', () => {
   it('returns a function value as-is, never calling it', () => {
     const first = vi.fn();
     const second = vi.fn();
-    const { result, rerender } = renderHook(
-      ({ value }) => useDebouncedValue(value, 200),
+    const { rerender, result } = renderHook(
+      ({ value }) => useDebouncedValue(value, DELAY),
       { initialProps: { value: first } },
     );
     expect(result.current).toBe(first);
 
     rerender({ value: second });
     act(() => {
-      vi.advanceTimersByTime(200);
+      vi.advanceTimersByTime(DELAY);
     });
 
     // React calls a bare function passed to `useState` as a lazy initializer,
@@ -77,12 +82,12 @@ describe('useDebouncedValue', () => {
     const onRender = vi.fn();
     renderHook(() => {
       onRender();
-      return useDebouncedValue('a', 200);
+      return useDebouncedValue('a', DELAY);
     });
 
     // The mount effect schedules a set to the same value; React skips it.
     act(() => {
-      vi.advanceTimersByTime(200);
+      vi.advanceTimersByTime(DELAY);
     });
 
     expect(onRender).toHaveBeenCalledTimes(1);

@@ -1,12 +1,13 @@
-import eslint from '@eslint/js';
-import tseslint from 'typescript-eslint';
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
+import eslint from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
+import prettier from 'eslint-config-prettier';
 import functional from 'eslint-plugin-functional';
 import perfectionist from 'eslint-plugin-perfectionist';
 import reactHooks from 'eslint-plugin-react-hooks';
-import prettier from 'eslint-config-prettier';
+import regexp from 'eslint-plugin-regexp';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
@@ -43,37 +44,126 @@ export default tseslint.config(
       '@eslint-community/eslint-comments/require-description': 'error',
     },
   },
+  // Sort everything perfectionist can sort, in natural order (`item2` before
+  // `item10`): imports and exports, object keys, interface and type members,
+  // union members, class members, and each module's top-level declarations by
+  // kind. A new line has one place to go, so a diff shows what changed rather
+  // than where someone chose to put it. The preset ships every rule as an
+  // error, and every one is autofixable (`eslint --fix`).
+  perfectionist.configs['recommended-natural'],
+  // Regular expressions: patterns that cannot match what they appear to (an
+  // empty alternative, a backreference that is always empty), that can
+  // backtrack catastrophically, or that carry a needless flag, quantifier or
+  // escape. The preset replaces three core rules (`no-invalid-regexp`,
+  // `no-useless-backreference`, `no-empty-character-class`) with its own,
+  // stricter versions.
+  regexp.configs.recommended,
   {
-    files: ['**/*.ts'],
+    // The regexp preset ships these six as warnings. As errors, they fail
+    // every lint run, not only the ones that pass `--max-warnings 0`.
+    rules: {
+      'regexp/confusing-quantifier': 'error',
+      'regexp/no-empty-alternative': 'error',
+      'regexp/no-lazy-ends': 'error',
+      'regexp/no-potentially-useless-backreference': 'error',
+      'regexp/no-useless-flag': 'error',
+      'regexp/optimal-lookaround-quantifier': 'error',
+    },
+  },
+  {
+    // A number in code gets a name: a `const`, or the key of an object literal
+    // (`{ resetAfter: 2_000 }`), so a reader learns what it stands for and a
+    // change to it happens in one place. Tests too, where a sample value is
+    // named for what it stands for (`DELAY`, not `200`). Only -1, 0 and 1 go
+    // unnamed, and `enforceConst` refuses a name declared with `let`, whose
+    // value could drift. The typescript-eslint version also understands
+    // TypeScript syntax, such as enums and numeric literal types; the core rule
+    // it extends stays off, so no number is reported twice.
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: {
+      '@typescript-eslint/no-magic-numbers': [
+        'error',
+        { enforceConst: true, ignore: [-1, 0, 1] },
+      ],
+      'no-magic-numbers': 'off',
+    },
+  },
+  {
+    // Stricter core rules, for every file. Most catch code that reads one way
+    // and runs another: `==`, implicit coercion, a reassigned parameter, a
+    // value returned from a Promise executor or a constructor, `parseInt`
+    // without a radix, a regular expression without the `u` flag. The rest
+    // keep one way to write a thing: shorthand, template literals, `**`,
+    // `Object.hasOwn`, logical assignment. typescript-eslint extends four of
+    // them for TypeScript files, below.
+    rules: {
+      'consistent-return': 'error',
+      'default-case-last': 'error',
+      'default-param-last': 'error',
+      eqeqeq: ['error', 'always'],
+      'logical-assignment-operators': [
+        'error',
+        'always',
+        { enforceForIfStatements: true },
+      ],
+      // Awaits in a loop run one at a time, which is usually an accident.
+      // Where one at a time is the point (ordered steps, a rate limit), the
+      // loop goes through one small, named helper whose body carries the
+      // single reasoned override, so each call site says that order matters.
+      'no-await-in-loop': 'error',
+      'no-caller': 'error',
+      // The console is for a deliberate message, made with an override and
+      // its reason at the call, never for leftover debugging.
+      'no-console': 'error',
+      'no-constructor-return': 'error',
+      'no-else-return': ['error', { allowElseIf: false }],
+      'no-extend-native': 'error',
+      'no-implicit-coercion': 'error',
+      'no-lonely-if': 'error',
+      'no-loop-func': 'error',
+      'no-nested-ternary': 'error',
+      'no-new-wrappers': 'error',
+      'no-param-reassign': ['error', { props: true }],
+      'no-promise-executor-return': 'error',
+      'no-proto': 'error',
+      'no-return-assign': ['error', 'always'],
+      'no-self-compare': 'error',
+      'no-sequences': 'error',
+      'no-shadow': 'error',
+      'no-template-curly-in-string': 'error',
+      'no-unmodified-loop-condition': 'error',
+      'no-unneeded-ternary': ['error', { defaultAssignment: false }],
+      'no-unreachable-loop': 'error',
+      'no-useless-computed-key': 'error',
+      'no-useless-concat': 'error',
+      'no-useless-rename': 'error',
+      'no-useless-return': 'error',
+      'object-shorthand': 'error',
+      'prefer-exponentiation-operator': 'error',
+      'prefer-object-has-own': 'error',
+      'prefer-object-spread': 'error',
+      'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
+      'prefer-template': 'error',
+      radix: 'error',
+      'require-unicode-regexp': 'error',
+      'symbol-description': 'error',
+    },
+  },
+  {
     extends: [
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,
       reactHooks.configs.flat.recommended,
     ],
-    plugins: { perfectionist, functional },
+    files: ['**/*.ts'],
     languageOptions: {
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    plugins: { functional },
     rules: {
-      // `reactHooks.configs.flat.recommended` ships these three as warnings,
-      // unlike the rest of its rules. `--max-warnings 0` (package.json,
-      // lefthook.yml) fails a lint run on any warning, but only a run that
-      // passes the flag: an editor shows a warning as advisory, and
-      // `eslint --quiet` skips warning-level rules entirely. As errors, a
-      // missing effect dependency (`exhaustive-deps`), a library that defeats
-      // memoization (`incompatible-library`), or syntax the React Compiler
-      // cannot handle (`unsupported-syntax`) fails every run.
-      'react-hooks/exhaustive-deps': 'error',
-      'react-hooks/incompatible-library': 'error',
-      'react-hooks/unsupported-syntax': 'error',
-      // Keep the barrel (`src/index.ts`) and any named exports alphabetised, so
-      // a re-export lands in a deterministic place. Both are autofixable
-      // (`eslint --fix`).
-      'perfectionist/sort-exports': 'error',
-      'perfectionist/sort-named-exports': 'error',
       // Every property of an exported `interface`/`type` must be `readonly`
       // (CONTRIBUTING.md §1) — a hook's return value and any props/options
       // object are shapes a consumer reads, never mutates in place. Flags the
@@ -90,29 +180,85 @@ export default tseslint.config(
         {
           rules: [
             {
+              comparator: 'AtLeast',
               identifiers: '.+',
               immutability: 'ReadonlyShallow',
-              comparator: 'AtLeast',
             },
           ],
         },
       ],
+      // `reactHooks.configs.flat.recommended` ships these three as warnings,
+      // unlike the rest of its rules. `--max-warnings 0` (package.json,
+      // lefthook.yml) fails a lint run on any warning, but only a run that
+      // passes the flag: an editor shows a warning as advisory, and
+      // `eslint --quiet` skips warning-level rules entirely. As errors, a
+      // missing effect dependency (`exhaustive-deps`), a library that defeats
+      // memoization (`incompatible-library`), or syntax the React Compiler
+      // cannot handle (`unsupported-syntax`) fails every run.
+      'react-hooks/exhaustive-deps': 'error',
+      'react-hooks/incompatible-library': 'error',
+      'react-hooks/unsupported-syntax': 'error',
     },
   },
   {
-    files: ['**/*.{js,cjs,mjs}'],
+    // Type-aware rules beyond the two presets above. A condition takes a
+    // boolean, not a string, number or object read as truthy. A `switch` over
+    // a union names every member, with no `default` to hide a new one, and a
+    // `switch` over anything else has a `default`. An exported function
+    // declares its types, a function that returns a promise is `async`, and
+    // type-only imports and exports say so. typescript-eslint's versions of
+    // four core rules replace them here, since they understand TypeScript: a
+    // `void` function's bare `return`, optional parameters, names that exist
+    // only as types.
+    files: ['**/*.ts'],
+    rules: {
+      '@typescript-eslint/consistent-return': 'error',
+      '@typescript-eslint/consistent-type-exports': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/default-param-last': 'error',
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
+      '@typescript-eslint/method-signature-style': 'error',
+      '@typescript-eslint/no-import-type-side-effects': 'error',
+      '@typescript-eslint/no-loop-func': 'error',
+      '@typescript-eslint/no-shadow': 'error',
+      '@typescript-eslint/no-unnecessary-qualifier': 'error',
+      '@typescript-eslint/no-useless-empty-export': 'error',
+      '@typescript-eslint/prefer-readonly': 'error',
+      '@typescript-eslint/promise-function-async': 'error',
+      '@typescript-eslint/require-array-sort-compare': 'error',
+      '@typescript-eslint/strict-boolean-expressions': [
+        'error',
+        { allowNullableObject: false, allowNumber: false, allowString: false },
+      ],
+      '@typescript-eslint/switch-exhaustiveness-check': [
+        'error',
+        {
+          allowDefaultCaseForExhaustiveSwitch: false,
+          considerDefaultExhaustiveForUnions: false,
+          requireDefaultForNonUnion: true,
+        },
+      ],
+      'consistent-return': 'off',
+      'default-param-last': 'off',
+      'no-loop-func': 'off',
+      'no-shadow': 'off',
+    },
+  },
+  {
     extends: [tseslint.configs.disableTypeChecked],
+    files: ['**/*.{js,cjs,mjs}'],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['**/*.test.ts'],
     extends: [vitest.configs.recommended],
+    files: ['**/*.test.ts'],
     rules: {
-      // Vitest rejects `.only` when it runs in CI, but a `.skip` passes there
-      // as quietly as it does locally, and the preset only warns about it.
-      // Fail both, so a focused or disabled test cannot merge.
-      'vitest/no-disabled-tests': 'error',
-      'vitest/no-focused-tests': 'error',
+      // One test function everywhere: `it`, which the suite already uses at
+      // the top level and inside `describe`.
+      'vitest/consistent-test-it': [
+        'error',
+        { fn: 'it', withinDescribe: 'it' },
+      ],
       // A test without an assertion passes whatever the code does. Count
       // Vitest's `expectTypeOf` as an assertion alongside `expect` and
       // `assert`.
@@ -120,12 +266,25 @@ export default tseslint.config(
         'error',
         { assertFunctionNames: ['assert', 'expect', 'expectTypeOf'] },
       ],
-      // One test function everywhere: `it`, which the suite already uses at
-      // the top level and inside `describe`.
-      'vitest/consistent-test-it': [
-        'error',
-        { fn: 'it', withinDescribe: 'it' },
-      ],
+      // Vitest rejects `.only` when it runs in CI, but a `.skip` passes there
+      // as quietly as it does locally, and the preset only warns about it.
+      // Fail both, so a focused or disabled test cannot merge.
+      'vitest/no-disabled-tests': 'error',
+      'vitest/no-focused-tests': 'error',
+    },
+  },
+  {
+    // At most 10 paths through a function: every `if`, loop, `case`, `catch`,
+    // ternary, `&&`, `||`, `??`, optional chain and default value adds one
+    // (`classic` counts each `case`; `modified` would count a whole `switch`
+    // once). Over the cap, split the function, or break the rule at that one
+    // function with the reason in the directive. The same holds for every
+    // rule: an override covers a line or a function, never a file or the
+    // repository, and its reason after ` -- ` says why the rule is wrong there,
+    // citing the benchmark when the reason is performance (CONTRIBUTING.md,
+    // principle 7).
+    rules: {
+      complexity: ['error', { max: 10, variant: 'classic' }],
     },
   },
   {
@@ -134,9 +293,17 @@ export default tseslint.config(
     rules: {
       'no-warning-comments': [
         'error',
-        { terms: ['todo', 'fixme'], location: 'anywhere' },
+        { location: 'anywhere', terms: ['todo', 'fixme'] },
       ],
     },
   },
   prettier,
+  {
+    // eslint-config-prettier turns `curly` off, because some of its options
+    // fight Prettier's formatting. `all` never does: every `if`, `else` and
+    // loop body takes braces, so a line added to one cannot land outside it.
+    rules: {
+      curly: ['error', 'all'],
+    },
+  },
 );

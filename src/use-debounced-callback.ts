@@ -54,7 +54,7 @@ export function useDebouncedCallback<Args extends unknown[]>(
 ): DebouncedCallback<Args> {
   const callbackRef = useLatestRef(callback);
   const delayRef = useLatestRef(delay);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timerRef = useRef<null | ReturnType<typeof setTimeout>>(null);
 
   // Drop any pending call when the component unmounts.
   useEffect(() => {

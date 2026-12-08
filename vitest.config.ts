@@ -1,17 +1,21 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type ViteUserConfig } from 'vitest/config';
 
-export default defineConfig({
+// Typed by hand: `isolatedDeclarations` wants every export's type readable
+// without inference.
+const config: ViteUserConfig = defineConfig({
   test: {
-    environment: 'jsdom',
-    setupFiles: ['./vitest.setup.ts'],
-    include: ['src/**/*.test.ts'],
     coverage: {
-      provider: 'v8',
-      include: ['src/**/*.ts'],
       // Exclude entry barrels and repo-only files (tests, notes) — none of
       // them ship in `dist`.
       exclude: ['**/*.test.ts', '**/index.ts'],
+      include: ['src/**/*.ts'],
+      provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
     },
+    environment: 'jsdom',
+    include: ['src/**/*.test.ts'],
+    setupFiles: ['./vitest.setup.ts'],
   },
 });
+
+export default config;

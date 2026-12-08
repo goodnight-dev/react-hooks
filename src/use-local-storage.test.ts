@@ -55,7 +55,7 @@ describe('useLocalStorage', () => {
   });
 
   it('keeps the same value reference across re-renders when nothing changed', () => {
-    const { result, rerender } = renderHook(() =>
+    const { rerender, result } = renderHook(() =>
       useLocalStorage(KEY, { count: 0 }),
     );
     const first = result.current[0];
@@ -101,7 +101,7 @@ describe('useLocalStorage', () => {
     window.localStorage.setItem('key-a', JSON.stringify({ count: 1 }));
     window.localStorage.setItem('key-b', JSON.stringify({ count: 2 }));
 
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ key }: { key: string }) => useLocalStorage(key, { count: 0 }),
       { initialProps: { key: 'key-a' } },
     );

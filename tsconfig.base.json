@@ -21,11 +21,24 @@
     "noUnusedParameters": true,
     "noPropertyAccessFromIndexSignature": true,
     "useUnknownInCatchVariables": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "noUncheckedSideEffectImports": true,
 
     /* Modern ESM hygiene. */
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true,
+    /* Only syntax a type stripper can erase: no enums, runtime namespaces,
+       or parameter properties. */
+    "erasableSyntaxOnly": true,
+    /* Never swap a built-in lib for a `@typescript/lib-*` package. */
+    "libReplacement": false,
+    /* Every export's type is written out, never inferred, so declarations
+       can be produced file by file, and tsdown produces them with oxc.
+       It needs `declaration`, which `noEmit` keeps from writing anything. */
+    "isolatedDeclarations": true,
+    "declaration": true,
 
     "skipLibCheck": true
   }

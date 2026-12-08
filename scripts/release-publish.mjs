@@ -24,12 +24,16 @@ const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
 
 // Pull the changelog section for a version (everything under `## <version>` up
 // to the next `## ` heading), to use as GitHub Release notes.
-const changelogNotes = (version) => {
+const changelogNotes = (release) => {
   const path = 'CHANGELOG.md';
-  if (!existsSync(path)) return '';
+  if (!existsSync(path)) {
+    return '';
+  }
   const lines = readFileSync(path, 'utf8').split('\n');
-  const start = lines.findIndex((line) => line.trim() === `## ${version}`);
-  if (start === -1) return '';
+  const start = lines.findIndex((line) => line.trim() === `## ${release}`);
+  if (start === -1) {
+    return '';
+  }
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) {
     if (lines[i].startsWith('## ')) {
@@ -43,9 +47,9 @@ const changelogNotes = (version) => {
     .trim();
 };
 
-const isPublished = (name, version) => {
+const isPublished = (packageName, packageVersion) => {
   try {
-    run('npm', ['view', `${name}@${version}`, 'version']);
+    run('npm', ['view', `${packageName}@${packageVersion}`, 'version']);
     return true;
   } catch {
     return false;
@@ -53,19 +57,25 @@ const isPublished = (name, version) => {
 };
 
 if (isPublished(name, version)) {
-  console.log(`${name}@${version} already on npm — nothing to publish.`);
+  process.stdout.write(
+    `${name}@${version} already on npm — nothing to publish.\n`,
+  );
 } else {
   const tmp = mkdtempSync(join(tmpdir(), 'release-'));
 
-  console.log(`packing ${name}@${version}`);
+  process.stdout.write(`packing ${name}@${version}\n`);
   const packOutput = run('pnpm', ['pack', '--pack-destination', tmp]);
   const tarball = packOutput
     .split('\n')
     .map((line) => line.trim())
     .findLast((line) => line.endsWith('.tgz'));
-  if (!tarball) throw new Error('Could not locate packed tarball');
+  if (!tarball) {
+    throw new Error('Could not locate packed tarball');
+  }
 
-  console.log(`publishing ${name}@${version} via OIDC trusted publishing`);
+  process.stdout.write(
+    `publishing ${name}@${version} via OIDC trusted publishing\n`,
+  );
   run('npm', ['publish', tarball, '--provenance', '--access', 'public'], {
     stdio: 'inherit',
   });
@@ -73,7 +83,7 @@ if (isPublished(name, version)) {
   const tag = `${name}@${version}`;
   run('git', ['tag', tag]);
   run('git', ['push', '--tags'], { stdio: 'inherit' });
-  console.log(`published and tagged ${tag}`);
+  process.stdout.write(`published and tagged ${tag}\n`);
 
   // Mirror the published version as a GitHub Release. Non-fatal: the package
   // is already on npm, so a Release-page failure must not fail the run.
@@ -87,10 +97,10 @@ if (isPublished(name, version)) {
       '--notes',
       changelogNotes(version) || tag,
     ]);
-    console.log(`created GitHub release ${tag}`);
+    process.stdout.write(`created GitHub release ${tag}\n`);
   } catch (error) {
-    console.warn(
-      `WARN: could not create GitHub release ${tag}: ${error.stderr ?? error.message}`,
+    process.stderr.write(
+      `WARN: could not create GitHub release ${tag}: ${error.stderr ?? error.message}\n`,
     );
   }
 }

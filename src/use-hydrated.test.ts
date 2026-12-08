@@ -6,19 +6,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useHydrated } from './use-hydrated.js';
 
-// Reports the hook's value on every render, so a test can assert the exact
-// sequence of renders — the point of this hook is how many there are, not
-// just where they end up.
-function Probe({
-  onRender,
-}: {
-  readonly onRender: (hydrated: boolean) => void;
-}) {
-  const hydrated = useHydrated();
-  onRender(hydrated);
-  return createElement('span', null, hydrated ? 'client' : 'server');
-}
-
 // Server-renders `Probe`, then hydrates that markup in a real container, the
 // way a server-rendered app boots in the browser.
 function hydrateProbe(onRender: (hydrated: boolean) => void) {
@@ -37,6 +24,19 @@ function hydrateProbe(onRender: (hydrated: boolean) => void) {
   });
 
   return { container, onRecoverableError, root };
+}
+
+// Reports the hook's value on every render, so a test can assert the exact
+// sequence of renders — the point of this hook is how many there are, not
+// just where they end up.
+function Probe({
+  onRender,
+}: {
+  readonly onRender: (hydrated: boolean) => void;
+}) {
+  const hydrated = useHydrated();
+  onRender(hydrated);
+  return createElement('span', null, hydrated ? 'client' : 'server');
 }
 
 describe('useHydrated', () => {
@@ -103,7 +103,7 @@ describe('useHydrated', () => {
   });
 
   it('stays true across re-renders', () => {
-    const { result, rerender } = renderHook(() => useHydrated());
+    const { rerender, result } = renderHook(() => useHydrated());
 
     rerender();
 

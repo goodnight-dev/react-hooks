@@ -29,12 +29,12 @@ import { useLatestRef } from './use-latest-ref.js';
  * useInterval(() => setCount((c) => c + 1), running ? 1000 : null); // null pauses
  * ```
  */
-export function useInterval(callback: () => void, delay: number | null): void {
+export function useInterval(callback: () => void, delay: null | number): void {
   const callbackRef = useLatestRef(callback);
 
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (delay === null) {
-      return;
+      return undefined;
     }
     const id = setInterval(() => {
       callbackRef.current();

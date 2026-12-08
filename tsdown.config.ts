@@ -1,6 +1,10 @@
-import { defineConfig } from 'tsdown';
+import { defineConfig, type UserConfig } from 'tsdown';
 
-export default defineConfig({
+// Typed by hand: `isolatedDeclarations` wants every export's type readable
+// without inference.
+const config: UserConfig = defineConfig({
+  clean: true,
+  dts: true,
   entry: [
     'src/index.ts',
     'src/use-click-outside.ts',
@@ -28,6 +32,6 @@ export default defineConfig({
     'src/use-window-size.ts',
   ],
   format: 'esm',
-  dts: true,
-  clean: true,
 });
+
+export default config;

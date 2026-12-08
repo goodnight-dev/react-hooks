@@ -11,7 +11,7 @@ describe('useLatestRef', () => {
   });
 
   it('updates current to the latest value after a re-render', () => {
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ value }) => useLatestRef(value),
       { initialProps: { value: 'a' } },
     );
@@ -23,7 +23,7 @@ describe('useLatestRef', () => {
   });
 
   it('keeps a stable ref identity across renders', () => {
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ value }) => useLatestRef(value),
       { initialProps: { value: 'a' } },
     );

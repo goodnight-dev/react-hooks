@@ -11,6 +11,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useHoverPrefetch } from './use-hover-prefetch.js';
 
+// The hook's default delay, in milliseconds.
+const DEFAULT_DELAY = 100;
+// Less than the delay: the pointer or focus leaves before it fires.
+const EARLY = 50;
+// Long enough for any pending prefetch to have fired.
+const LONG_WAIT = 500;
+
 // jsdom has no Network Information API (`navigator.connection` is
 // Chromium-only), so the Save-Data tests install a minimal stand-in.
 const setSaveData = (saveData: boolean): void => {
@@ -39,7 +46,7 @@ describe('useHoverPrefetch', () => {
 
     act(() => {
       result.current.onMouseEnter();
-      vi.advanceTimersByTime(99);
+      vi.advanceTimersByTime(DEFAULT_DELAY - 1);
     });
     expect(prefetch).not.toHaveBeenCalled();
 
@@ -55,7 +62,7 @@ describe('useHoverPrefetch', () => {
 
     act(() => {
       result.current.onFocus();
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(DEFAULT_DELAY);
     });
 
     expect(prefetch).toHaveBeenCalledTimes(1);
@@ -67,9 +74,9 @@ describe('useHoverPrefetch', () => {
 
     act(() => {
       result.current.onMouseEnter();
-      vi.advanceTimersByTime(50);
+      vi.advanceTimersByTime(EARLY);
       result.current.onMouseLeave();
-      vi.advanceTimersByTime(500);
+      vi.advanceTimersByTime(LONG_WAIT);
     });
 
     expect(prefetch).not.toHaveBeenCalled();
@@ -81,9 +88,9 @@ describe('useHoverPrefetch', () => {
 
     act(() => {
       result.current.onFocus();
-      vi.advanceTimersByTime(50);
+      vi.advanceTimersByTime(EARLY);
       result.current.onBlur();
-      vi.advanceTimersByTime(500);
+      vi.advanceTimersByTime(LONG_WAIT);
     });
 
     expect(prefetch).not.toHaveBeenCalled();
@@ -97,19 +104,22 @@ describe('useHoverPrefetch', () => {
       result.current.onMouseEnter();
       result.current.onFocus();
       result.current.onMouseEnter();
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(DEFAULT_DELAY);
     });
 
     expect(prefetch).toHaveBeenCalledTimes(1);
   });
 
   it('honors a custom delay', () => {
+    const customDelay = 300;
     const prefetch = vi.fn<() => void>();
-    const { result } = renderHook(() => useHoverPrefetch(prefetch, 300));
+    const { result } = renderHook(() =>
+      useHoverPrefetch(prefetch, customDelay),
+    );
 
     act(() => {
       result.current.onMouseEnter();
-      vi.advanceTimersByTime(299);
+      vi.advanceTimersByTime(customDelay - 1);
     });
     expect(prefetch).not.toHaveBeenCalled();
 
@@ -125,19 +135,20 @@ describe('useHoverPrefetch', () => {
 
     act(() => {
       result.current.onMouseEnter();
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(DEFAULT_DELAY);
       result.current.onMouseLeave();
       result.current.onMouseEnter();
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(DEFAULT_DELAY);
     });
 
-    expect(prefetch).toHaveBeenCalledTimes(2);
+    // One prefetch for each hover.
+    expect(prefetch.mock.calls).toStrictEqual([[], []]);
   });
 
   it('calls the latest prefetch, not a stale one', () => {
     const first = vi.fn<() => void>();
     const second = vi.fn<() => void>();
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ prefetch }) => useHoverPrefetch(prefetch),
       { initialProps: { prefetch: first } },
     );
@@ -147,7 +158,7 @@ describe('useHoverPrefetch', () => {
     });
     rerender({ prefetch: second });
     act(() => {
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(DEFAULT_DELAY);
     });
 
     expect(first).not.toHaveBeenCalled();
@@ -161,7 +172,7 @@ describe('useHoverPrefetch', () => {
       act(() => {
         result.current.onMouseEnter();
         result.current.onFocus();
-        vi.advanceTimersByTime(100);
+        vi.advanceTimersByTime(DEFAULT_DELAY);
       });
     }).not.toThrow();
   });
@@ -169,7 +180,7 @@ describe('useHoverPrefetch', () => {
   it('drops a pending prefetch that is disabled before it fires', () => {
     const prefetch = vi.fn<() => void>();
     const initialProps: { fn: (() => void) | undefined } = { fn: prefetch };
-    const { result, rerender } = renderHook(({ fn }) => useHoverPrefetch(fn), {
+    const { rerender, result } = renderHook(({ fn }) => useHoverPrefetch(fn), {
       initialProps,
     });
 
@@ -178,7 +189,7 @@ describe('useHoverPrefetch', () => {
     });
     rerender({ fn: undefined });
     act(() => {
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(DEFAULT_DELAY);
     });
 
     expect(prefetch).not.toHaveBeenCalled();
@@ -191,7 +202,7 @@ describe('useHoverPrefetch', () => {
 
     act(() => {
       result.current.onMouseEnter();
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(DEFAULT_DELAY);
     });
 
     expect(prefetch).not.toHaveBeenCalled();
@@ -204,14 +215,14 @@ describe('useHoverPrefetch', () => {
 
     act(() => {
       result.current.onMouseEnter();
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(DEFAULT_DELAY);
     });
 
     expect(prefetch).toHaveBeenCalledTimes(1);
   });
 
   it('returns the same handlers object across renders', () => {
-    const { result, rerender } = renderHook(
+    const { rerender, result } = renderHook(
       ({ prefetch }) => useHoverPrefetch(prefetch),
       { initialProps: { prefetch: vi.fn<() => void>() } },
     );
@@ -231,7 +242,7 @@ describe('useHoverPrefetch', () => {
     });
     unmount();
     act(() => {
-      vi.advanceTimersByTime(100);
+      vi.advanceTimersByTime(DEFAULT_DELAY);
     });
 
     expect(prefetch).not.toHaveBeenCalled();
@@ -250,16 +261,17 @@ describe('useHoverPrefetch', () => {
 
       fireEvent.mouseEnter(link);
       act(() => {
-        vi.advanceTimersByTime(100);
+        vi.advanceTimersByTime(DEFAULT_DELAY);
       });
       expect(prefetch).toHaveBeenCalledTimes(1);
 
       fireEvent.mouseLeave(link);
       fireEvent.focus(link);
       act(() => {
-        vi.advanceTimersByTime(100);
+        vi.advanceTimersByTime(DEFAULT_DELAY);
       });
-      expect(prefetch).toHaveBeenCalledTimes(2);
+      // One more for the focus.
+      expect(prefetch.mock.calls).toStrictEqual([[], []]);
     });
 
     it('cancels on real leave and blur events', () => {
@@ -272,7 +284,7 @@ describe('useHoverPrefetch', () => {
       fireEvent.focus(link);
       fireEvent.blur(link);
       act(() => {
-        vi.advanceTimersByTime(500);
+        vi.advanceTimersByTime(LONG_WAIT);
       });
 
       expect(prefetch).not.toHaveBeenCalled();

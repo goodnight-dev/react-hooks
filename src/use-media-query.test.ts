@@ -16,13 +16,13 @@ function mockMatchMedia(initialMatches: Record<string, boolean>) {
 
   window.matchMedia = vi.fn((query: string): MediaQueryList => {
     return {
-      get matches() {
-        return matches[query] ?? false;
-      },
       addEventListener: (_type: 'change', handler: ChangeListener): void => {
         const set = listeners.get(query) ?? new Set<ChangeListener>();
         set.add(handler);
         listeners.set(query, set);
+      },
+      get matches() {
+        return matches[query] ?? false;
       },
       removeEventListener: (_type: 'change', handler: ChangeListener): void => {
         listeners.get(query)?.delete(handler);
@@ -31,14 +31,14 @@ function mockMatchMedia(initialMatches: Record<string, boolean>) {
   });
 
   return {
+    activeListenerCount: (query: string): number =>
+      listeners.get(query)?.size ?? 0,
     fireChange: (query: string, next: boolean): void => {
       matches[query] = next;
       for (const handler of listeners.get(query) ?? []) {
         handler({ matches: next } as MediaQueryListEvent);
       }
     },
-    activeListenerCount: (query: string): number =>
-      listeners.get(query)?.size ?? 0,
   };
 }
 
@@ -80,9 +80,9 @@ describe('useMediaQuery', () => {
   it('re-subscribes to the new query when the argument changes', () => {
     const wide = '(min-width: 768px)';
     const reduced = '(prefers-reduced-motion: reduce)';
-    const media = mockMatchMedia({ [wide]: true, [reduced]: false });
+    const media = mockMatchMedia({ [reduced]: false, [wide]: true });
 
-    const { result, rerender } = renderHook(({ q }) => useMediaQuery(q), {
+    const { rerender, result } = renderHook(({ q }) => useMediaQuery(q), {
       initialProps: { q: wide },
     });
     expect(result.current).toBe(true);

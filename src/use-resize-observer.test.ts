@@ -7,17 +7,20 @@ import { useResizeObserver } from './use-resize-observer.js';
 // records observe/disconnect and lets a test fire a size.
 class MockResizeObserver {
   static instances: MockResizeObserver[] = [];
-  readonly observe = vi.fn();
   readonly disconnect = vi.fn();
+  readonly observe = vi.fn();
   readonly unobserve = vi.fn();
-  constructor(private readonly callback: ResizeObserverCallback) {
+  readonly #callback: ResizeObserverCallback;
+  constructor(callback: ResizeObserverCallback) {
+    this.#callback = callback;
     MockResizeObserver.instances.push(this);
   }
-  trigger(width: number, height: number): void {
-    const entry = {
-      contentRect: { width, height },
-    } as unknown as ResizeObserverEntry;
-    this.callback([entry], this);
+  trigger(contentRect: {
+    readonly height: number;
+    readonly width: number;
+  }): void {
+    const entry = { contentRect } as unknown as ResizeObserverEntry;
+    this.#callback([entry], this);
   }
 }
 
@@ -55,10 +58,10 @@ describe('useResizeObserver', () => {
     expect(lastObserver().observe).toHaveBeenCalledWith(node);
 
     act(() => {
-      lastObserver().trigger(100, 40);
+      lastObserver().trigger({ height: 40, width: 100 });
     });
 
-    expect(result.current[1]).toEqual({ width: 100, height: 40 });
+    expect(result.current[1]).toEqual({ height: 40, width: 100 });
   });
 
   it('updates when the element resizes', () => {
@@ -69,14 +72,14 @@ describe('useResizeObserver', () => {
       result.current[0](node);
     });
     act(() => {
-      lastObserver().trigger(100, 40);
+      lastObserver().trigger({ height: 40, width: 100 });
     });
-    expect(result.current[1]).toEqual({ width: 100, height: 40 });
+    expect(result.current[1]).toEqual({ height: 40, width: 100 });
 
     act(() => {
-      lastObserver().trigger(200, 80);
+      lastObserver().trigger({ height: 80, width: 200 });
     });
-    expect(result.current[1]).toEqual({ width: 200, height: 80 });
+    expect(result.current[1]).toEqual({ height: 80, width: 200 });
   });
 
   it('disconnects the observer on unmount', () => {

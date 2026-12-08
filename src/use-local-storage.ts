@@ -1,21 +1,11 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 
-type SetValue<T> = T | ((previous: T) => T);
+type SetValue<T> = ((previous: T) => T) | T;
 
 // Native `storage` events only fire in *other* tabs/windows, never the one
 // that made the write — this is how `setValue` notifies subscribers in its
 // own tab, reusing the same `subscribe` listener as the cross-tab case.
 const SAME_TAB_EVENT = 'goodnight-dev:use-local-storage';
-
-function readRaw(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    // Storage can be unavailable entirely (e.g. some private-browsing modes)
-    // — treat that the same as "nothing stored yet" rather than crashing.
-    return null;
-  }
-}
 
 /**
  * Read and write a JSON-serializable value in `localStorage`, keyed by
@@ -57,7 +47,7 @@ export function useLocalStorage<T>(
   // raw-string comparison against the *new* key's content already fails to
   // match on its own, so it naturally reparses instead of returning a stale
   // value from the previous key.
-  const cacheRef = useRef<{ raw: string | null; value: T } | null>(null);
+  const cacheRef = useRef<null | { raw: null | string; value: T }>(null);
 
   const getSnapshot = useCallback((): T => {
     const raw = readRaw(key);
@@ -89,10 +79,14 @@ export function useLocalStorage<T>(
       const handleStorage = (event: StorageEvent): void => {
         // `event.key` is `null` when the change was `localStorage.clear()`,
         // which affects every key, this one included.
-        if (event.key === null || event.key === key) onStoreChange();
+        if (event.key === null || event.key === key) {
+          onStoreChange();
+        }
       };
       const handleSameTab = (event: Event): void => {
-        if ((event as CustomEvent<string>).detail === key) onStoreChange();
+        if ((event as CustomEvent<string>).detail === key) {
+          onStoreChange();
+        }
       };
       window.addEventListener('storage', handleStorage);
       window.addEventListener(SAME_TAB_EVENT, handleSameTab);
@@ -115,8 +109,10 @@ export function useLocalStorage<T>(
       try {
         window.localStorage.setItem(key, JSON.stringify(resolved));
       } catch (error) {
-        // A failed write must not look like a successful one — report it
-        // rather than silently continuing as if the value persisted.
+        /* eslint-disable-next-line no-console --
+         * A failed write must not look like a successful one, so it is
+         * reported rather than swallowed (use-local-storage.md), and the
+         * console is where a developer will see it. */
         console.warn(
           `useLocalStorage: failed to persist "${key}" to localStorage`,
           error,
@@ -129,4 +125,14 @@ export function useLocalStorage<T>(
   );
 
   return [value, setValue];
+}
+
+function readRaw(key: string): null | string {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    // Storage can be unavailable entirely (e.g. some private-browsing modes)
+    // — treat that the same as "nothing stored yet" rather than crashing.
+    return null;
+  }
 }

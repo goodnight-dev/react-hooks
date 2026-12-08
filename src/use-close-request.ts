@@ -2,11 +2,6 @@ import { useEffect, useReducer } from 'react';
 
 import { useLatestRef } from './use-latest-ref.js';
 
-// Something watching for close requests, and how to stop it.
-interface Watcher {
-  readonly destroy: () => void;
-}
-
 // The part of the browser's `CloseWatcher` this hook uses. TypeScript's DOM
 // library does not declare it yet (as of 6.0), so `watchCloseRequests` reads
 // the constructor off `globalThis` with this shape.
@@ -14,79 +9,17 @@ interface NativeCloseWatcher extends Watcher {
   readonly addEventListener: (type: 'close', listener: () => void) => void;
 }
 
+// Something watching for close requests, and how to stop it.
+interface Watcher {
+  readonly destroy: () => void;
+}
+
 // The fallback's watchers, newest last. Like the platform's, a watcher
 // receives at most one close request: the one that closes it.
 const escapeWatchers: (() => void)[] = [];
 
-// The `keydown` that a browser with close watchers would turn into a close
-// request: an Escape that no handler canceled. The HTML spec fires `keydown`
-// first and skips the close request if it was canceled, so this listens on
-// `window` in the bubble phase, after every other handler has had its chance.
-// An Escape that belongs to an IME composition only cancels the composition.
-// MDN's check for one adds `keyCode` 229, the value of a `keydown` the IME
-// processed, because `isComposing` can be false on such a `keydown`.
-function onKeyDown(event: KeyboardEvent): void {
-  if (
-    event.key !== 'Escape' ||
-    event.defaultPrevented ||
-    event.isComposing ||
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- see above
-    event.keyCode === 229
-  ) {
-    return;
-  }
-
-  // The newest watcher is destroyed before it closes, as the platform does, so
-  // the next request goes to the one below it.
-  const close = escapeWatchers.pop();
-  if (escapeWatchers.length === 0) {
-    window.removeEventListener('keydown', onKeyDown);
-  }
-  close?.();
-}
-
-// The fallback, for browsers without `CloseWatcher`: one shared `keydown`
-// listener while any watcher is active, and a stack in which only the newest
-// watcher hears each Escape.
-function watchEscape(onClose: () => void): Watcher {
-  const watcher = (): void => {
-    onClose();
-  };
-  if (escapeWatchers.length === 0) {
-    window.addEventListener('keydown', onKeyDown);
-  }
-  escapeWatchers.push(watcher);
-
-  return {
-    destroy: () => {
-      const index = escapeWatchers.indexOf(watcher);
-      if (index === -1) {
-        return;
-      }
-      escapeWatchers.splice(index, 1);
-      if (escapeWatchers.length === 0) {
-        window.removeEventListener('keydown', onKeyDown);
-      }
-    },
-  };
-}
-
-// The browser's `CloseWatcher` where it has one, so a close request is whatever
-// the platform says it is (Escape, Android's back gesture) and the watcher
-// takes its place in the same stack as native `<dialog>` and `popover`
-// elements. Read when called, never at module scope, so importing this module
-// on the server touches nothing.
-function watchCloseRequests(onClose: () => void): Watcher {
-  const { CloseWatcher } = globalThis as typeof globalThis & {
-    readonly CloseWatcher?: new () => NativeCloseWatcher;
-  };
-  if (CloseWatcher === undefined) {
-    return watchEscape(onClose);
-  }
-  const watcher = new CloseWatcher();
-  watcher.addEventListener('close', onClose);
-  return watcher;
-}
+// The `keyCode` of a `keydown` that an input method editor (IME) processed.
+const IME_KEY_CODE = 229;
 
 /**
  * Call `onCloseRequest` when the user asks to close whatever is on top: Escape
@@ -153,9 +86,9 @@ export function useCloseRequest(
   // this count, and a hook still enabled afterward starts a new watcher.
   const [requests, countRequest] = useReducer((count: number) => count + 1, 0);
 
-  useEffect(() => {
+  useEffect((): (() => void) | undefined => {
     if (!enabled) {
-      return;
+      return undefined;
     }
     const watcher = watchCloseRequests(() => {
       countRequest();
@@ -165,4 +98,74 @@ export function useCloseRequest(
       watcher.destroy();
     };
   }, [enabled, requests, callbackRef]);
+}
+
+// The `keydown` that a browser with close watchers would turn into a close
+// request: an Escape that no handler canceled. The HTML spec fires `keydown`
+// first and skips the close request if it was canceled, so this listens on
+// `window` in the bubble phase, after every other handler has had its chance.
+// An Escape that belongs to an IME composition only cancels the composition.
+// MDN's check for one adds `keyCode` 229, the value of a `keydown` the IME
+// processed, because `isComposing` can be false on such a `keydown`.
+function onKeyDown(event: KeyboardEvent): void {
+  if (
+    event.key !== 'Escape' ||
+    event.defaultPrevented ||
+    event.isComposing ||
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- see above
+    event.keyCode === IME_KEY_CODE
+  ) {
+    return;
+  }
+
+  // The newest watcher is destroyed before it closes, as the platform does, so
+  // the next request goes to the one below it.
+  const close = escapeWatchers.pop();
+  if (escapeWatchers.length === 0) {
+    window.removeEventListener('keydown', onKeyDown);
+  }
+  close?.();
+}
+
+// The browser's `CloseWatcher` where it has one, so a close request is whatever
+// the platform says it is (Escape, Android's back gesture) and the watcher
+// takes its place in the same stack as native `<dialog>` and `popover`
+// elements. Read when called, never at module scope, so importing this module
+// on the server touches nothing.
+function watchCloseRequests(onClose: () => void): Watcher {
+  const { CloseWatcher } = globalThis as typeof globalThis & {
+    readonly CloseWatcher?: new () => NativeCloseWatcher;
+  };
+  if (CloseWatcher === undefined) {
+    return watchEscape(onClose);
+  }
+  const watcher = new CloseWatcher();
+  watcher.addEventListener('close', onClose);
+  return watcher;
+}
+
+// The fallback, for browsers without `CloseWatcher`: one shared `keydown`
+// listener while any watcher is active, and a stack in which only the newest
+// watcher hears each Escape.
+function watchEscape(onClose: () => void): Watcher {
+  const watcher = (): void => {
+    onClose();
+  };
+  if (escapeWatchers.length === 0) {
+    window.addEventListener('keydown', onKeyDown);
+  }
+  escapeWatchers.push(watcher);
+
+  return {
+    destroy: () => {
+      const index = escapeWatchers.indexOf(watcher);
+      if (index === -1) {
+        return;
+      }
+      escapeWatchers.splice(index, 1);
+      if (escapeWatchers.length === 0) {
+        window.removeEventListener('keydown', onKeyDown);
+      }
+    },
+  };
 }

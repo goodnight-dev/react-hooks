@@ -2,15 +2,15 @@ import { useCallback, useRef, useSyncExternalStore } from 'react';
 
 export interface WindowSize {
   /**
-   * The viewport width in CSS pixels, or `undefined` before the client has
-   * reported its actual size (always the case during SSR).
-   */
-  readonly width: number | undefined;
-  /**
    * The viewport height in CSS pixels, or `undefined` before the client has
    * reported its actual size (always the case during SSR).
    */
   readonly height: number | undefined;
+  /**
+   * The viewport width in CSS pixels, or `undefined` before the client has
+   * reported its actual size (always the case during SSR).
+   */
+  readonly width: number | undefined;
 }
 
 // There is no correct guess on the server — returning a default risks a
@@ -18,7 +18,7 @@ export interface WindowSize {
 // constant is enough (rather than allocating `{ width: undefined, height:
 // undefined }` per call): the value never changes, so there's nothing to
 // cache against.
-const SERVER_SNAPSHOT: WindowSize = { width: undefined, height: undefined };
+const SERVER_SNAPSHOT: WindowSize = { height: undefined, width: undefined };
 
 const getServerSnapshot = (): WindowSize => SERVER_SNAPSHOT;
 
@@ -59,7 +59,7 @@ export function useWindowSize(): Readonly<WindowSize> {
   // it when a dimension actually changed. Scoped to this hook instance via
   // `useRef`, not module state — see use-window-size.md for why a size this
   // small isn't worth sharing across instances.
-  const cacheRef = useRef<WindowSize | null>(null);
+  const cacheRef = useRef<null | WindowSize>(null);
 
   const getSnapshot = useCallback((): WindowSize => {
     const width = window.innerWidth;
@@ -68,7 +68,7 @@ export function useWindowSize(): Readonly<WindowSize> {
     if (cache !== null && cache.width === width && cache.height === height) {
       return cache;
     }
-    const next: WindowSize = { width, height };
+    const next: WindowSize = { height, width };
     cacheRef.current = next;
     return next;
   }, []);

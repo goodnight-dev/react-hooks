@@ -6,25 +6,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useNow } from './use-now.js';
 
-// Noon UTC on 2026-01-01, a whole hour, so the offsets below read as times on a
-// clock face: `NOON + 400` is 12:00:00.400.
-const NOON = Date.UTC(2026, 0, 1, 12);
-
-// Reports the hook's value on every render, so a test can assert the exact
-// sequence of renders.
-function Probe({
-  onRender,
-}: {
-  readonly onRender: (now: number | undefined) => void;
-}) {
-  const now = useNow(1000);
-  onRender(now);
-  return createElement(
-    'time',
-    null,
-    now === undefined ? 'unknown' : String(now),
-  );
+// A time of day on 2026-01-01, UTC, in epoch milliseconds, so the tests read
+// like a clock face: `at('12:00:00.400')` is 400 ms past noon.
+function at(time: string): number {
+  return Date.parse(`2026-01-01T${time}Z`);
 }
+
+// Noon is a whole hour, so it falls on the boundary of every interval here.
+const NOON = at('12:00:00');
+// Each test starts 400 ms into a second, so its first tick is 600 ms away.
+const START = at('12:00:00.400');
+const TO_NEXT_SECOND = at('12:00:01') - START;
+const SECOND = 1_000;
+const MINUTE = 60_000;
 
 // jsdom implements `document.visibilityState` as a read-only getter on
 // `Document.prototype`, so this installs an own getter the test controls and
@@ -47,12 +41,28 @@ function mockVisibility() {
   };
 }
 
+// Reports the hook's value on every render, so a test can assert the exact
+// sequence of renders.
+function Probe({
+  onRender,
+}: {
+  readonly onRender: (now: number | undefined) => void;
+}) {
+  const now = useNow(SECOND);
+  onRender(now);
+  return createElement(
+    'time',
+    null,
+    now === undefined ? 'unknown' : String(now),
+  );
+}
+
 describe('useNow', () => {
   const roots: Root[] = [];
 
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(NOON + 400);
+    vi.setSystemTime(START);
   });
 
   afterEach(() => {
@@ -72,62 +82,64 @@ describe('useNow', () => {
   });
 
   it('returns the current time, floored to the interval', () => {
-    const { result } = renderHook(() => useNow(1000));
+    const { result } = renderHook(() => useNow(SECOND));
 
     expect(result.current).toBe(NOON);
   });
 
   it('floors to the minute for a minute-long interval', () => {
-    vi.setSystemTime(NOON + 42_400);
+    vi.setSystemTime(at('12:00:42.400'));
 
-    const { result } = renderHook(() => useNow(60_000));
+    const { result } = renderHook(() => useNow(MINUTE));
 
     expect(result.current).toBe(NOON);
   });
 
   it('ticks on each boundary, not a whole interval after mounting', () => {
-    const { result } = renderHook(() => useNow(1000));
+    const { result } = renderHook(() => useNow(SECOND));
 
     act(() => {
-      vi.advanceTimersByTime(599);
+      vi.advanceTimersByTime(TO_NEXT_SECOND - 1);
     });
     expect(result.current).toBe(NOON);
 
     act(() => {
       vi.advanceTimersByTime(1);
     });
-    expect(result.current).toBe(NOON + 1000);
+    expect(result.current).toBe(at('12:00:01'));
 
     act(() => {
-      vi.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(SECOND);
     });
-    expect(result.current).toBe(NOON + 2000);
+    expect(result.current).toBe(at('12:00:02'));
   });
 
   it('shares one timer among the readers of an interval', () => {
-    const first = renderHook(() => useNow(1000));
-    const second = renderHook(() => useNow(1000));
+    const first = renderHook(() => useNow(SECOND));
+    const second = renderHook(() => useNow(SECOND));
     expect(vi.getTimerCount()).toBe(1);
 
-    renderHook(() => useNow(60_000));
-    expect(vi.getTimerCount()).toBe(2);
+    renderHook(() => useNow(MINUTE));
+    // One timer for each interval in use: a second and a minute.
+    const intervalsInUse = 2;
+    expect(vi.getTimerCount()).toBe(intervalsInUse);
 
     act(() => {
-      vi.advanceTimersByTime(600);
+      vi.advanceTimersByTime(TO_NEXT_SECOND);
     });
-    expect(first.result.current).toBe(NOON + 1000);
-    expect(second.result.current).toBe(NOON + 1000);
+    expect(first.result.current).toBe(at('12:00:01'));
+    expect(second.result.current).toBe(at('12:00:01'));
   });
 
   it('keeps ticking for the readers that remain, and stops after the last', () => {
-    const first = renderHook(() => useNow(1000));
-    const second = renderHook(() => useNow(1000));
+    const first = renderHook(() => useNow(SECOND));
+    const second = renderHook(() => useNow(SECOND));
 
     first.unmount();
     act(() => {
-      vi.advanceTimersByTime(600);
+      vi.advanceTimersByTime(TO_NEXT_SECOND);
     });
-    expect(second.result.current).toBe(NOON + 1000);
+    expect(second.result.current).toBe(at('12:00:01'));
     expect(vi.getTimerCount()).toBe(1);
 
     second.unmount();
@@ -135,24 +147,24 @@ describe('useNow', () => {
   });
 
   it('reads the current time when it mounts while no clock is running', () => {
-    renderHook(() => useNow(1000)).unmount();
+    renderHook(() => useNow(SECOND)).unmount();
 
     // Ten seconds pass with no reader mounted, so no clock runs to track them.
-    vi.setSystemTime(NOON + 10_400);
-    const { result } = renderHook(() => useNow(1000));
+    vi.setSystemTime(at('12:00:10.400'));
+    const { result } = renderHook(() => useNow(SECOND));
 
-    expect(result.current).toBe(NOON + 10_000);
+    expect(result.current).toBe(at('12:00:10'));
   });
 
   it("moves to the new interval's clock when the interval changes", () => {
-    vi.setSystemTime(NOON + 30_400);
-    const { result, rerender } = renderHook(
+    vi.setSystemTime(at('12:00:30.400'));
+    const { rerender, result } = renderHook(
       ({ interval }) => useNow(interval),
-      { initialProps: { interval: 1000 } },
+      { initialProps: { interval: SECOND } },
     );
-    expect(result.current).toBe(NOON + 30_000);
+    expect(result.current).toBe(at('12:00:30'));
 
-    rerender({ interval: 60_000 });
+    rerender({ interval: MINUTE });
     expect(result.current).toBe(NOON);
     expect(vi.getTimerCount()).toBe(1);
 
@@ -160,33 +172,33 @@ describe('useNow', () => {
     act(() => {
       vi.advanceTimersToNextTimer();
     });
-    expect(Date.now()).toBe(NOON + 60_000);
-    expect(result.current).toBe(NOON + 60_000);
+    expect(Date.now()).toBe(at('12:01:00'));
+    expect(result.current).toBe(at('12:01:00'));
   });
 
   it('ticks at once when the page is shown again', () => {
     const { hide, show } = mockVisibility();
-    const { result } = renderHook(() => useNow(1000));
+    const { result } = renderHook(() => useNow(SECOND));
 
     act(() => {
       hide();
     });
     // While the page is hidden, its throttled timer lags: the wall clock moves
     // on and no tick arrives.
-    vi.setSystemTime(NOON + 5_400);
+    vi.setSystemTime(at('12:00:05.400'));
     expect(result.current).toBe(NOON);
 
     act(() => {
       show();
     });
-    expect(result.current).toBe(NOON + 5_000);
+    expect(result.current).toBe(at('12:00:05'));
     // The tick re-aims the timer at the next boundary rather than adding one.
     expect(vi.getTimerCount()).toBe(1);
   });
 
   it('stops listening for visibility changes after the last reader unmounts', () => {
     const { show } = mockVisibility();
-    renderHook(() => useNow(1000)).unmount();
+    renderHook(() => useNow(SECOND)).unmount();
 
     act(() => {
       show();
@@ -241,13 +253,13 @@ describe('useNow', () => {
     expect(vi.getTimerCount()).toBe(1);
 
     act(() => {
-      vi.advanceTimersByTime(600);
+      vi.advanceTimersByTime(TO_NEXT_SECOND);
     });
 
-    expect(onRender).toHaveBeenLastCalledWith(NOON + 1000);
+    expect(onRender).toHaveBeenLastCalledWith(at('12:00:01'));
   });
 
-  it.each([0, -1000, Number.NaN, Number.POSITIVE_INFINITY])(
+  it.each([0, -SECOND, Number.NaN, Number.POSITIVE_INFINITY])(
     'throws a RangeError for an interval of %s',
     (interval) => {
       // React reports the error from the failed render as well as throwing it.
