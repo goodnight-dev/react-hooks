@@ -133,6 +133,10 @@ function Popover({
   readonly onClickOutside: OnClickOutside | undefined;
 }) {
   const inside = useClickOutside(onClickOutside);
+  const portaled = createPortal(
+    createElement('button', { type: 'button' }, 'Portaled'),
+    document.body,
+  );
   return createElement(
     Fragment,
     null,
@@ -151,10 +155,7 @@ function Popover({
         },
         'Stops propagation',
       ),
-      createPortal(
-        createElement('button', { type: 'button' }, 'Portaled'),
-        document.body,
-      ),
+      portaled,
     ),
     createElement('button', { type: 'button' }, 'Elsewhere'),
   );

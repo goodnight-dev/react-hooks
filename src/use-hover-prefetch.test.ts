@@ -27,6 +27,12 @@ const setSaveData = (isOn: boolean): void => {
   });
 };
 
+// A link that spreads the hook's handlers, as a consumer would.
+function PrefetchLink({ prefetch }: { readonly prefetch: () => void }) {
+  const handlers = useHoverPrefetch(prefetch);
+  return createElement('a', { href: '/next', ...handlers }, 'Next');
+}
+
 describe('useHoverPrefetch', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -249,11 +255,6 @@ describe('useHoverPrefetch', () => {
   });
 
   describe('spread onto an element', () => {
-    function PrefetchLink({ prefetch }: { readonly prefetch: () => void }) {
-      const handlers = useHoverPrefetch(prefetch);
-      return createElement('a', { href: '/next', ...handlers }, 'Next');
-    }
-
     it('responds to real hover and focus events', () => {
       const prefetch = vi.fn<() => void>();
       render(createElement(PrefetchLink, { prefetch }));

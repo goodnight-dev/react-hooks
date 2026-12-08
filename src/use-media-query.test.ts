@@ -3,39 +3,45 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useMediaQuery } from './use-media-query.js';
 
-type ChangeListener = (event: MediaQueryListEvent) => void;
-
 // jsdom does not implement matchMedia. This stands in a minimal, per-query
 // `MediaQueryList`: each distinct query string gets its own `matches` flag and
 // its own listener set, so a test can both flip a query's match state and
 // assert that switching the `query` argument unsubscribes the old one and
 // subscribes the new.
 function mockMatchMedia(initialMatches: Record<string, boolean>) {
+  type ChangeListener = (event: MediaQueryListEvent) => void;
   const matches: Record<string, boolean> = { ...initialMatches };
   const listeners = new Map<string, Set<ChangeListener>>();
 
-  globalThis.matchMedia = vi.fn((query: string): MediaQueryList => {
-    return {
-      addEventListener: (_type: 'change', handler: ChangeListener): void => {
-        const set = listeners.get(query) ?? new Set<ChangeListener>();
-        set.add(handler);
-        listeners.set(query, set);
-      },
-      get matches() {
-        return matches[query] ?? false;
-      },
-      removeEventListener: (_type: 'change', handler: ChangeListener): void => {
-        listeners.get(query)?.delete(handler);
-      },
-    } as unknown as MediaQueryList;
-  });
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string): MediaQueryList => {
+      return {
+        addEventListener: (_type: 'change', handler: ChangeListener): void => {
+          const set = listeners.get(query) ?? new Set<ChangeListener>();
+          set.add(handler);
+          listeners.set(query, set);
+        },
+        get matches() {
+          return matches[query] ?? false;
+        },
+        removeEventListener: (
+          _type: 'change',
+          handler: ChangeListener,
+        ): void => {
+          listeners.get(query)?.delete(handler);
+        },
+      } as unknown as MediaQueryList;
+    }),
+  );
 
   return {
     activeListenerCount: (query: string): number =>
       listeners.get(query)?.size ?? 0,
     fireChange: (query: string, doesMatch: boolean): void => {
       matches[query] = doesMatch;
-      for (const handler of listeners.get(query) ?? []) {
+      const handlers = listeners.get(query) ?? [];
+      for (const handler of handlers) {
         handler({ matches: doesMatch } as MediaQueryListEvent);
       }
     },
@@ -45,6 +51,7 @@ function mockMatchMedia(initialMatches: Record<string, boolean>) {
 describe('useMediaQuery', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('reflects a matching query', () => {

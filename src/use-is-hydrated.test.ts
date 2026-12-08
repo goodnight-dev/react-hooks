@@ -81,16 +81,15 @@ describe('useIsHydrated', () => {
   it('is true immediately for a component that mounts after hydration', () => {
     const { root } = hydrateProbe(vi.fn());
     const lateOnRender = vi.fn<(isHydrated: boolean) => void>();
+    const withLateProbe = createElement(
+      Fragment,
+      null,
+      createElement(Probe, { onRender: vi.fn() }),
+      createElement(Probe, { onRender: lateOnRender }),
+    );
 
     act(() => {
-      root?.render(
-        createElement(
-          Fragment,
-          null,
-          createElement(Probe, { onRender: vi.fn() }),
-          createElement(Probe, { onRender: lateOnRender }),
-        ),
-      );
+      root?.render(withLateProbe);
     });
 
     // Mounted on a client-side update, long after hydration: it never sees

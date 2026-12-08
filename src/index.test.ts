@@ -8,31 +8,33 @@ import * as api from './index.js';
 // This asserts the barrel itself, so a forgotten re-export fails `pnpm check`.
 describe('package entry point', () => {
   it('exports exactly the documented public surface', () => {
-    expect(Object.keys(api).sort()).toStrictEqual([
-      'useClickOutside',
-      'useCloseRequest',
-      'useCopyToClipboard',
-      'useDebouncedCallback',
-      'useDebouncedValue',
-      'useHash',
-      'useHoverPrefetch',
-      'useIntersectionObserver',
-      'useInterval',
-      'useIsHydrated',
-      'useLocalStorage',
-      'useMediaQuery',
-      'useNow',
-      'useOnlineStatus',
-      'usePageVisibility',
-      'usePrefersReducedMotion',
-      'usePrevious',
-      'useResizeObserver',
-      'useTheme',
-      'useThrottledCallback',
-      'useTimeout',
-      'useWindowScroll',
-      'useWindowSize',
-    ]);
+    expect(new Set(Object.keys(api))).toStrictEqual(
+      new Set([
+        'useClickOutside',
+        'useCloseRequest',
+        'useCopyToClipboard',
+        'useDebouncedCallback',
+        'useDebouncedValue',
+        'useHash',
+        'useHoverPrefetch',
+        'useIntersectionObserver',
+        'useInterval',
+        'useIsHydrated',
+        'useLocalStorage',
+        'useMediaQuery',
+        'useNow',
+        'useOnlineStatus',
+        'usePageVisibility',
+        'usePrefersReducedMotion',
+        'usePrevious',
+        'useResizeObserver',
+        'useTheme',
+        'useThrottledCallback',
+        'useTimeout',
+        'useWindowScroll',
+        'useWindowSize',
+      ]),
+    );
   });
 
   it('exports each member as a function', () => {

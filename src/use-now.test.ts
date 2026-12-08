@@ -263,7 +263,7 @@ describe('useNow', () => {
     'throws a RangeError for an interval of %s',
     (interval) => {
       // React reports the error from the failed render as well as throwing it.
-      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockReturnValue(undefined);
 
       expect(() => renderHook(() => useNow(interval))).toThrow(RangeError);
       expect(vi.getTimerCount()).toBe(0);

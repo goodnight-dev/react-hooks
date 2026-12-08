@@ -81,7 +81,7 @@ export function useCopyToClipboard(
   const latestCopyRef = useRef(0);
 
   useEffect((): (() => void) | undefined => {
-    if (result.status === 'idle' || resetAfter === undefined) {
+    if (resetAfter === undefined || result.status === 'idle') {
       return undefined;
     }
     const id = setTimeout(() => {

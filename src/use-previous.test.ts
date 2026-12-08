@@ -158,11 +158,12 @@ describe('usePrevious', () => {
 
   it('gives the same answers under StrictMode double rendering', () => {
     const onCommit = vi.fn<Report>();
+    const onRender = vi.fn<Report>();
     const { rerender } = render(
       createElement(
         StrictMode,
         null,
-        createElement(Probe, { onCommit, onRender: vi.fn(), value: FIRST }),
+        createElement(Probe, { onCommit, onRender, value: FIRST }),
       ),
     );
 
@@ -170,7 +171,7 @@ describe('usePrevious', () => {
       createElement(
         StrictMode,
         null,
-        createElement(Probe, { onCommit, onRender: vi.fn(), value: SECOND }),
+        createElement(Probe, { onCommit, onRender, value: SECOND }),
       ),
     );
 
@@ -261,7 +262,7 @@ describe('usePrevious', () => {
 
   it('throws when the value gets a new identity on every render', () => {
     // React reports the render error to the console as well as throwing it.
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockReturnValue(undefined);
     const { rerender } = renderHook(() => usePrevious({ fresh: true }));
 
     // A literal built during render differs on every pass, so each re-run

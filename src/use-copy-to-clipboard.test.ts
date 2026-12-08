@@ -27,12 +27,10 @@ interface Deferred {
   readonly resolve: () => void;
 }
 
-type WriteText = (text: string) => Promise<void>;
-
 // A write that settles only when the test says so.
 const deferred = (): Deferred => {
-  let resolve: () => void = () => undefined;
-  let reject: (reason: Error) => void = () => undefined;
+  let resolve!: () => void;
+  let reject!: (reason: Error) => void;
   const promise = new Promise<void>((onResolve, onReject) => {
     resolve = onResolve;
     reject = onReject;
@@ -55,7 +53,15 @@ const copyNow = async (copy: Copy, text: string): Promise<boolean> => {
   return wasCopied;
 };
 
+// Moves the fake clock inside `act`, so a reset lands before the test reads it.
+const advance = (ms: number): void => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+};
+
 describe('useCopyToClipboard', () => {
+  type WriteText = (text: string) => Promise<void>;
   let writeText: Mock<WriteText>;
 
   // jsdom has no Clipboard API, as on a page that is not a secure context.
@@ -199,12 +205,6 @@ describe('useCopyToClipboard', () => {
     beforeEach(() => {
       vi.useFakeTimers();
     });
-
-    const advance = (ms: number): void => {
-      act(() => {
-        vi.advanceTimersByTime(ms);
-      });
-    };
 
     it('returns to idle resetAfter ms after a copy', async () => {
       const { result } = renderHook(() =>

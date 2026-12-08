@@ -131,15 +131,19 @@ export function useClickOutside(
     // listeners, before the press reaches `document`.
     const timer = setTimeout(() => {
       document.addEventListener('pointerdown', onPointerDown);
-      document.addEventListener('click', onClick, true);
-      document.addEventListener('pointercancel', onPointerCancel, true);
+      document.addEventListener('click', onClick, { capture: true });
+      document.addEventListener('pointercancel', onPointerCancel, {
+        capture: true,
+      });
     }, 0);
 
     return () => {
       clearTimeout(timer);
       document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('click', onClick, true);
-      document.removeEventListener('pointercancel', onPointerCancel, true);
+      document.removeEventListener('click', onClick, { capture: true });
+      document.removeEventListener('pointercancel', onPointerCancel, {
+        capture: true,
+      });
     };
   }, [isEnabled, callbackRef]);
 

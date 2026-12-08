@@ -13,6 +13,11 @@ import { useCloseRequest } from './use-close-request.js';
 
 type OnCloseRequest = (() => void) | undefined;
 
+// How many of a spy's calls were for `keydown`.
+function countKeydowns(calls: readonly (readonly unknown[])[]): number {
+  return calls.filter(([type]) => type === 'keydown').length;
+}
+
 // A stand-in for the browser's `CloseWatcher` with the behavior the hook relies
 // on: watchers join a stack as they are created, a close request goes to the
 // newest, and that watcher is destroyed before its `close` event fires.
@@ -84,10 +89,13 @@ function Panel({
 
 // Presses Escape the way a keyboard does: a cancelable `keydown` at the focused
 // element (the body, when nothing has focus) that bubbles up to `window`.
-function pressEscape(
-  target: Element = document.body,
-  init: KeyboardEventInit = {},
-): void {
+function pressEscape({
+  init = {},
+  target = document.body,
+}: {
+  readonly init?: KeyboardEventInit;
+  readonly target?: Element;
+} = {}): void {
   fireEvent.keyDown(target, { key: 'Escape', ...init });
 }
 
@@ -157,7 +165,7 @@ describe('useCloseRequest', () => {
         event.preventDefault();
       });
 
-      pressEscape(input);
+      pressEscape({ target: input });
       expect(onCloseRequest).not.toHaveBeenCalled();
 
       pressEscape();
@@ -170,11 +178,11 @@ describe('useCloseRequest', () => {
         useCloseRequest(onCloseRequest);
       });
 
-      pressEscape(document.body, { isComposing: true });
+      pressEscape({ init: { isComposing: true } });
       // A `keydown` the IME processed can have `isComposing` false; its
       // `keyCode` is 229.
       // eslint-disable-next-line @typescript-eslint/no-deprecated -- the legacy field the hook checks
-      pressEscape(document.body, { keyCode: 229 });
+      pressEscape({ init: { keyCode: 229 } });
 
       expect(onCloseRequest).not.toHaveBeenCalled();
     });
@@ -284,8 +292,6 @@ describe('useCloseRequest', () => {
     it('shares one keydown listener, removed once no hook is enabled', () => {
       const add = vi.spyOn(globalThis, 'addEventListener');
       const remove = vi.spyOn(globalThis, 'removeEventListener');
-      const keydown = (calls: readonly (readonly unknown[])[]) =>
-        calls.filter(([type]) => type === 'keydown').length;
 
       const first = renderHook(() => {
         useCloseRequest(vi.fn<() => void>());
@@ -293,13 +299,13 @@ describe('useCloseRequest', () => {
       const second = renderHook(() => {
         useCloseRequest(vi.fn<() => void>());
       });
-      expect(keydown(add.mock.calls)).toBe(1);
+      expect(countKeydowns(add.mock.calls)).toBe(1);
 
       first.unmount();
-      expect(keydown(remove.mock.calls)).toBe(0);
+      expect(countKeydowns(remove.mock.calls)).toBe(0);
 
       second.unmount();
-      expect(keydown(remove.mock.calls)).toBe(1);
+      expect(countKeydowns(remove.mock.calls)).toBe(1);
     });
 
     it('calls the callback once per Escape under StrictMode', () => {

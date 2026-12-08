@@ -79,7 +79,8 @@ function subscribeToClock(interval: number, onTick: () => void): () => void {
   return () => {
     // `delete` reports whether `onTick` was still subscribed, so a second call
     // cannot stop a clock that a later reader has started for this interval.
-    if (!(listeners.delete(onTick) && listeners.size === 0)) {
+    const wasSubscribed = listeners.delete(onTick);
+    if (!wasSubscribed || listeners.size > 0) {
       return;
     }
 

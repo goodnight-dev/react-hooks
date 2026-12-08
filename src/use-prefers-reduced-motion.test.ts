@@ -34,7 +34,7 @@ function mockMatchMedia(shouldReduceMotion: boolean) {
         },
       }) as unknown as MediaQueryList,
   );
-  globalThis.matchMedia = matchMedia;
+  vi.stubGlobal('matchMedia', matchMedia);
 
   return {
     fireChange: (doesMatch: boolean): void => {
@@ -69,6 +69,7 @@ describe('usePrefersReducedMotion', () => {
     cleanup();
     document.body.replaceChildren();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('is true when the user prefers reduced motion', () => {

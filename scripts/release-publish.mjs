@@ -15,7 +15,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 const run = (command, commandArguments, options = {}) =>
   execFileSync(command, commandArguments, { encoding: 'utf8', ...options });
@@ -25,11 +25,11 @@ const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
 // Pull the changelog section for a version (everything under `## <version>` up
 // to the next `## ` heading), to use as GitHub Release notes.
 const changelogNotes = (release) => {
-  const path = 'CHANGELOG.md';
-  if (!existsSync(path)) {
+  const changelogPath = 'CHANGELOG.md';
+  if (!existsSync(changelogPath)) {
     return '';
   }
-  const lines = readFileSync(path, 'utf8').split('\n');
+  const lines = readFileSync(changelogPath, 'utf8').split('\n');
   const start = lines.findIndex((line) => line.trim() === `## ${release}`);
   if (start === -1) {
     return '';
@@ -61,7 +61,7 @@ if (isPublished(name, version)) {
     `${name}@${version} already on npm — nothing to publish.\n`,
   );
 } else {
-  const packDirectory = mkdtempSync(join(tmpdir(), 'release-'));
+  const packDirectory = mkdtempSync(path.join(tmpdir(), 'release-'));
 
   process.stdout.write(`packing ${name}@${version}\n`);
   const packOutput = run('pnpm', ['pack', '--pack-destination', packDirectory]);
