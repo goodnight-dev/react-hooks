@@ -117,8 +117,6 @@ function renderWithCallback(onCloseRequest: OnCloseRequest) {
 describe('useCloseRequest', () => {
   afterEach(() => {
     cleanup();
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
     document.body.replaceChildren();
   });
 

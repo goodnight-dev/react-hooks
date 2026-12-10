@@ -120,5 +120,5 @@ function shouldSaveData(): boolean {
   const { connection } = navigator as Navigator & {
     readonly connection?: { readonly saveData?: boolean };
   };
-  return connection?.saveData === true;
+  return connection?.saveData ?? false;
 }

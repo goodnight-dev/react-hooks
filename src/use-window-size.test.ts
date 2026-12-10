@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useWindowSize } from './use-window-size.js';
 
@@ -24,10 +24,6 @@ function setViewport({ height, width }: Size): void {
 }
 
 describe('useWindowSize', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it('reflects the initial viewport size', () => {
     setViewport(VIEWPORT);
 
@@ -69,7 +65,5 @@ describe('useWindowSize', () => {
       'resize',
       expect.any(Function),
     );
-
-    removeEventListenerSpy.mockRestore();
   });
 });

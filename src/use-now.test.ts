@@ -75,7 +75,6 @@ describe('useNow', () => {
     });
     cleanup();
     vi.useRealTimers();
-    vi.restoreAllMocks();
     delete (document as { visibilityState?: DocumentVisibilityState })
       .visibilityState;
     document.body.replaceChildren();

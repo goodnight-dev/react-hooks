@@ -17,10 +17,12 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import packageJson from '../package.json' with { type: 'json' };
+
 const run = (command, commandArguments, options = {}) =>
   execFileSync(command, commandArguments, { encoding: 'utf8', ...options });
 
-const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
+const { name, version } = packageJson;
 
 // Pull the changelog section for a version (everything under `## <version>` up
 // to the next `## ` heading), to use as GitHub Release notes.

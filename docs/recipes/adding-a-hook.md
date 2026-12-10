@@ -63,7 +63,11 @@ Cover: the value on first render, that it updates when the underlying
 store fires a change event, and that the listener is removed on
 unmount. `jsdom` doesn't implement most browser APIs (e.g.
 `matchMedia`) — mock the minimal surface your hook needs;
-`src/use-theme.test.ts` is the worked example.
+`src/use-theme.test.ts` is the worked example. The test run does the
+housekeeping: Vitest puts stubs and spies back before each test, the
+setup file unmounts what a test rendered, and a test that writes to
+the console fails (see
+[CONTRIBUTING](../../CONTRIBUTING.md#development)).
 
 ## 3–4. Wire up the barrel
 

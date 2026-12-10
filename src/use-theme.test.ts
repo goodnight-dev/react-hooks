@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useTheme } from './use-theme.js';
 
@@ -7,7 +7,7 @@ import { useTheme } from './use-theme.js';
 // MediaQueryList: a single `change` listener slot and a `matches` flag the
 // test can flip to simulate the OS preference changing.
 function mockMatchMedia(isInitiallyMatching: boolean) {
-  type ChangeListener = (event: MediaQueryListEvent) => void;
+  type ChangeListener = (event: Pick<MediaQueryListEvent, 'matches'>) => void;
   let isMatching = isInitiallyMatching;
   let listener: ChangeListener | undefined;
 
@@ -38,18 +38,13 @@ function mockMatchMedia(isInitiallyMatching: boolean) {
     addEventListener,
     fireChange: (doesMatch: boolean): void => {
       isMatching = doesMatch;
-      listener?.({ matches: doesMatch } as MediaQueryListEvent);
+      listener?.({ matches: doesMatch });
     },
     removeEventListener,
   };
 }
 
 describe('useTheme', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
-
   it('reflects the initial prefers-color-scheme value', () => {
     mockMatchMedia(true);
 

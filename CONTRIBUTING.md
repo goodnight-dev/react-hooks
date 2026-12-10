@@ -159,14 +159,27 @@ This is a [pnpm](https://pnpm.io) project; Node `>=22` (see `.nvmrc`).
 pnpm install        # install dependencies
 pnpm build          # build the package (tsdown)
 pnpm test           # run the test suite (vitest)
+pnpm test:coverage  # the test suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit
 pnpm lint           # eslint (strictTypeChecked + react-hooks)
 pnpm format         # prettier --check
-pnpm check:exports  # publint + are-the-types-wrong
-pnpm check          # everything above, in order
+pnpm check:exports  # publint --strict + are-the-types-wrong
+pnpm check          # format, lint, build, typecheck, coverage, exports
 ```
 
 Run `pnpm check` before opening a pull request.
+
+The test run keeps tests from leaning on each other. Files and tests
+run in a random order: the run prints its seed, and
+`pnpm test --sequence.seed=<seed>` replays it. Before each test,
+mocks, spies, stubbed globals and stubbed environment variables are
+put back, and after it, whatever it rendered is unmounted. A test that
+writes to the console fails, React's warnings included; a test that
+expects output, such as React's report of an error thrown while
+rendering, silences it with
+`vi.spyOn(console, 'error').mockReturnValue(undefined)`. `pnpm check`
+also fails when coverage falls below the thresholds in
+`vitest.config.ts`, which are only ever raised.
 
 ## Adding a hook
 

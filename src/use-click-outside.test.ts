@@ -171,7 +171,6 @@ describe('useClickOutside', () => {
     // auto-cleanup; unmount the rendered trees explicitly.
     cleanup();
     vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it('calls the callback with the pointerdown of a press outside', () => {

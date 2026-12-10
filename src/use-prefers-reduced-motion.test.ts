@@ -13,7 +13,7 @@ const REDUCE = '(prefers-reduced-motion: reduce)';
 // such as `(prefers-reduced-motion: no-preference)`, never matches), plus a
 // `fireChange` that simulates the user flipping the OS setting.
 function mockMatchMedia(shouldReduceMotion: boolean) {
-  type ChangeListener = (event: MediaQueryListEvent) => void;
+  type ChangeListener = (event: Pick<MediaQueryListEvent, 'matches'>) => void;
   let isMatching = shouldReduceMotion;
   const listeners = new Set<ChangeListener>();
 
@@ -40,7 +40,7 @@ function mockMatchMedia(shouldReduceMotion: boolean) {
     fireChange: (doesMatch: boolean): void => {
       isMatching = doesMatch;
       for (const handler of listeners) {
-        handler({ matches: doesMatch } as MediaQueryListEvent);
+        handler({ matches: doesMatch });
       }
     },
     listenerCount: (): number => listeners.size,
@@ -60,6 +60,9 @@ function Probe({
   return createElement(
     'span',
     null,
+    /* eslint-disable-next-line @typescript-eslint/no-unnecessary-boolean-literal-compare --
+     * The reading the hook's TSDoc prescribes to consumers: motion only once
+     * the answer is known to be `false`, never while it is unknown. */
     prefersReducedMotion === false ? 'animated' : 'still',
   );
 }
@@ -68,8 +71,6 @@ describe('usePrefersReducedMotion', () => {
   afterEach(() => {
     cleanup();
     document.body.replaceChildren();
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
   });
 
   it('is true when the user prefers reduced motion', () => {

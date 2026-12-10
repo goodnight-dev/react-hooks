@@ -122,7 +122,5 @@ describe('useLocalStorage', () => {
       'storage',
       expect.any(Function),
     );
-
-    removeEventListenerSpy.mockRestore();
   });
 });
