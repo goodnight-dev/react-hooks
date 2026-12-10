@@ -11,6 +11,10 @@ const config: ViteUserConfig = defineConfig({
       include: ['src/**/*.ts'],
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
+      // `pnpm check` runs the tests with coverage and fails below these, each
+      // the coverage when it was last set, rounded down to a whole percent.
+      // Raise them as tests improve; never lower them.
+      thresholds: { branches: 94, functions: 94, lines: 98, statements: 96 },
     },
     environment: 'jsdom',
     include: ['src/**/*.test.ts'],
