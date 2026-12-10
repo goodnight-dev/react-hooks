@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useHash } from './use-hash.js';
 
@@ -14,10 +14,6 @@ function setHash(hash: string): void {
 }
 
 describe('useHash', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('reflects the initial fragment', () => {
     globalThis.location.hash = '#intro';
 

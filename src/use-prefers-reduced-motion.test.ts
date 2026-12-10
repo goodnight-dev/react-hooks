@@ -71,8 +71,6 @@ describe('usePrefersReducedMotion', () => {
   afterEach(() => {
     cleanup();
     document.body.replaceChildren();
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
   });
 
   it('is true when the user prefers reduced motion', () => {

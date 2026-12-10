@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useMediaQuery } from './use-media-query.js';
 
@@ -49,11 +49,6 @@ function mockMatchMedia(initialMatches: Record<string, boolean>) {
 }
 
 describe('useMediaQuery', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
-
   it('reflects a matching query', () => {
     mockMatchMedia({ '(min-width: 768px)': true });
 

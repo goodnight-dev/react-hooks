@@ -28,7 +28,6 @@ function mockOnlineStatus(isInitiallyOnline: boolean) {
 describe('useOnlineStatus', () => {
   afterEach(() => {
     delete (globalThis.navigator as { onLine?: boolean }).onLine;
-    vi.restoreAllMocks();
   });
 
   it('reflects an initial online connection', () => {

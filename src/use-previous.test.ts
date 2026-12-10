@@ -42,7 +42,6 @@ function Probe({
 describe('usePrevious', () => {
   afterEach(() => {
     cleanup();
-    vi.restoreAllMocks();
   });
 
   it('is undefined on the first render', () => {

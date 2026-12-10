@@ -30,7 +30,6 @@ describe('usePageVisibility', () => {
   afterEach(() => {
     delete (document as { visibilityState?: DocumentVisibilityState })
       .visibilityState;
-    vi.restoreAllMocks();
   });
 
   it('reflects an initially visible page', () => {

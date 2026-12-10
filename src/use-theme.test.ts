@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useTheme } from './use-theme.js';
 
@@ -45,11 +45,6 @@ function mockMatchMedia(isInitiallyMatching: boolean) {
 }
 
 describe('useTheme', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
-
   it('reflects the initial prefers-color-scheme value', () => {
     mockMatchMedia(true);
 

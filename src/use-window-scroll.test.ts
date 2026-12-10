@@ -36,7 +36,6 @@ describe('useWindowScroll', () => {
   afterEach(() => {
     delete (globalThis as { scrollX?: number }).scrollX;
     delete (globalThis as { scrollY?: number }).scrollY;
-    vi.restoreAllMocks();
   });
 
   it('reflects the initial scroll position', () => {
