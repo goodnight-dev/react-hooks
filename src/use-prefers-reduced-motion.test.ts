@@ -60,6 +60,9 @@ function Probe({
   return createElement(
     'span',
     null,
+    /* eslint-disable-next-line @typescript-eslint/no-unnecessary-boolean-literal-compare --
+     * The reading the hook's TSDoc prescribes to consumers: motion only once
+     * the answer is known to be `false`, never while it is unknown. */
     prefersReducedMotion === false ? 'animated' : 'still',
   );
 }

@@ -290,27 +290,94 @@ export default tseslint.config(
   },
   {
     // Type-aware rules beyond the two presets above. A condition takes a
-    // boolean, not a string, number or object read as truthy. A `switch` over
-    // a union names every member, with no `default` to hide a new one, and a
-    // `switch` over anything else has a `default`. An exported function
-    // declares its types, a function that returns a promise is `async`, and
-    // type-only imports and exports say so. typescript-eslint's versions of
+    // boolean, not a string, number or object read as truthy, and a boolean is
+    // never compared with `true` or `false`, not even one that may be
+    // `undefined` (`?? false` says what is meant). A `switch` over a union
+    // names every member, with no `default` to hide a new one, and a `switch`
+    // over anything else has a `default`. An exported function declares its
+    // types, with no exception for a higher-order function, a typed function
+    // expression, or an arrow that returns `as const`; a function that returns
+    // a promise is `async`; and type-only imports and exports say so. An
+    // unused argument or caught error is reported unless its name starts with
+    // `_`, and a `_` name that is used is reported too. An object or array
+    // literal takes its type from an annotation or `satisfies`, never from an
+    // assertion, and `as const` on a literal that is already constant is
+    // reported. Only an `Error` is thrown (a caught value may be rethrown as it
+    // came), a thenable left unhandled is a floating promise like any other,
+    // `??` replaces `||` in conditions too, and a class method that never
+    // uses `this` is written as a function. typescript-eslint's versions of
     // four core rules replace them here, since they understand TypeScript: a
     // `void` function's bare `return`, optional parameters, names that exist
     // only as types.
     files: ['**/*.ts'],
     rules: {
+      '@typescript-eslint/class-methods-use-this': 'error',
       '@typescript-eslint/consistent-return': 'error',
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        {
+          arrayLiteralTypeAssertions: 'never',
+          assertionStyle: 'as',
+          objectLiteralTypeAssertions: 'never',
+        },
+      ],
       '@typescript-eslint/consistent-type-exports': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/default-param-last': 'error',
-      '@typescript-eslint/explicit-module-boundary-types': 'error',
+      '@typescript-eslint/explicit-module-boundary-types': [
+        'error',
+        {
+          allowDirectConstAssertionInArrowFunctions: false,
+          allowHigherOrderFunctions: false,
+          allowTypedFunctionExpressions: false,
+        },
+      ],
       '@typescript-eslint/method-signature-style': 'error',
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        { checkThenables: true },
+      ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
       '@typescript-eslint/no-loop-func': 'error',
       '@typescript-eslint/no-shadow': 'error',
+      '@typescript-eslint/no-unnecessary-boolean-literal-compare': [
+        'error',
+        {
+          allowComparingNullableBooleansToFalse: false,
+          allowComparingNullableBooleansToTrue: false,
+        },
+      ],
       '@typescript-eslint/no-unnecessary-qualifier': 'error',
+      '@typescript-eslint/no-unnecessary-type-assertion': [
+        'error',
+        { checkLiteralConstAssertions: true },
+      ],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          args: 'all',
+          argsIgnorePattern: '^_',
+          caughtErrors: 'all',
+          caughtErrorsIgnorePattern: '^_',
+          destructuredArrayIgnorePattern: '^_',
+          ignoreRestSiblings: false,
+          reportUsedIgnorePattern: true,
+          varsIgnorePattern: '^_',
+        },
+      ],
       '@typescript-eslint/no-useless-empty-export': 'error',
+      '@typescript-eslint/only-throw-error': [
+        'error',
+        {
+          allowRethrowing: true,
+          allowThrowingAny: false,
+          allowThrowingUnknown: false,
+        },
+      ],
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignoreConditionalTests: false },
+      ],
       '@typescript-eslint/prefer-readonly': 'error',
       '@typescript-eslint/promise-function-async': 'error',
       '@typescript-eslint/require-array-sort-compare': 'error',
