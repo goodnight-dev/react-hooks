@@ -147,7 +147,7 @@
     "lint:fix": "eslint . --max-warnings 0 --fix",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
-    "publint": "publint",
+    "publint": "publint --strict",
     "attw": "attw --pack --profile esm-only .",
     "check:exports": "pnpm run publint && pnpm run attw",
     "check": "pnpm run format && pnpm run lint && pnpm run build && pnpm run typecheck && pnpm run test:coverage && pnpm run check:exports",
