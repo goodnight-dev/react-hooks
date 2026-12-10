@@ -1,3 +1,6 @@
+import { cleanup } from '@testing-library/react';
+import { afterEach } from 'vitest';
+
 // Node ships its own native `globalThis.localStorage` (unbacked without the
 // `--localstorage-file` flag, so accessing it warns and yields `undefined`).
 // jsdom detects that a `localStorage` global already exists and skips
@@ -40,3 +43,12 @@ if (typeof globalThis.localStorage?.clear !== 'function') {
     writable: true,
   });
 }
+
+// Testing Library unmounts what a test rendered only where the test runner's
+// globals are on. They are off here, so without this a hook that one test
+// renders stays mounted, and subscribed, into the tests after it. This runs
+// after a test file's own `afterEach` hooks, so a file that unmounts in a set
+// order (under fake timers, say) still does.
+afterEach(() => {
+  cleanup();
+});
