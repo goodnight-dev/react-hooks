@@ -148,17 +148,28 @@ export default tseslint.config(
     // Stricter core rules, for every file. Most catch code that reads one way
     // and runs another: `==`, implicit coercion, a reassigned parameter, a
     // value returned from a Promise executor or a constructor, `parseInt`
-    // without a radix, a regular expression without the `u` flag. The rest
-    // keep one way to write a thing: shorthand, template literals, `**`,
-    // `Object.hasOwn`. This block comes after unicorn's preset, which turns
+    // without a radix, a regular expression without the `u` flag, an array
+    // callback that returns nothing, a `for...in` that reaches inherited keys,
+    // a setter without a getter. Some keep out what has no place here: `eval`,
+    // `alert`, a `javascript:` URL, labels, a `new` made only for its side
+    // effects, a second class in a file, a second import from one module. The
+    // rest keep one way to write a thing: shorthand, template literals, `**`,
+    // `Object.hasOwn`, arrow callbacks, `x += y`, the value before the literal
+    // in a comparison. This block comes after unicorn's preset, which turns
     // `no-nested-ternary` off in favor of its own version, which
     // eslint-config-prettier then turns off; the core rule stays on.
     // typescript-eslint extends four of them for TypeScript files, below.
     rules: {
+      'accessor-pairs': 'error',
+      'array-callback-return': 'error',
       'consistent-return': 'error',
       'default-case-last': 'error',
       'default-param-last': 'error',
       eqeqeq: ['error', 'always'],
+      'grouped-accessor-pairs': ['error', 'getBeforeSet'],
+      'guard-for-in': 'error',
+      'max-classes-per-file': ['error', 1],
+      'no-alert': 'error',
       // Awaits in a loop run one at a time, which is usually an accident.
       // Where one at a time is the point (ordered steps, a rate limit), the
       // loop goes through one small, named helper whose body carries the
@@ -169,30 +180,52 @@ export default tseslint.config(
       // its reason at the call, never for leftover debugging.
       'no-console': 'error',
       'no-constructor-return': 'error',
+      // A module's re-exports count too. A type-only import stays apart from
+      // the value import, as `consistent-type-imports` writes it.
+      'no-duplicate-imports': [
+        'error',
+        { allowSeparateTypeImports: true, includeExports: true },
+      ],
       'no-else-return': ['error', { allowElseIf: false }],
+      'no-eval': 'error',
       'no-extend-native': 'error',
+      'no-extra-bind': 'error',
       'no-implicit-coercion': 'error',
+      'no-iterator': 'error',
+      'no-labels': 'error',
+      'no-lone-blocks': 'error',
       'no-lonely-if': 'error',
       'no-loop-func': 'error',
+      'no-multi-assign': 'error',
+      'no-multi-str': 'error',
       'no-nested-ternary': 'error',
+      'no-new': 'error',
       'no-new-wrappers': 'error',
+      'no-object-constructor': 'error',
+      'no-octal-escape': 'error',
       'no-param-reassign': ['error', { props: true }],
       'no-promise-executor-return': 'error',
       'no-proto': 'error',
       'no-return-assign': ['error', 'always'],
+      'no-script-url': 'error',
       'no-self-compare': 'error',
       'no-sequences': 'error',
       'no-shadow': 'error',
       'no-template-curly-in-string': 'error',
+      'no-undef-init': 'error',
       'no-unmodified-loop-condition': 'error',
       'no-unneeded-ternary': ['error', { defaultAssignment: false }],
       'no-unreachable-loop': 'error',
+      'no-useless-call': 'error',
       'no-useless-computed-key': 'error',
       'no-useless-concat': 'error',
       'no-useless-rename': 'error',
       'no-useless-return': 'error',
       'object-shorthand': 'error',
+      'operator-assignment': 'error',
+      'prefer-arrow-callback': 'error',
       'prefer-exponentiation-operator': 'error',
+      'prefer-numeric-literals': 'error',
       'prefer-object-has-own': 'error',
       'prefer-object-spread': 'error',
       'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
@@ -200,6 +233,8 @@ export default tseslint.config(
       radix: 'error',
       'require-unicode-regexp': 'error',
       'symbol-description': 'error',
+      'unicode-bom': 'error',
+      yoda: 'error',
     },
   },
   {
@@ -330,7 +365,9 @@ export default tseslint.config(
     // At most 10 paths through a function: every `if`, loop, `case`, `catch`,
     // ternary, `&&`, `||`, `??`, optional chain and default value adds one
     // (`classic` counts each `case`; `modified` would count a whole `switch`
-    // once). Over the cap, split the function, or break the rule at that one
+    // once). Blocks nest at most 3 deep inside a function, and callbacks at
+    // most 4 deep (two `describe`s, an `it`, and a `renderHook` inside it).
+    // Over a limit, split the function, or break the rule at that one
     // function with the reason in the directive. The same holds for every
     // rule: an override covers a line or a function, never a file or the
     // repository, and its reason after ` -- ` says why the rule is wrong there,
@@ -338,6 +375,8 @@ export default tseslint.config(
     // principle 7).
     rules: {
       complexity: ['error', { max: 10, variant: 'classic' }],
+      'max-depth': ['error', { max: 3 }],
+      'max-nested-callbacks': ['error', { max: 4 }],
     },
   },
   {
