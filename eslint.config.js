@@ -71,6 +71,35 @@ export default tseslint.config(
       'regexp/optimal-lookaround-quantifier': 'error',
     },
   },
+  {
+    // Fourteen rules from the plugin's `all` config that `recommended` leaves
+    // out, none of which flags anything here. A regular expression has no
+    // control character, octal escape or lone backslash, and a character class
+    // holds single characters, with strings written as alternatives. It writes
+    // a repeated character with a quantifier, a backreference to a named group
+    // by name, and its hexadecimal and Unicode escapes and Unicode property
+    // names one way each. A replacement escapes a literal `$` as `$$` and
+    // refers to a named group by name, and a match result reads its `groups`.
+    // `RegExp#test` replaces a match used only as a boolean, and
+    // `RegExp#exec` replaces `String#match` without the `g` flag. The rest of
+    // `all` waits for its own review.
+    rules: {
+      'regexp/grapheme-string-literal': 'error',
+      'regexp/hexadecimal-escape': 'error',
+      'regexp/no-control-character': 'error',
+      'regexp/no-octal': 'error',
+      'regexp/no-standalone-backslash': 'error',
+      'regexp/prefer-escape-replacement-dollar-char': 'error',
+      'regexp/prefer-named-backreference': 'error',
+      'regexp/prefer-named-replacement': 'error',
+      'regexp/prefer-quantifier': 'error',
+      'regexp/prefer-regexp-exec': 'error',
+      'regexp/prefer-regexp-test': 'error',
+      'regexp/prefer-result-array-groups': 'error',
+      'regexp/unicode-escape': 'error',
+      'regexp/unicode-property': 'error',
+    },
+  },
   // eslint-plugin-unicorn's recommended rules: modern, readable JavaScript
   // (`globalThis`, `.at()`, guard clauses, `Set#has`, numeric separators,
   // names without abbreviations, booleans named as questions) and code that
@@ -124,6 +153,36 @@ export default tseslint.config(
       // A doc comment with one line of text stays on one line, as TSDoc writes
       // it (`/** Options for useCopyToClipboard. */`).
       'unicorn/single-line-block-comment-style': ['error', 'single-line'],
+    },
+  },
+  {
+    // Thirteen rules from unicorn's `all` config that `recommended` leaves out,
+    // none of which flags anything here: an object property nothing reads, an
+    // argument that repeats its parameter's default, the same wrapper around
+    // every call to a function, a property read where a destructured variable
+    // already holds it, an async `finally` callback, `shift` or `unshift` on
+    // an array, an optional loop source defaulted to an empty array instead of
+    // checked with an `if`, a path to a local file that does not exist, an
+    // invalid `accept` on a file input, `postMessage` without a target origin,
+    // and a JSON file read and parsed instead of imported.
+    // `consistent-function-style` and `string-content` check nothing until
+    // they are told what to want (a syntax for each kind of function, patterns
+    // for strings); they are on so that options added later take effect at
+    // once. The rest of `all` waits for its own review.
+    rules: {
+      'unicorn/consistent-destructuring': 'error',
+      'unicorn/consistent-function-style': 'error',
+      'unicorn/iteration-fallback-style': 'error',
+      'unicorn/no-array-front-mutation': 'error',
+      'unicorn/no-async-promise-finally': 'error',
+      'unicorn/no-invalid-file-input-accept': 'error',
+      'unicorn/no-missing-local-resource': 'error',
+      'unicorn/no-repeated-call-wrappers': 'error',
+      'unicorn/no-unnecessary-default-arguments': 'error',
+      'unicorn/no-unused-properties': 'error',
+      'unicorn/prefer-json-import': 'error',
+      'unicorn/require-post-message-target-origin': 'error',
+      'unicorn/string-content': 'error',
     },
   },
   {
