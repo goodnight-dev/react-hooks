@@ -7,7 +7,7 @@ import { useTheme } from './use-theme.js';
 // MediaQueryList: a single `change` listener slot and a `matches` flag the
 // test can flip to simulate the OS preference changing.
 function mockMatchMedia(isInitiallyMatching: boolean) {
-  type ChangeListener = (event: MediaQueryListEvent) => void;
+  type ChangeListener = (event: Pick<MediaQueryListEvent, 'matches'>) => void;
   let isMatching = isInitiallyMatching;
   let listener: ChangeListener | undefined;
 
@@ -38,7 +38,7 @@ function mockMatchMedia(isInitiallyMatching: boolean) {
     addEventListener,
     fireChange: (doesMatch: boolean): void => {
       isMatching = doesMatch;
-      listener?.({ matches: doesMatch } as MediaQueryListEvent);
+      listener?.({ matches: doesMatch });
     },
     removeEventListener,
   };

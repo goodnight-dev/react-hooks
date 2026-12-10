@@ -9,7 +9,7 @@ import { useMediaQuery } from './use-media-query.js';
 // assert that switching the `query` argument unsubscribes the old one and
 // subscribes the new.
 function mockMatchMedia(initialMatches: Record<string, boolean>) {
-  type ChangeListener = (event: MediaQueryListEvent) => void;
+  type ChangeListener = (event: Pick<MediaQueryListEvent, 'matches'>) => void;
   const matches: Record<string, boolean> = { ...initialMatches };
   const listeners = new Map<string, Set<ChangeListener>>();
 
@@ -42,7 +42,7 @@ function mockMatchMedia(initialMatches: Record<string, boolean>) {
       matches[query] = doesMatch;
       const handlers = listeners.get(query) ?? [];
       for (const handler of handlers) {
-        handler({ matches: doesMatch } as MediaQueryListEvent);
+        handler({ matches: doesMatch });
       }
     },
   };
