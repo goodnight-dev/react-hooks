@@ -4,40 +4,45 @@ on:
   push:
     branches: [main]
 
-# changesets/action opens the "Version Packages" PR and, on merge, publishes.
-# `id-token: write` is required for npm OIDC trusted publishing + provenance.
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
-
+# One release at a time; don't cancel an in-progress one.
 concurrency:
   group: release
   cancel-in-progress: false
+
+# Least privilege: no permissions by default; the release job asks for what it
+# needs.
+permissions: {}
 
 env:
   LEFTHOOK: '0'
 
 jobs:
+  # changesets/action opens the "Version Packages" PR and, on merge, publishes.
   release:
+    name: release
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # to push the version branch and tag, and create the release
+      pull-requests: write # to open and update the Version Packages PR
+      id-token: write # for npm's trusted publishing and provenance
     steps:
-      - uses: actions/checkout@v7
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true # zizmor: ignore[artipacked] scripts/release-publish.mjs runs git push --tags with them
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Set up Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          # npm OIDC trusted publishing requires npm >= 11.5.1. Every Node 26
+          # release bundles npm 11.12.1 or later; Node 22 bundles npm 10.
           node-version: 26
           cache: pnpm
           registry-url: https://registry.npmjs.org
-
-      # npm OIDC trusted publishing requires npm >= 11.5.1; the bundled npm can
-      # be older, so install a current one before publishing.
-      - name: Update npm
-        run: npm install --global npm@latest
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -45,12 +50,12 @@ jobs:
       # When a changeset is present, opens/updates a "Version Packages" PR.
       # When that PR merges (no changesets left, version bumped), it publishes.
       - name: Create Version PR or publish
-        uses: changesets/action@v2
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm run version-packages
           publish-script: pnpm run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # No NODE_AUTH_TOKEN on purpose: setting it (real OR empty) makes npm
-          # try that token and skip OIDC. Left unset, npm (>= 11.5.1, installed
-          # above) authenticates via OIDC trusted publishing.
+          # try that token and skip OIDC. Left unset, npm (>= 11.5.1, bundled
+          # with Node 26) authenticates via OIDC trusted publishing.

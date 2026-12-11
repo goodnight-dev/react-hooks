@@ -34,7 +34,7 @@ registry:
 
 pnpm's lockfile format persists that `tarball:` field, so
 `pnpm install --frozen-lockfile` fetches from that exact URL. CI has
-no GitHub Packages credentials (the workflow grants only
+no GitHub Packages credentials (the `check` job's token has only
 `contents: read`), so the fetch returns 401.
 
 Only newly-added packages are affected. Plain version bumps of

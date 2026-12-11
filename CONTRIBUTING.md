@@ -268,8 +268,9 @@ actually triggers closure, and it only fires once, on merge to `main`.
    template honestly — every checkbox is something CI or a reviewer
    would otherwise have to catch by hand.
 2. `pnpm check` must pass locally before you open the PR; CI re-runs
-   it across the full Node matrix (see
-   [`ci.yml`](.github/workflows/ci.yml)).
+   it across the full Node matrix, and its `workflows` job checks the
+   workflow files (see [`ci.yml`](.github/workflows/ci.yml) and
+   [GitHub Actions workflows](#github-actions-workflows)).
 3. **Merge with a merge commit** once CI is green and the PR is
    approved — the only method this repository allows. Every commit on
    the branch lands on `main` as it is, so make each one clean and
@@ -283,6 +284,57 @@ with a merge commit, every commit is signed (GitHub shows it as
 [Signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)),
 every CI check passes on a branch that is up to date with `main`, and
 every review thread is resolved. The ruleset has no bypass.
+
+## GitHub Actions workflows
+
+The CI workflow's `workflows` job checks the workflow files and
+Dependabot's config on every pull request and every push to `main`:
+[actionlint](https://github.com/rhysd/actionlint) checks their syntax,
+expressions, and the scripts in `run` steps, and
+[zizmor](https://docs.zizmor.sh) audits them for security problems at
+its strictest persona, `auditor`, with the settings in
+`.github/zizmor.yml`.
+
+Every workflow here follows these rules, and zizmor enforces most of
+them:
+
+- It starts from `permissions: {}`, and each job asks for only what it
+  needs, with a comment saying why.
+- Every action is pinned to a full commit SHA, with its exact version
+  in a comment (`# v7.0.1`), which Dependabot keeps in step with the
+  SHA. A container image is pinned by digest.
+- `actions/checkout` sets `persist-credentials: false`, unless a later
+  step pushes with git.
+- The workflow and every job have a `name`; a job's name is its
+  check's name. Every job sets `timeout-minutes` to a few times its
+  usual run.
+- It sets `concurrency`. A newer push to a pull request cancels the
+  older run; a run on `main`, a release, or a deploy is never
+  cancelled midway.
+- Text from outside the repository (titles, bodies, branch names)
+  reaches a script through `env:`, never through `${{ }}` inside
+  `run:`.
+- Nothing is installed outside a lockfile.
+- A workflow whose jobs are required checks has no `paths` filter: a
+  workflow that never runs never reports, and the merge blocks.
+
+A zizmor finding that is wrong for its line is ignored on that line,
+with the reason in the same comment
+(`# zizmor: ignore[artipacked] <reason>`), never in `zizmor.yml`,
+which would hide the reason from the line.
+
+Both tools run in CI only. To run them by hand from the repository
+root, zizmor through [uv](https://docs.astral.sh/uv/) and actionlint
+through Docker:
+
+```sh
+GH_TOKEN="$(gh auth token)" uvx zizmor@1.33.1 --persona auditor --strict-collection .
+docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+```
+
+Without a token, zizmor skips its online audits without a word. These
+are the versions CI runs: the actionlint image pinned in `ci.yml`, and
+the zizmor release that the pinned `zizmor-action` installs.
 
 ## Commit conventions
 
