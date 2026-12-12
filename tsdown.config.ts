@@ -9,6 +9,7 @@ const config: UserConfig = defineConfig({
     'src/index.ts',
     'src/use-click-outside.ts',
     'src/use-close-request.ts',
+    'src/use-controllable-state.ts',
     'src/use-copy-to-clipboard.ts',
     'src/use-debounced-callback.ts',
     'src/use-debounced-value.ts',

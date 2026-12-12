@@ -35,6 +35,10 @@
       "types": "./dist/use-close-request.d.mts",
       "import": "./dist/use-close-request.mjs"
     },
+    "./useControllableState": {
+      "types": "./dist/use-controllable-state.d.mts",
+      "import": "./dist/use-controllable-state.mjs"
+    },
     "./useCopyToClipboard": {
       "types": "./dist/use-copy-to-clipboard.d.mts",
       "import": "./dist/use-copy-to-clipboard.mjs"

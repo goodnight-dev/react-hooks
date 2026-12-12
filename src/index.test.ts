@@ -12,6 +12,7 @@ describe('package entry point', () => {
       new Set([
         'useClickOutside',
         'useCloseRequest',
+        'useControllableState',
         'useCopyToClipboard',
         'useDebouncedCallback',
         'useDebouncedValue',
