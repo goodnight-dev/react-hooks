@@ -74,6 +74,7 @@ own, or a callback the hook calls for you.
 | `useInterval(fn, delay)`          | Runs a callback on an interval; a `null` delay pauses it.                           |
 | `useTimeout(fn, delay)`           | Runs a callback once after a delay; a `null` delay cancels it.                      |
 | `usePrevious(value)`              | Returns the value from before its last change (`undefined` until it first changes). |
+| `useControllableState(opts)`      | Like `useState`, but a parent may control it through `value` and `onChange`.        |
 
 ### Interactions
 
@@ -132,6 +133,7 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-timeout.md`](./src/use-timeout.md),
 [`src/use-throttled-callback.md`](./src/use-throttled-callback.md),
 [`src/use-previous.md`](./src/use-previous.md),
+[`src/use-controllable-state.md`](./src/use-controllable-state.md),
 [`src/use-click-outside.md`](./src/use-click-outside.md),
 [`src/use-close-request.md`](./src/use-close-request.md),
 [`src/use-copy-to-clipboard.md`](./src/use-copy-to-clipboard.md),

@@ -1,6 +1,8 @@
 export type { ClickOutsideHandlers } from './use-click-outside.js';
 export { useClickOutside } from './use-click-outside.js';
 export { useCloseRequest } from './use-close-request.js';
+export type { ControllableStateOptions } from './use-controllable-state.js';
+export { useControllableState } from './use-controllable-state.js';
 export type {
   CopyStatus,
   CopyToClipboardOptions,
