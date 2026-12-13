@@ -26,6 +26,7 @@ const config: UserConfig = defineConfig({
     'src/use-page-visibility.ts',
     'src/use-prefers-reduced-motion.ts',
     'src/use-previous.ts',
+    'src/use-removal-focus.ts',
     'src/use-resize-observer.ts',
     'src/use-theme.ts',
     'src/use-throttled-callback.ts',

@@ -25,6 +25,8 @@ export { useOnlineStatus } from './use-online-status.js';
 export { usePageVisibility } from './use-page-visibility.js';
 export { usePrefersReducedMotion } from './use-prefers-reduced-motion.js';
 export { usePrevious } from './use-previous.js';
+export type { RemovalFocus } from './use-removal-focus.js';
+export { useRemovalFocus } from './use-removal-focus.js';
 export type { ElementSize } from './use-resize-observer.js';
 export { useResizeObserver } from './use-resize-observer.js';
 export type { Theme, ThemePreference } from './use-theme.js';
