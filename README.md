@@ -70,6 +70,7 @@ own, or a callback the hook calls for you.
 | --------------------------------- | ----------------------------------------------------------------------------------- |
 | `useDebouncedCallback(fn, delay)` | Debounces a callback into one trailing call after calls stop, with `.cancel()`.     |
 | `useDebouncedValue(value, delay)` | Debounces a value — returns it once it has stopped changing for `delay`.            |
+| `useDebouncedDraft(v, fn, delay)` | A draft of `v` for an input, committed through `fn` once typing pauses for `delay`. |
 | `useThrottledCallback(fn, delay)` | Rate-limits a callback to once per interval (leading + trailing), with `.cancel()`. |
 | `useInterval(fn, delay)`          | Runs a callback on an interval; a `null` delay pauses it.                           |
 | `useTimeout(fn, delay)`           | Runs a callback once after a delay; a `null` delay cancels it.                      |
@@ -129,6 +130,7 @@ See [`src/use-theme.md`](./src/use-theme.md),
 [`src/use-now.md`](./src/use-now.md),
 [`src/use-debounced-callback.md`](./src/use-debounced-callback.md),
 [`src/use-debounced-value.md`](./src/use-debounced-value.md),
+[`src/use-debounced-draft.md`](./src/use-debounced-draft.md),
 [`src/use-interval.md`](./src/use-interval.md),
 [`src/use-timeout.md`](./src/use-timeout.md),
 [`src/use-throttled-callback.md`](./src/use-throttled-callback.md),

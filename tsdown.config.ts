@@ -12,6 +12,7 @@ const config: UserConfig = defineConfig({
     'src/use-controllable-state.ts',
     'src/use-copy-to-clipboard.ts',
     'src/use-debounced-callback.ts',
+    'src/use-debounced-draft.ts',
     'src/use-debounced-value.ts',
     'src/use-hash.ts',
     'src/use-hover-prefetch.ts',
