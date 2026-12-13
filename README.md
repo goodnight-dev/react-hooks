@@ -78,12 +78,13 @@ own, or a callback the hook calls for you.
 
 ### Interactions
 
-| Hook                           | Description                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------------- |
-| `useClickOutside(fn)`          | Calls `fn` on a press outside the elements you spread it on; portals count as inside. |
-| `useCloseRequest(fn)`          | Calls `fn` on Escape or Android's back gesture; the newest enabled hook goes first.   |
-| `useCopyToClipboard(opts?)`    | Copies text to the clipboard; returns `[status, copy]` for a "Copied!" label.         |
-| `useHoverPrefetch(fn, delay?)` | Prefetches once hover or focus rests on an element; returns handlers to spread.       |
+| Hook                              | Description                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `useClickOutside(fn)`             | Calls `fn` on a press outside the elements you spread it on; portals count as inside. |
+| `useCloseRequest(fn)`             | Calls `fn` on Escape or Android's back gesture; the newest enabled hook goes first.   |
+| `useCopyToClipboard(opts?)`       | Copies text to the clipboard; returns `[status, copy]` for a "Copied!" label.         |
+| `useHoverPrefetch(fn, delay?)`    | Prefetches once hover or focus rests on an element; returns handlers to spread.       |
+| `useRemovalFocus(keys, fallback)` | Keeps focus in a list when a removed row leaves: on the next row, else the fallback.  |
 
 ```tsx
 import {

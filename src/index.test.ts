@@ -28,6 +28,7 @@ describe('package entry point', () => {
         'usePageVisibility',
         'usePrefersReducedMotion',
         'usePrevious',
+        'useRemovalFocus',
         'useResizeObserver',
         'useTheme',
         'useThrottledCallback',
