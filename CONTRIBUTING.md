@@ -153,7 +153,7 @@ break it at one site and say why there:
 
 ## Development
 
-This is a [pnpm](https://pnpm.io) project; Node `>=22` (see `.nvmrc`).
+This is a [pnpm](https://pnpm.io) project; Node `>=24` (see `.nvmrc`).
 
 ```sh
 pnpm install        # install dependencies
@@ -283,7 +283,10 @@ with a merge commit, every commit is signed (GitHub shows it as
 **Verified**; see
 [Signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)),
 every CI check passes on a branch that is up to date with `main`, and
-every review thread is resolved. The ruleset has no bypass.
+every review thread is resolved. The ruleset has no bypass. It
+requires each CI check by name, so a change to CI's Node matrix
+changes the ruleset too, in a set order: see
+[Changing the Node version matrix](./docs/recipes/changing-the-node-version-matrix.md).
 
 ## GitHub Actions workflows
 
