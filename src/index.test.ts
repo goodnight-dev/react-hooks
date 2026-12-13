@@ -15,6 +15,7 @@ describe('package entry point', () => {
         'useControllableState',
         'useCopyToClipboard',
         'useDebouncedCallback',
+        'useDebouncedDraft',
         'useDebouncedValue',
         'useHash',
         'useHoverPrefetch',
