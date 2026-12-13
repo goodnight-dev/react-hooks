@@ -153,7 +153,7 @@ break it at one site and say why there:
 
 ## Development
 
-This is a [pnpm](https://pnpm.io) project; Node `>=22` (see `.nvmrc`).
+This is a [pnpm](https://pnpm.io) project; Node `>=24` (see `.nvmrc`).
 
 ```sh
 pnpm install        # install dependencies

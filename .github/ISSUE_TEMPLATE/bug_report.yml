@@ -32,6 +32,6 @@ body:
     id: environment
     attributes:
       label: Environment
-      placeholder: 'Node 22, React 19, pnpm 11, macOS 15'
+      placeholder: 'Node 24, React 19, pnpm 12, macOS 26'
     validations:
       required: false

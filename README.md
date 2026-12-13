@@ -182,7 +182,7 @@ This repo is opinionated about _how_ the code is written. See
 
 ## Development
 
-This is a [pnpm](https://pnpm.io) project. Requires Node `>=22`.
+This is a [pnpm](https://pnpm.io) project. Requires Node `>=24`.
 
 ```sh
 pnpm install        # install dependencies
