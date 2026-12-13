@@ -10,6 +10,7 @@ export type {
 export { useCopyToClipboard } from './use-copy-to-clipboard.js';
 export type { DebouncedCallback } from './use-debounced-callback.js';
 export { useDebouncedCallback } from './use-debounced-callback.js';
+export { useDebouncedDraft } from './use-debounced-draft.js';
 export { useDebouncedValue } from './use-debounced-value.js';
 export { useHash } from './use-hash.js';
 export type { HoverPrefetchHandlers } from './use-hover-prefetch.js';

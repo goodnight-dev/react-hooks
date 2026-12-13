@@ -1,6 +1,6 @@
 {
   "name": "@goodnight-dev/react-hooks",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "description": "Small, strict, tree-shakeable React hooks — the ones you end up writing in every project, packaged the right way.",
   "keywords": [
     "react",
@@ -46,6 +46,10 @@
     "./useDebouncedCallback": {
       "types": "./dist/use-debounced-callback.d.mts",
       "import": "./dist/use-debounced-callback.mjs"
+    },
+    "./useDebouncedDraft": {
+      "types": "./dist/use-debounced-draft.d.mts",
+      "import": "./dist/use-debounced-draft.mjs"
     },
     "./useDebouncedValue": {
       "types": "./dist/use-debounced-value.d.mts",
