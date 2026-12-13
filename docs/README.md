@@ -5,6 +5,7 @@
 - **[Recipes](./recipes/)** — step-by-step guides for common
   contributor tasks.
   - [Adding a hook](./recipes/adding-a-hook.md)
+  - [Changing the Node version matrix](./recipes/changing-the-node-version-matrix.md)
   - [Cutting a release](./recipes/cutting-a-release.md)
   - [Troubleshooting dependency-update CI failures](./recipes/troubleshooting-dependency-updates.md)
 - **[Architecture Decision Records](./adr/)** — the "why" behind
