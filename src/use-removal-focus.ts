@@ -49,6 +49,11 @@ interface PendingRemoval<Key> {
  *   which the key left, before the browser paints. It works whether the row
  *   leaves before its dialog returns focus to the row's button, or after: a
  *   dialog's return to a button that has left does nothing.
+ * - **A dialog that outlives the row.** If some other element holds focus when
+ *   the row leaves, such as a dialog shared by the whole list that is still
+ *   closing, the hook waits for that element. Should it leave the page and take
+ *   focus with it before focus moves anywhere else, focus moves on then. A move
+ *   of focus, a later note, or unmounting ends the wait.
  * - **Stable.** The returned object keeps one identity for the component's
  *   lifetime. `target(key)` returns a new ref callback on each call, which
  *   React swaps on each render at no real cost; the hook reads no ref during
@@ -111,6 +116,9 @@ export function useRemovalFocus<Key>(
   // Read only from event handlers and effects, never during render.
   const keysRef = useRef(keys);
   const pendingRef = useRef<PendingRemoval<Key> | undefined>(undefined);
+  // Ends the wait on an element that held focus when a noted row left, while
+  // one is running.
+  const stopWaitingRef = useRef<(() => void) | undefined>(undefined);
 
   // After every commit, and before the browser paints it. By now React has
   // attached the rows' ref callbacks, since a component's children commit
@@ -123,22 +131,43 @@ export function useRemovalFocus<Key>(
       return;
     }
     pendingRef.current = undefined;
-    if (!isFocusLost()) {
-      return;
+    // Run now, or later at the end of a wait, by when more rows may have come
+    // and gone; so the neighbor is found among the latest commit's keys.
+    const moveFocus = (): void => {
+      const neighbor = findNeighbor(previous, keysRef.current, pending.key);
+      const element =
+        (neighbor === undefined
+          ? undefined
+          : targetsRef.current.get(neighbor)) ?? fallback.current;
+      element?.focus();
+    };
+    const holder = focusHolder();
+    if (holder === undefined) {
+      moveFocus();
+    } else {
+      // The user has moved on, or a dialog shared by the list is still
+      // closing: wait to see whether that element takes focus with it.
+      stopWaitingRef.current = waitForHolderToLeave(holder, moveFocus);
     }
-    const neighbor = findNeighbor(previous, keys, pending.key);
-    const element =
-      (neighbor === undefined ? undefined : targetsRef.current.get(neighbor)) ??
-      fallback.current;
-    element?.focus();
   });
+
+  // An unmounting list ends its wait in the commit that removes it, before the
+  // observer could report the list's own elements leaving.
+  useLayoutEffect(
+    () => () => {
+      stopWaitingRef.current?.();
+    },
+    [],
+  );
 
   return useMemo<RemovalFocus<Key>>(
     () => ({
       removing: (key) => {
-        if (keysRef.current.includes(key)) {
-          pendingRef.current = { key };
+        if (!keysRef.current.includes(key)) {
+          return;
         }
+        stopWaitingRef.current?.();
+        pendingRef.current = { key };
       },
       target: (key) => (element) => {
         const targets = targetsRef.current;
@@ -175,10 +204,39 @@ function findNeighbor<Key>(
   );
 }
 
-// Whether keyboard focus has nowhere to be: nothing is focused, the body is,
-// or the focused element has left the page. Browsers differ on when they move
-// focus off an element that leaves the page, so a detached element counts too.
-function isFocusLost(): boolean {
+// The element holding keyboard focus, or `undefined` when focus has nowhere to
+// be: nothing is focused, the body is, or the focused element has left the
+// page. Browsers differ on when they move focus off an element that leaves the
+// page, so a detached element counts as nowhere too.
+function focusHolder(): Element | undefined {
   const active = document.activeElement;
-  return active === null || active === document.body || !active.isConnected;
+  return active === null || active === document.body || !active.isConnected
+    ? undefined
+    : active;
+}
+
+// Waits for `holder`, which held focus when a noted row left, to leave the
+// page, and then calls `onLeave` once. Any move of focus ends the wait first,
+// so by then the holder has taken focus with it. A `MutationObserver` sees the
+// holder go however it goes; browsers differ on firing `focusout` for an
+// element that leaves the page. Returns the function that ends the wait.
+function waitForHolderToLeave(
+  holder: Element,
+  onLeave: () => void,
+): () => void {
+  const root = holder.ownerDocument;
+  const observer = new MutationObserver(() => {
+    if (holder.isConnected) {
+      return;
+    }
+    stop();
+    onLeave();
+  });
+  function stop(): void {
+    observer.disconnect();
+    root.removeEventListener('focusin', stop, { capture: true });
+  }
+  observer.observe(root, { childList: true, subtree: true });
+  root.addEventListener('focusin', stop, { capture: true });
+  return stop;
 }

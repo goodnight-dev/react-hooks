@@ -1,5 +1,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { createElement, type ReactElement, StrictMode, useRef } from 'react';
+import {
+  createElement,
+  createRef,
+  type ReactElement,
+  type RefObject,
+  StrictMode,
+  useRef,
+} from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,10 +16,15 @@ interface ListProps {
   // the row whose confirmation is open: a focusable stand-in for a dialog
   // rendered from the row, which leaves with it
   readonly confirming?: string;
+  // a fallback from outside the list, in place of its own heading
+  readonly fallback?: RefObject<HTMLElement | null>;
   // render no element for the fallback ref
   readonly noFallback?: boolean;
   readonly onRender?: (focus: RemovalFocus<string>) => void;
   readonly rows: readonly string[];
+  // render a focusable stand-in for one confirmation dialog shared by the
+  // whole list, outside the rows, which can outlive the row it removes
+  readonly sharedDialog?: boolean;
   // rows rendered without a remove button, so without a focus target
   readonly untargeted?: readonly string[];
 }
@@ -21,13 +33,15 @@ interface ListProps {
 // move on to, and a remove button on each row that notes the removal.
 function List({
   confirming,
+  fallback,
   noFallback = false,
   onRender,
   rows,
+  sharedDialog = false,
   untargeted = [],
 }: ListProps): ReactElement {
   const heading = useRef<HTMLHeadingElement>(null);
-  const focus = useRemovalFocus(rows, heading);
+  const focus = useRemovalFocus(rows, fallback ?? heading);
   onRender?.(focus);
   return createElement(
     'section',
@@ -71,8 +85,20 @@ function List({
         ),
       ),
     ),
+    sharedDialog
+      ? createElement('button', { type: 'button' }, 'Confirm removal')
+      : null,
   );
 }
+
+const sharedDialog = (): HTMLElement =>
+  screen.getByRole('button', { name: 'Confirm removal' });
+
+// A MutationObserver reports in a microtask after the commit that changed the
+// page; let it.
+const observed = async (): Promise<void> => {
+  await Promise.resolve();
+};
 
 const removeButton = (row: string): HTMLElement =>
   screen.getByRole('button', { name: `Remove ${row}` });
@@ -253,6 +279,116 @@ describe('useRemovalFocus', () => {
     }
 
     expect(document.activeElement).toBe(removeButton('c'));
+  });
+
+  it('moves focus once a shared dialog that outlived the row leaves with it', async () => {
+    const { rerender } = render(
+      createElement(List, { rows: ['a', 'b', 'c'], sharedDialog: true }),
+    );
+
+    fireEvent.click(removeButton('b'));
+    sharedDialog().focus();
+    rerender(createElement(List, { rows: ['a', 'c'], sharedDialog: true }));
+    await observed();
+
+    expect(document.activeElement).toBe(sharedDialog());
+
+    rerender(createElement(List, { rows: ['a', 'c'] }));
+    await observed();
+
+    expect(document.activeElement).toBe(removeButton('c'));
+  });
+
+  it('moves focus to the fallback once a shared dialog leaves after the only row', async () => {
+    const { rerender } = render(
+      createElement(List, { rows: ['a'], sharedDialog: true }),
+    );
+
+    fireEvent.click(removeButton('a'));
+    sharedDialog().focus();
+    rerender(createElement(List, { rows: [], sharedDialog: true }));
+    rerender(createElement(List, { rows: [] }));
+    await observed();
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { name: 'Invites' }),
+    );
+  });
+
+  it('finds the row in its place among the rows left when the dialog goes', async () => {
+    const { rerender } = render(
+      createElement(List, { rows: ['a', 'b', 'c', 'd'], sharedDialog: true }),
+    );
+
+    fireEvent.click(removeButton('b'));
+    sharedDialog().focus();
+    rerender(
+      createElement(List, { rows: ['a', 'c', 'd'], sharedDialog: true }),
+    );
+    rerender(createElement(List, { rows: ['a', 'd'], sharedDialog: true }));
+    await observed();
+
+    expect(document.activeElement).toBe(sharedDialog());
+
+    rerender(createElement(List, { rows: ['a', 'd'] }));
+    await observed();
+
+    expect(document.activeElement).toBe(removeButton('d'));
+  });
+
+  it('leaves focus where the user moved it while a shared dialog closed', async () => {
+    const { rerender } = render(
+      createElement(List, { rows: ['a', 'b', 'c'], sharedDialog: true }),
+    );
+    const search = screen.getByRole('textbox', { name: 'Search' });
+
+    fireEvent.click(removeButton('b'));
+    sharedDialog().focus();
+    rerender(createElement(List, { rows: ['a', 'c'], sharedDialog: true }));
+    search.focus();
+    rerender(createElement(List, { rows: ['a', 'c'] }));
+    await observed();
+
+    expect(document.activeElement).toBe(search);
+  });
+
+  it('stops waiting for a shared dialog when a later removal is noted', async () => {
+    const { rerender } = render(
+      createElement(List, { rows: ['a', 'b', 'c', 'd'], sharedDialog: true }),
+    );
+
+    fireEvent.click(removeButton('b'));
+    sharedDialog().focus();
+    rerender(
+      createElement(List, { rows: ['a', 'c', 'd'], sharedDialog: true }),
+    );
+    fireEvent.click(removeButton('d'));
+    rerender(createElement(List, { rows: ['a', 'c', 'd'] }));
+    await observed();
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('stops waiting for a shared dialog once the list unmounts', async () => {
+    const page = createRef<HTMLHeadingElement>();
+    const view = (rows: readonly string[], hasList: boolean): ReactElement =>
+      createElement(
+        'main',
+        null,
+        createElement('h1', { ref: page, tabIndex: -1 }, 'Page'),
+        hasList
+          ? createElement(List, { fallback: page, rows, sharedDialog: true })
+          : null,
+      );
+    const { rerender } = render(view(['a', 'b'], true));
+
+    fireEvent.click(removeButton('b'));
+    sharedDialog().focus();
+    rerender(view(['a'], true));
+    rerender(view(['a'], false));
+    await observed();
+
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('moves focus once per note', () => {

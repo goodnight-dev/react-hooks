@@ -15,6 +15,7 @@ export function useRemovalFocus<Key>(
   const pendingRef = useRef<PendingRemoval<Key> | undefined>(
     undefined,
   );
+  const stopWaitingRef = useRef<(() => void) | undefined>(undefined);
 
   useLayoutEffect(() => {
     const previous = keysRef.current;
@@ -24,23 +25,44 @@ export function useRemovalFocus<Key>(
       return;
     }
     pendingRef.current = undefined;
-    if (!isFocusLost()) {
-      return;
+    const moveFocus = (): void => {
+      const neighbor = findNeighbor(
+        previous,
+        keysRef.current,
+        pending.key,
+      );
+      const element =
+        (neighbor === undefined
+          ? undefined
+          : targetsRef.current.get(neighbor)) ?? fallback.current;
+      element?.focus();
+    };
+    const holder = focusHolder();
+    if (holder === undefined) {
+      moveFocus();
+    } else {
+      stopWaitingRef.current = waitForHolderToLeave(
+        holder,
+        moveFocus,
+      );
     }
-    const neighbor = findNeighbor(previous, keys, pending.key);
-    const element =
-      (neighbor === undefined
-        ? undefined
-        : targetsRef.current.get(neighbor)) ?? fallback.current;
-    element?.focus();
   });
+
+  useLayoutEffect(
+    () => () => {
+      stopWaitingRef.current?.();
+    },
+    [],
+  );
 
   return useMemo(
     () => ({
       removing: (key) => {
-        if (keysRef.current.includes(key)) {
-          pendingRef.current = { key };
+        if (!keysRef.current.includes(key)) {
+          return;
         }
+        stopWaitingRef.current?.();
+        pendingRef.current = { key };
       },
       target: (key) => (element) => {
         const targets = targetsRef.current;
@@ -58,9 +80,11 @@ export function useRemovalFocus<Key>(
 ```
 
 `findNeighbor` returns the first row after the removed one that is
-still in the list, else the last one before it. `isFocusLost` is true
-when nothing is focused, the body is, or the focused element has left
-the page.
+still in the list, else the last one before it. `focusHolder` returns
+the focused element, or `undefined` when nothing is focused, the body
+is, or the focused element has left the page. `waitForHolderToLeave`
+watches the element that held focus when a noted row left, and calls
+back once that element leaves the page, unless focus moves first.
 
 The problem is where focus goes when the element that has it leaves
 the page. A row's remove button usually opens a confirmation dialog,
@@ -111,6 +135,23 @@ their order, so the hook belongs to the list:
   closes first, it returns focus to the row's button, which then
   leaves with the row, and the effect takes over from the body. The
   hook needs nothing from the dialog either way.
+- **A dialog that outlives the row.** A list can share one
+  confirmation dialog among its rows, outside them, so the row does
+  not take the dialog with it. When the refetch is quicker than the
+  dialog's exit animation, the row leaves while the closing dialog
+  still holds focus, and only later does the dialog leave and take
+  focus with it. In a browser that took about 85 ms against about 300
+  ms. The effect cannot tell that dialog from a search box the user
+  moved on to, so instead of moving focus it waits for the element
+  that holds it. If that element leaves the page before focus moves
+  anywhere else, focus moves on then, to the row that took the removed
+  row's place among the rows left by then. A `focusin` anywhere, a
+  later note, or unmounting ends the wait, so the search box keeps
+  focus. The wait ends in a layout effect's cleanup on unmount, in the
+  commit that removes the list, before the observer can report the
+  list's own elements leaving. jsdom plays no exit animations, so
+  tests stand in for the closing dialog with any focused element
+  outside the list.
 - **Refs only at commit.** `target(key)` builds a ref callback; React
   calls it while committing, never during render, so the hook reads
   and writes no ref during render. The callback returns a cleanup,
@@ -145,12 +186,13 @@ the component unmounts first.
 ### 2. Redirecting the dialog's return of focus
 
 Dialog libraries let the caller choose where focus goes on close, such
-as Radix's `onCloseAutoFocus`. The dialog lives in the row, though,
-and cannot tell whether its row is about to leave: on a failed
-request, or on Cancel, the row's button is exactly where focus should
-go back to. If the row leaves first, the dialog leaves with it. Each
-dialog would also have to know its list's order to find a neighbor,
-which only the list knows.
+as Radix's `onCloseAutoFocus`. A dialog in the row cannot tell whether
+its row is about to leave: on a failed request, or on Cancel, the
+row's button is exactly where focus should go back to. If the row
+leaves first, the dialog leaves with it. A dialog shared by the list
+would have to learn which row it removed and wait out the refetch.
+Each dialog would also have to know its list's order to find a
+neighbor, which only the list knows.
 
 ### 3. Watching for the focused element's removal
 
@@ -161,6 +203,11 @@ notice the focused element leaving. Browsers have not agreed on firing
 mattered. Either way it would react to every departure, including the
 ones the user did not ask for, and it would still need the list's
 order to pick a neighbor.
+
+The hook does use a `MutationObserver`, narrowly: only once a noted
+row has left while some other element held focus, and only to see that
+one element go, until it does or focus moves on. It does not rely on
+`focusout` for that, for the reason above.
 
 ### 4. Tracking which row had focus
 
