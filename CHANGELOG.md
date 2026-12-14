@@ -1,5 +1,14 @@
 # @goodnight-dev/react-hooks
 
+## 0.24.0
+
+### Minor Changes
+
+- 5db07ab: **Breaking:** the package now requires Node 24 or later:
+  `engines.node` is `>=24`, and CI no longer tests Node 22, which
+  reaches end of life on 2027-04-30. The built code is the same as in
+  the previous release; only the package metadata changes.
+
 ## 0.23.0
 
 ### Minor Changes
