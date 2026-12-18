@@ -57,5 +57,5 @@ a simpler, explicit alternative.
   This redundancy is the accepted cost of an explicit, human-authored
   changelog.
 - CI runs the Changesets GitHub Action to open the "Version Packages"
-  PR and publish on merge (with npm provenance) — see
+  PR; merging it publishes the package, with npm provenance — see
   [ADR 0002](./0002-oidc-trusted-publishing.md).

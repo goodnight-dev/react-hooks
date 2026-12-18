@@ -306,8 +306,8 @@ them:
 - Every action is pinned to a full commit SHA, with its exact version
   in a comment (`# v7.0.1`), which Dependabot keeps in step with the
   SHA. A container image is pinned by digest.
-- `actions/checkout` sets `persist-credentials: false`, unless a later
-  step pushes with git.
+- `actions/checkout` sets `persist-credentials: false`. Nothing pushes
+  with git: commits, tags, and releases go through the GitHub API.
 - The workflow and every job have a `name`; a job's name is its
   check's name. Every job sets `timeout-minutes` to a few times its
   usual run.
@@ -317,7 +317,9 @@ them:
 - Text from outside the repository (titles, bodies, branch names)
   reaches a script through `env:`, never through `${{ }}` inside
   `run:`.
-- Nothing is installed outside a lockfile.
+- Nothing is installed outside a lockfile. A release restores no
+  dependency cache, so a cache another run wrote cannot change what
+  ships.
 - A workflow whose jobs are required checks has no `paths` filter: a
   workflow that never runs never reports, and the merge blocks.
 
@@ -388,9 +390,12 @@ Workflow:
    `.changeset/`.
 3. Commit that changeset alongside your change.
 
-At release time, `pnpm version-packages` (`changeset version`)
-consumes the accumulated changesets: it bumps the package version and
-regenerates `CHANGELOG.md`. `pnpm release` then builds and publishes
-over OIDC — see
+At release time, the `Release` workflow runs `pnpm version-packages`
+(`changeset version`), which consumes the accumulated changesets: it
+bumps the package version and regenerates `CHANGELOG.md` in a "Version
+Packages" pull request. Merging that pull request publishes the
+package over OIDC, from a job that checks out and installs nothing —
+see
 [docs/adr/0002-oidc-trusted-publishing.md](./docs/adr/0002-oidc-trusted-publishing.md)
-for why that isn't plain `changeset publish`.
+for why, and [Cutting a release](./docs/recipes/cutting-a-release.md)
+for the steps.
