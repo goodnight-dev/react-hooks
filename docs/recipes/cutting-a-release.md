@@ -2,10 +2,11 @@
 
 Releases are automated with
 [Changesets](https://github.com/changesets/changesets) and published
-to npm via **Trusted Publishing (OIDC)** with provenance — no stored
-token. See
+to npm through **trusted publishing (OIDC)**, with provenance and no
+stored token, from a job that checks out and installs nothing. See
 [ADR 0001](../adr/0001-versioning-and-commit-conventions.md) for the
-rationale.
+versioning and [ADR 0002](../adr/0002-oidc-trusted-publishing.md) for
+the publishing.
 
 ## The normal flow
 
@@ -14,24 +15,40 @@ rationale.
    `minor` / `major`), and write a one-line summary. Commit the
    generated `.changeset/*.md` file alongside your change.
 
-2. **Merge your PR(s) to `main`.** The `Release` workflow sees the
-   pending changeset(s) and opens (or updates) a **"Version Packages"
-   PR** that bumps the version and regenerates `CHANGELOG.md`.
+2. **Merge your PR(s) to `main`.** The `Release` workflow's `build`
+   job sees the pending changeset(s), and its `version` job opens (or
+   updates) a **"Version Packages" PR** that bumps the version and
+   regenerates `CHANGELOG.md`.
 
-3. **Review and merge the "Version Packages" PR.** On merge, the
-   workflow publishes to npm over OIDC, with provenance.
+3. **Approve the Version Packages PR's CI run.** The workflow's token
+   opened the PR, so GitHub holds its CI run: the run shows "Action
+   required" and waits for a maintainer's approval on the PR. Approve
+   it there; the run starts again as its second attempt. The ruleset
+   requires these checks, so the PR cannot merge until they pass.
 
-   The publish is done by
-   [`scripts/release-publish.mjs`](../../scripts/release-publish.mjs)
-   rather than `changeset publish` — `changeset publish` doesn't drive
-   npm's OIDC handshake. The script packs the package with `pnpm pack`
-   and runs `npm publish` on the tarball, which performs the OIDC auth
-   and provenance. It then tags the published version (`name@version`)
-   and opens a matching **GitHub Release** with notes taken from
-   `CHANGELOG.md`. See
-   [ADR 0002](../adr/0002-oidc-trusted-publishing.md).
+4. **Review and merge the "Version Packages" PR.** On merge, `build`
+   finds a version npm does not have yet. It builds and packs the
+   tarball and takes the version's section of `CHANGELOG.md` as the
+   release notes. `publish` sends the tarball to npm over OIDC, with
+   provenance, and `github-release` then creates the version's tag
+   (`name@version`) and a GitHub Release with those notes.
 
 In the normal flow you never run `npm publish` by hand.
+
+## When a release job fails
+
+`publish` and `github-release` work from the tarball and notes that
+`build` uploaded, which the run keeps as long as the repository keeps
+artifacts (90 days). Open the failed run and choose **Re-run failed
+jobs**:
+
+- **`publish` failed:** npm does not have the version. Fix the cause
+  (most often the `npm` environment or the trusted publisher, below)
+  and re-run the failed jobs; `github-release` follows. Once the
+  artifacts have expired, re-run all jobs instead: `build` finds the
+  version still missing from npm and packs it again.
+- **`github-release` failed:** the version is already on npm. Re-run
+  the failed jobs; `publish` does not run again.
 
 ## One-time setup
 
@@ -64,7 +81,27 @@ pnpm publish --access public
   package. (Do **not** put `provenance: true` in `publishConfig`, or
   local publishes fail with "provider: null".)
 
-### c. Configure the trusted publisher
+### c. Create the `npm` environment
+
+The `publish` job runs in a GitHub environment named `npm`, limited to
+`main`. Create it before the workflow first runs `publish`: a workflow
+that names a missing environment creates it with no protection rules.
+In _Settings → Environments_, add `npm` and set its deployment
+branches and tags to **Selected branches and tags**, with one branch
+rule for `main`. Leave reviewers and wait timers off; approving the
+Version Packages PR's CI run and merging the PR are the release's
+gates. Or with `gh`:
+
+```sh
+gh api --method PUT repos/goodnight-dev/react-hooks/environments/npm \
+  -F 'deployment_branch_policy[protected_branches]=false' \
+  -F 'deployment_branch_policy[custom_branch_policies]=true'
+gh api --method POST \
+  repos/goodnight-dev/react-hooks/environments/npm/deployment-branch-policies \
+  -f name=main -f type=branch
+```
+
+### d. Configure the trusted publisher
 
 On npmjs.com, open the package → **Settings → Trusted Publisher** and
 add:
@@ -72,15 +109,26 @@ add:
 - Provider: **GitHub Actions**
 - Repository: `goodnight-dev/react-hooks`
 - Workflow: `release.yml`
+- Environment: `npm`
 
-From then on, the `Release` workflow publishes over OIDC — no token
-needed.
+Or with npm 11.15.0 or later:
+
+```sh
+npm trust github @goodnight-dev/react-hooks --repo goodnight-dev/react-hooks \
+  --file release.yml --env npm --allow-publish
+```
+
+npm keeps one trusted publisher per package and refuses a second. To
+change it, `npm trust list @goodnight-dev/react-hooks` shows its id,
+and `npm trust revoke @goodnight-dev/react-hooks --id=<id>` removes it
+before you add the new one.
+
+From then on, the `Release` workflow publishes over OIDC, and only its
+`publish` job on `main` can.
 
 ## Notes
 
-- The "Version Packages" PR is created by the workflow's
-  `GITHUB_TOKEN`, so it does not itself re-trigger CI (a GitHub
-  safeguard against recursive runs). Its contents are mechanical
-  (version + changelog bump) — review and merge.
 - Want to see what a release _would_ include without cutting it? Run
   `pnpm changeset status`.
+- The `npm` environment lists every publish as a deployment, with the
+  run that made it.

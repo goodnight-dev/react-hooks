@@ -9,28 +9,101 @@ concurrency:
   group: release
   cancel-in-progress: false
 
-# Least privilege: no permissions by default; the release job asks for what it
-# needs.
+# Least privilege: no permissions by default; each job asks for what it needs.
+# Only `publish` can publish to npm, and it checks out and installs nothing.
 permissions: {}
 
 env:
+  # Don't install git hooks (the `prepare` script runs `lefthook install`).
   LEFTHOOK: '0'
 
 jobs:
-  # changesets/action opens the "Version Packages" PR and, on merge, publishes.
-  release:
-    name: release
+  # Reads the changesets and the registry. Changesets waiting to be applied
+  # call for a Version Packages pull request (`version`); a version npm does
+  # not have yet calls for a release, so this job builds and packs the tarball
+  # that `publish` sends to npm.
+  build:
+    name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
-      contents: write # to push the version branch and tag, and create the release
-      pull-requests: write # to open and update the Version Packages PR
-      id-token: write # for npm's trusted publishing and provenance
+      contents: read # to check out the repository
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+      tag: ${{ steps.pack.outputs.tag }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: true # zizmor: ignore[artipacked] scripts/release-publish.mjs runs git push --tags with them
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # No dependency cache in a release: a cache that another run wrote could
+      # change what goes into the tarball.
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # `version` while changesets are waiting, `publish` when npm does not
+      # have package.json's version, `none` otherwise.
+      - name: Select the mode
+        id: mode
+        uses: changesets/action/select-mode@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+
+      # The release notes are the version's section of the changelog.
+      - name: Build and pack the package, and write the release notes
+        id: pack
+        if: steps.mode.outputs.mode == 'publish'
+        run: |
+          name="$(node --print 'require("./package.json").name')"
+          version="$(node --print 'require("./package.json").version')"
+          pnpm run build
+          pnpm pack --out "$RUNNER_TEMP/release/package.tgz"
+          notes="$RUNNER_TEMP/release/notes.md"
+          awk -v heading="## $version" \
+            '$0 == heading { found = 1; next } found && /^## / { exit } found' \
+            CHANGELOG.md > "$notes"
+          if ! grep -q '[^[:space:]]' "$notes"; then
+            echo "::error file=CHANGELOG.md::No section for $version"
+            exit 1
+          fi
+          echo "tag=$name@$version" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the tarball and the release notes
+        if: steps.mode.outputs.mode == 'publish'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+
+  # Opens or updates the Version Packages pull request. changesets/action
+  # commits through the GitHub API, so GitHub signs the commit and the checkout
+  # keeps no token. The job runs installed code with write access, which
+  # opening the pull request needs; it cannot publish.
+  version:
+    name: version
+    needs: build
+    if: needs.build.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # to commit the version bump to the release branch
+      pull-requests: write # to open and update the Version Packages pull request
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # `changeset version` looks up the commit that added each changeset.
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -38,24 +111,77 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          # npm OIDC trusted publishing requires npm >= 11.5.1. Every Node 26
-          # release bundles npm 11.12.1 or later; Node 22 bundles npm 10.
           node-version: 26
-          cache: pnpm
-          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # When a changeset is present, opens/updates a "Version Packages" PR.
-      # When that PR merges (no changesets left, version bumped), it publishes.
-      - name: Create Version PR or publish
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+      - name: Open or update the Version Packages pull request
+        uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          version-script: pnpm run version-packages
-          publish-script: pnpm run release
+          script: pnpm run version-packages
+
+  # Publishes the tarball `build` packed, through npm's trusted publishing,
+  # with provenance. The only job that can publish: it checks out nothing,
+  # installs nothing, and restores no cache. It runs in the `npm` environment,
+  # which deploys only from `main` and which the package's trusted publisher
+  # names, so no other job or branch can publish.
+  publish:
+    name: publish
+    needs: build
+    if: needs.build.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write # for npm's trusted publishing and provenance
+    steps:
+      # Trusted publishing needs npm 11.5.1 or later. Every Node 26 release
+      # bundles npm 11.12.1 or later; Node 22 bundles npm 10.
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - name: Download the tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+
+      # No NODE_AUTH_TOKEN and no .npmrc: npm signs in with the job's OIDC
+      # token. A tarball runs no lifecycle scripts; --ignore-scripts says so.
+      - name: Publish to npm
+        run: |
+          npm publish "$RUNNER_TEMP/release/package.tgz" \
+            --provenance --access public --ignore-scripts
+
+  # Creates the version's tag and GitHub release through the API, with the
+  # changelog's section as the notes. Nothing is checked out and nothing is
+  # pushed with git.
+  github-release:
+    name: github-release
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # to create the tag and the GitHub release
+    steps:
+      - name: Download the release notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+
+      - name: Create the tag and the GitHub release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # No NODE_AUTH_TOKEN on purpose: setting it (real OR empty) makes npm
-          # try that token and skip OIDC. Left unset, npm (>= 11.5.1, bundled
-          # with Node 26) authenticates via OIDC trusted publishing.
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/release/notes.md"
