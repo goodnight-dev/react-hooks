@@ -164,8 +164,7 @@
     "check:exports": "pnpm run publint && pnpm run attw",
     "check": "pnpm run format && pnpm run lint && pnpm run build && pnpm run typecheck && pnpm run test:coverage && pnpm run check:exports",
     "changeset": "changeset",
-    "version-packages": "changeset version",
-    "release": "pnpm run build && node scripts/release-publish.mjs"
+    "version-packages": "changeset version"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.4",
