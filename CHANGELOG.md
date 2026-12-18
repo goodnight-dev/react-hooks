@@ -1,5 +1,13 @@
 # @goodnight-dev/react-hooks
 
+## 0.24.2
+
+### Patch Changes
+
+- 93e0c56: Publish from a reworked release workflow: a read-only job builds the
+  tarball, and a job that checks out and installs nothing publishes it
+  through npm's trusted publishing, with provenance. No hook changes.
+
 ## 0.24.1
 
 ### Patch Changes
