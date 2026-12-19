@@ -312,16 +312,16 @@ export default tseslint.config(
     plugins: { functional },
     rules: {
       // Every property of an exported `interface`/`type` must be `readonly`
-      // (CONTRIBUTING.md §1) — a hook's return value and any props/options
-      // object are shapes a consumer reads, never mutates in place. Flags the
-      // declaration (not autofixable for `interface` — the plugin only
-      // rewrites `type` aliases, whose whole body is one text expression it
-      // can pattern-replace; an `interface`'s members are a structural list,
-      // so the modifier has to be added by hand). Scoped to `ReadonlyShallow`
-      // rather than the plugin's stricter default (recursive `Immutable`,
-      // which would also demand e.g. `ReadonlyArray` for any array property)
-      // — narrower, and matches what CONTRIBUTING.md asks for today; raising
-      // it later is a one-line change.
+      // (CONTRIBUTING.md, principle 6) — a hook's return value and any
+      // props/options object are shapes a consumer reads, never mutates in
+      // place. Flags the declaration (not autofixable for `interface` — the
+      // plugin only rewrites `type` aliases, whose whole body is one text
+      // expression it can pattern-replace; an `interface`'s members are a
+      // structural list, so the modifier has to be added by hand). Scoped to
+      // `ReadonlyShallow` rather than the plugin's stricter default (recursive
+      // `Immutable`, which would also demand e.g. `ReadonlyArray` for any array
+      // property) — narrower, and matches what CONTRIBUTING.md asks for today;
+      // raising it later is a one-line change.
       'functional/type-declaration-immutability': [
         'error',
         {

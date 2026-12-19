@@ -250,8 +250,9 @@ Examples: `feat/42-use-media-query`, `fix/use-theme-listener-leak`,
 
 If the work closes or relates to an open issue:
 
-- Every commit on the branch gets a `Refs: #<number>` trailer, so the
-  connection is traceable from `git log` alone, independent of GitHub.
+- Every commit on the branch ends with a `refs: #<number>` trailer,
+  after a blank line, so the connection is traceable from `git log`
+  alone, independent of GitHub.
 - The **PR body** — not the commit body — includes `Closes #<number>`
   (or `Fixes #<number>` for a bug fix), so GitHub closes the issue
   automatically on merge.
