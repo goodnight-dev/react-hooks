@@ -1,11 +1,9 @@
 # Recipe: adding a hook
 
 How to add a new hook to the package — for example, `useTheme`. There
-is no scaffold generator yet (unlike the plop-based `pnpm new` in the
-sibling
-[`@goodnight-dev/utils`](https://github.com/goodnight-dev/utils)
-repo); a generator is a reasonable addition once there are enough
-hooks to justify one. Replace `useTheme` below with your hook's name.
+is no scaffold generator yet: one earns its upkeep once hooks are
+added often enough, and this checklist is the spec it would follow.
+Replace `useTheme` below with your hook's name.
 
 ## Checklist
 

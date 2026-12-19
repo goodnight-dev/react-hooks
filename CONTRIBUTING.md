@@ -183,9 +183,8 @@ also fails when coverage falls below the thresholds in
 
 ## Adding a hook
 
-There is no scaffold yet (see the open tasks in
-[`docs/recipes/adding-a-hook.md`](./docs/recipes/adding-a-hook.md)) —
-branch first, add the files by hand, then open a PR:
+There is no scaffold yet — branch first, add the files by hand, then
+open a PR:
 
 1. **Branch off `main` before you change anything** —
    `git switch -c <type>/use-<name>` (e.g. `feat/use-media-query`).
