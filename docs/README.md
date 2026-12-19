@@ -2,6 +2,8 @@
 
 - **[API reference](https://goodnight-dev.github.io/react-hooks/)** —
   generated from the source TSDoc comments (TypeDoc → GitHub Pages).
+- **[Roadmap](./roadmap.md)** — the road to 1.0.0: what it promises,
+  the milestones and their issues, and the target quarter.
 - **[Recipes](./recipes/)** — step-by-step guides for common
   contributor tasks.
   - [Adding a hook](./recipes/adding-a-hook.md)

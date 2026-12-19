@@ -22,11 +22,7 @@ a simpler, explicit alternative.
 1. **Changesets is the single source of truth for versioning**, even
    for one package. Every change that affects the published package
    includes a changeset declaring the bump level and a human-written
-   summary, which also becomes the `CHANGELOG.md` entry. This is the
-   same tool and workflow used by
-   [`@goodnight-dev/utils`](https://github.com/goodnight-dev/utils),
-   so the release mechanics are consistent across the `@goodnight-dev`
-   packages.
+   summary, which also becomes the `CHANGELOG.md` entry.
 
 2. **Conventional Commits are enforced for history hygiene only — not
    for versioning.** `commitlint` (with

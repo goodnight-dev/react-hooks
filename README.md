@@ -200,6 +200,8 @@ pnpm docs:build     # generate the API docs site (TypeDoc)
 
 - **[API reference](https://goodnight-dev.github.io/react-hooks/)** —
   generated from TSDoc comments.
+- **[Roadmap](./docs/roadmap.md)** — the road to 1.0.0 and what it
+  will promise.
 - **[`docs/`](./docs/)** — recipes (adding a hook, cutting a release)
   and architecture decision records.
 
