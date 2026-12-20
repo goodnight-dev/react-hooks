@@ -83,17 +83,20 @@ pnpm publish --access public
 
 ### c. Create the `npm` environment
 
-The `publish` job runs in a GitHub environment named `npm`, limited to
-`main`. Create it before the workflow first runs `publish`: a workflow
-that names a missing environment creates it with no protection rules.
-In _Settings → Environments_, add `npm` and set its deployment
-branches and tags to **Selected branches and tags**, with one branch
-rule for `main`. Leave reviewers and wait timers off; approving the
-Version Packages PR's CI run and merging the PR are the release's
-gates. Or with `gh`:
+The `publish` job runs in a GitHub environment named `npm`. Only
+`main` can deploy to it, and the rule holds for administrators too.
+Create it before the workflow first runs `publish`: a workflow that
+names a missing environment creates it with no protection rules. In
+_Settings → Environments_, add `npm`, set its deployment branches and
+tags to **Selected branches and tags** with one branch rule for
+`main`, and clear **Allow administrators to bypass configured
+protection rules**, which is on by default. Leave reviewers and wait
+timers off; approving the Version Packages PR's CI run and merging the
+PR are the release's gates. Or with `gh`:
 
 ```sh
 gh api --method PUT repos/goodnight-dev/react-hooks/environments/npm \
+  -F can_admins_bypass=false \
   -F 'deployment_branch_policy[protected_branches]=false' \
   -F 'deployment_branch_policy[custom_branch_policies]=true'
 gh api --method POST \
