@@ -7,13 +7,9 @@
 
 ```ts
 export function useIntersectionObserver<T extends Element = Element>(
-  options?: IntersectionObserverInit,
+  options: IntersectionObserverInit = {},
 ): readonly [RefCallback<T>, IntersectionObserverEntry | undefined] {
-  const {
-    root = null,
-    rootMargin = '0px',
-    threshold = 0,
-  } = options ?? {};
+  const { root = null, rootMargin = '0px', threshold = 0 } = options;
 
   const [element, setElement] = useState<T | null>(null);
   const ref = useCallback<RefCallback<T>>(
