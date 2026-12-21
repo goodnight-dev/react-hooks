@@ -52,14 +52,15 @@ Why this one:
   to return the same reference across calls when nothing changed (see
   [ADR 0003](../docs/adr/0003-ssr-safe-external-store-subscriptions.md)),
   so something has to cache it, the same problem `useLocalStorage`
-  solves with a parse cache. `window.innerWidth` / `innerHeight`
-  really is one global value, so a single module-level cache shared
-  across every `useWindowSize()` call would be an accurate model, not
-  a hack — but it's a second, subtly different caching idiom for what
-  every other stateful piece in this package does with a `useRef`, and
-  it buys nothing measurable (a few extra small objects on resize is
-  not a real cost). Consistency with the rest of the package won out;
-  see alternative #3.
+  solves with a parse cache for each key. A ref will do here, since
+  every render reads the same window. `window.innerWidth` /
+  `innerHeight` really is one global value, so a single module-level
+  cache shared across every `useWindowSize()` call would be an
+  accurate model, not a hack — but it's a second, subtly different
+  caching idiom for what `useWindowScroll` and the observer hooks do
+  with a `useRef`, and it buys nothing measurable (a few extra small
+  objects on resize is not a real cost). Consistency with them won
+  out; see alternative #3.
 - **`window.innerWidth` / `innerHeight`, not
   `document.documentElement.clientWidth` / `clientHeight`.** The
   former includes the scrollbar's width where present; the latter
@@ -116,10 +117,10 @@ const getSnapshot = (): WindowSize => {
   components call `useWindowSize()` at once, and is arguably the more
   "honest" model — there is only one `window`. Rejected in favor of
   the `useRef` version purely for consistency: it's the same caching
-  shape `useLocalStorage` already uses in this package, and
-  introducing a second, module-scoped variant for what looks like the
-  same problem is a worse trade than the tiny efficiency gain,
-  especially since resizes are rare relative to renders.
+  shape `useWindowScroll` and the observer hooks use, and introducing
+  a second, module-scoped variant for what looks like the same problem
+  is a worse trade than the tiny efficiency gain, especially since
+  resizes are rare relative to renders.
 
 ### 4. `document.documentElement.clientWidth` / `clientHeight`
 

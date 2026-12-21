@@ -1,4 +1,4 @@
-import { useCallback, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 type SetValue<T> = ((previous: T) => T) | T;
 
@@ -22,7 +22,9 @@ const SAME_TAB_EVENT = 'goodnight-dev:use-local-storage';
  * for it, and — same as `useState` — only its *first* value is honored;
  * passing a new literal on a later render does not overwrite what is
  * already stored, so memoize non-primitive defaults yourself if you want to
- * avoid recreating them every render.
+ * avoid recreating them every render. Changing `key` starts over with the
+ * `initialValue` passed with the new key, and so does going back to an
+ * earlier one.
  *
  * @param key - The `localStorage` key. Changing it switches to that key's
  * own value, subscribing and reading independently.
@@ -40,37 +42,16 @@ export function useLocalStorage<T>(
   initialValue: T,
 ): [T, (value: SetValue<T>) => void] {
   // getSnapshot must return a reference-stable value across calls when
-  // nothing changed (see ADR 0003) — JSON.parse would otherwise hand back a
-  // new object every call. This caches the last parsed value against the
-  // raw string it came from, so a snapshot is only rebuilt when the stored
-  // string actually changes. The cache is not reset when `key` changes; the
-  // raw-string comparison against the *new* key's content already fails to
-  // match on its own, so it naturally reparses instead of returning a stale
-  // value from the previous key.
-  const cacheRef = useRef<null | { raw: null | string; value: T }>(null);
+  // nothing changed (see ADR 0003), and JSON.parse hands back a new object
+  // every call, so the reader caches what it last parsed. Each key gets a
+  // reader, and with it a cache, of its own: the raw strings alone cannot tell
+  // two keys apart, since every key with nothing stored reads as `null`.
+  const read = useMemo(() => createReader<T>(key), [key]);
 
-  const getSnapshot = useCallback((): T => {
-    const raw = readRaw(key);
-    const cache = cacheRef.current;
-    if (cache?.raw === raw) {
-      return cache.value;
-    }
-
-    let value: T;
-    if (raw === null) {
-      value = initialValue;
-    } else {
-      try {
-        value = JSON.parse(raw) as T;
-      } catch {
-        // Foreign or corrupted content at this key — localStorage is an
-        // untrusted boundary, so fall back rather than throw.
-        value = initialValue;
-      }
-    }
-    cacheRef.current = { raw, value };
-    return value;
-  }, [key, initialValue]);
+  const getSnapshot = useCallback(
+    (): T => read(initialValue),
+    [initialValue, read],
+  );
 
   const getServerSnapshot = useCallback((): T => initialValue, [initialValue]);
 
@@ -129,10 +110,42 @@ export function useLocalStorage<T>(
   return [value, setValue];
 }
 
+// Returns a function that reads `key`, caching the last parsed value against
+// the raw string it came from, so that it is only reparsed when the stored
+// string actually changes. The cache lives in this closure, not in a ref,
+// because every render in progress shares a ref: while a transition to another
+// key is pending, React renders both keys in turn, and each would overwrite
+// the other's entry.
+function createReader<T>(key: string): (initialValue: T) => T {
+  let cache: null | { raw: null | string; value: T } = null;
+
+  return (initialValue) => {
+    const raw = readRaw(key);
+    if (cache?.raw === raw) {
+      return cache.value;
+    }
+
+    let value: T;
+    if (raw === null) {
+      value = initialValue;
+    } else {
+      try {
+        value = JSON.parse(raw) as T;
+      } catch {
+        // Foreign or corrupted content at this key — localStorage is an
+        // untrusted boundary, so fall back rather than throw.
+        value = initialValue;
+      }
+    }
+    cache = { raw, value };
+    return value;
+  };
+}
+
 function readRaw(key: string): null | string {
   try {
     // The DOM returns `null` for a missing key. A stub in a test may return
-    // `undefined`, which `getSnapshot` would match against its empty cache.
+    // `undefined`, which a new reader would match against its empty cache.
     return globalThis.localStorage.getItem(key) ?? null;
   } catch {
     // Storage can be unavailable entirely (e.g. some private-browsing modes)

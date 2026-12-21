@@ -39,12 +39,17 @@ Why this one:
   reference across calls when nothing changed (see
   [ADR 0003](../docs/adr/0003-ssr-safe-external-store-subscriptions.md))
   — `JSON.parse` alone can't satisfy that, since it allocates a new
-  object every call. `getSnapshot` caches the last parsed value
-  against the raw string it came from, and only reparses (producing a
-  new reference) when that raw string actually changed. The cache
-  isn't reset when `key` changes — the raw string for a different key
-  almost never matches what's cached, so it naturally reparses instead
-  of returning a stale value from the previous key.
+  object every call. So the last parsed value is cached against the
+  raw string it came from, and only reparsed (producing a new
+  reference) when that raw string actually changed.
+- **Each key has a cache of its own, in a closure.** The raw string
+  can't tell two keys apart: every key with nothing stored reads as
+  `null`, so one cache for all of them would return the previous key's
+  `initialValue` after a switch. `useMemo` therefore makes a reader
+  for each `key`, which holds the cache in its closure. React's own
+  [`useSyncExternalStoreWithSelector`](https://github.com/facebook/react/blob/v19.3.1/packages/use-sync-external-store/src/useSyncExternalStoreWithSelector.js)
+  keeps its memoized selection in a closure for the same reason: every
+  render in progress shares a ref. See alternative #4.
 - **Cross-tab and same-tab updates share one `subscribe` path.** The
   native `storage` event only fires in _other_ tabs/windows, never the
   one that made the write — browsers don't notify a document of its
@@ -58,7 +63,9 @@ Why this one:
   `useState(initialValue)` only reads its argument on the very first
   render. If you pass an object or array literal, memoize it yourself
   if you care about avoiding the extra allocation each render; it
-  doesn't affect correctness.
+  doesn't affect correctness. Changing `key` starts over, as
+  remounting the component would: the new key takes the `initialValue`
+  passed with it, and so does an earlier key on the way back.
 - **No auto-vivification.** Reading a key that doesn't exist yet
   returns `initialValue` without writing anything to `localStorage` —
   writing during render would be a side effect React explicitly
@@ -124,6 +131,25 @@ const set = (next) => {
   its own; kept as the cross-tab half of `subscribe`, paired with a
   same-tab custom event.
 
+### 4. One cache for every key, in a ref
+
+```ts
+const cacheRef = useRef<null | { raw: null | string; value: T }>(
+  null,
+);
+```
+
+- The hook did this at first, and returned one empty key's
+  `initialValue` for the next, since both read as `null`. Clearing the
+  ref in an effect comes too late: the first render with the new key
+  has already returned the old key's value. Comparing `key` as well as
+  the string gets the value right, but every render in progress still
+  shares the ref. While a transition to another key is pending, React
+  renders both keys in turn, and each overwrites the other's entry, so
+  the key on screen gets a new object on every re-render, and effects
+  that depend on it run again. Rejected in favor of a cache per key,
+  which no other key's render can overwrite.
+
 ## Gotchas
 
 - **Values must be JSON-serializable.** Plain objects, arrays,
@@ -139,3 +165,10 @@ const set = (next) => {
   native `storage` event fires with `key: null` for a clear, and every
   subscriber treats that as "my key may have changed" rather than
   ignoring it.
+- **React may drop what `useMemo` holds.** It is
+  [an optimization, not storage](https://react.dev/reference/react/useMemo#caveats):
+  today React drops it when a component suspends before its first
+  mount, and in development when the component's file is edited. The
+  hook then starts over, as it does on a key change: a stored value is
+  parsed into a new object, and a key with nothing stored takes the
+  current `initialValue`. It never returns another key's value.
