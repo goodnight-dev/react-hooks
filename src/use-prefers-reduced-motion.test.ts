@@ -1,10 +1,12 @@
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
-import { hydrateRoot, type Root } from 'react-dom/client';
+import type { Root } from 'react-dom/client';
+import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderServerMarkup } from '../test/render-server-markup.js';
+
 import { usePrefersReducedMotion } from './use-prefers-reduced-motion.js';
 
 const REDUCE = '(prefers-reduced-motion: reduce)';

@@ -1,4 +1,5 @@
-import { defineConfig, type ViteUserConfig } from 'vitest/config';
+import type { ViteUserConfig } from 'vitest/config';
+import { defineConfig } from 'vitest/config';
 
 // Typed by hand: `isolatedDeclarations` wants every export's type readable
 // without inference.

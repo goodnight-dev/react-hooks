@@ -1,10 +1,5 @@
-import {
-  type RefCallback,
-  useCallback,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import type { RefCallback } from 'react';
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 
 const getServerSnapshot = (): undefined => undefined;
 

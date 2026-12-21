@@ -1,11 +1,5 @@
-import {
-  type Dispatch,
-  type SetStateAction,
-  useCallback,
-  useInsertionEffect,
-  useRef,
-  useState,
-} from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import { useCallback, useInsertionEffect, useRef, useState } from 'react';
 
 import { useLatestRef } from './use-latest-ref.js';
 

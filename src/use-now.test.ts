@@ -1,10 +1,12 @@
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { createElement, StrictMode } from 'react';
-import { hydrateRoot, type Root } from 'react-dom/client';
+import type { Root } from 'react-dom/client';
+import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderServerMarkup } from '../test/render-server-markup.js';
+
 import { useNow } from './use-now.js';
 
 // A time of day on 2026-01-01, UTC, in epoch milliseconds, so the tests read

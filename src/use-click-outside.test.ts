@@ -6,13 +6,8 @@ import {
   renderHook,
   screen,
 } from '@testing-library/react';
-import {
-  createElement,
-  Fragment,
-  type PointerEvent as ReactPointerEvent,
-  StrictMode,
-  useState,
-} from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
+import { createElement, Fragment, StrictMode, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

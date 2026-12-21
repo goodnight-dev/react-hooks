@@ -1,18 +1,9 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  type Mock,
-  vi,
-} from 'vitest';
+import type { Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  type CopyToClipboardOptions,
-  useCopyToClipboard,
-} from './use-copy-to-clipboard.js';
+import type { CopyToClipboardOptions } from './use-copy-to-clipboard.js';
+import { useCopyToClipboard } from './use-copy-to-clipboard.js';
 
 // The resetAfter under test, in milliseconds, and half of it.
 const RESET_AFTER = 2_000;

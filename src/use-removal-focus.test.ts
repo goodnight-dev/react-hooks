@@ -1,16 +1,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import {
-  createElement,
-  createRef,
-  type ReactElement,
-  type RefObject,
-  StrictMode,
-  useRef,
-} from 'react';
+import type { ReactElement, RefObject } from 'react';
+import { createElement, createRef, StrictMode, useRef } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { type RemovalFocus, useRemovalFocus } from './use-removal-focus.js';
+import type { RemovalFocus } from './use-removal-focus.js';
+import { useRemovalFocus } from './use-removal-focus.js';
 
 interface ListProps {
   // the row whose confirmation is open: a focusable stand-in for a dialog

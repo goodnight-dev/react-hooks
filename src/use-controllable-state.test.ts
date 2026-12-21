@@ -1,18 +1,18 @@
 import { act, render, renderHook } from '@testing-library/react';
+import type { Dispatch, ReactElement, SetStateAction } from 'react';
 import {
   createElement,
-  type Dispatch,
-  type ReactElement,
-  type SetStateAction,
   StrictMode,
   useEffect,
   useLayoutEffect,
   useState,
 } from 'react';
-import { hydrateRoot, type Root } from 'react-dom/client';
+import type { Root } from 'react-dom/client';
+import { hydrateRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderServerMarkup } from '../test/render-server-markup.js';
+
 import { useControllableState } from './use-controllable-state.js';
 
 // The value each test starts from.

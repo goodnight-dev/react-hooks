@@ -1,10 +1,12 @@
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { createElement, Fragment } from 'react';
-import { hydrateRoot, type Root } from 'react-dom/client';
+import type { Root } from 'react-dom/client';
+import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderServerMarkup } from '../test/render-server-markup.js';
+
 import { useIsHydrated } from './use-is-hydrated.js';
 
 // Server-renders `Probe`, then hydrates that markup in a real container, the
