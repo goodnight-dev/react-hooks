@@ -20,7 +20,7 @@ export function useWindowScroll(): Readonly<WindowScroll> {
     const x = window.scrollX;
     const y = window.scrollY;
     const cache = cacheRef.current;
-    if (cache !== null && cache.x === x && cache.y === y) {
+    if (cache?.x === x && cache.y === y) {
       return cache;
     }
     const next: WindowScroll = { x, y };

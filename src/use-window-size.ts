@@ -65,7 +65,7 @@ export function useWindowSize(): Readonly<WindowSize> {
     const width = window.innerWidth;
     const height = window.innerHeight;
     const cache = cacheRef.current;
-    if (cache !== null && cache.width === width && cache.height === height) {
+    if (cache?.width === width && cache.height === height) {
       return cache;
     }
     const next: WindowSize = { height, width };

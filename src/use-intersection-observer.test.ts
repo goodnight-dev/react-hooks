@@ -106,6 +106,23 @@ describe('useIntersectionObserver', () => {
     });
   });
 
+  it('observes with the default options when given none', () => {
+    const { result } = renderHook(() =>
+      useIntersectionObserver<HTMLDivElement>(),
+    );
+    const node = document.createElement('div');
+
+    act(() => {
+      result.current[0](node);
+    });
+
+    expect(lastObserver().options).toEqual({
+      root: null,
+      rootMargin: '0px',
+      threshold: 0,
+    });
+  });
+
   it('disconnects the observer on unmount', () => {
     const { result, unmount } = renderHook(() =>
       useIntersectionObserver<HTMLDivElement>(),
