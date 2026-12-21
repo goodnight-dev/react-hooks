@@ -66,11 +66,11 @@ Why this one:
   `getSnapshot` to return the same reference across calls when nothing
   changed (see
   [ADR 0003](../docs/adr/0003-ssr-safe-external-store-subscriptions.md))
-  — so something has to cache it, exactly as `useWindowSize` and
-  `useLocalStorage` do. The scroll position is one global value, so a
-  module-level cache would be an accurate model, but it's a second
-  caching idiom for what the rest of the package does with a `useRef`,
-  and buys nothing measurable. Consistency won; see alternative #3 and
+  — so something has to cache it, exactly as `useWindowSize` does. The
+  scroll position is one global value, so a module-level cache would
+  be an accurate model, but it's a second caching idiom for what that
+  hook does with a `useRef`, and buys nothing measurable. Consistency
+  won; see alternative #3 and
   [use-window-size.md § 3](./use-window-size.md).
 - **`window.scrollX` / `scrollY`, not `pageXOffset` / `pageYOffset`.**
   The two are exact aliases; `scrollX` / `scrollY` are the standard
@@ -114,8 +114,7 @@ a store update under concurrent rendering. See
 - Would save a handful of small allocations when many components call
   `useWindowScroll()` at once, and is arguably the more honest model —
   there is one scroll position. Rejected purely for consistency with
-  the `useRef` caching idiom the rest of the package uses; identical
-  trade to
+  `useWindowSize`'s `useRef` cache; identical trade to
   [use-window-size.md § 3](./use-window-size.md#3-a-shared-module-level-cache-instead-of-a-per-instance-useref).
 
 ### 4. Throttle or debounce the scroll listener (e.g. via `requestAnimationFrame`)
