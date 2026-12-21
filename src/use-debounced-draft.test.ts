@@ -8,7 +8,6 @@ import {
   useState,
 } from 'react';
 import { hydrateRoot, type Root } from 'react-dom/client';
-import { renderToString } from 'react-dom/server';
 import {
   afterEach,
   beforeEach,
@@ -19,6 +18,7 @@ import {
   vi,
 } from 'vitest';
 
+import { renderServerMarkup } from '../test/render-server-markup.js';
 import { useDebouncedDraft } from './use-debounced-draft.js';
 
 // How long a draft must stand before the hook commits it, in milliseconds.
@@ -50,9 +50,7 @@ function Field({ value }: { readonly value: string }) {
 // Server-renders `element`, then hydrates that markup in a real container, the
 // way a server-rendered app boots in the browser.
 function hydrate(element: ReactElement) {
-  const container = document.createElement('div');
-  container.innerHTML = renderToString(element);
-  document.body.append(container);
+  const container = renderServerMarkup(element);
 
   const onRecoverableError = vi.fn();
   let root: Root | undefined;

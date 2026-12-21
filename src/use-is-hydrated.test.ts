@@ -4,16 +4,15 @@ import { hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { renderServerMarkup } from '../test/render-server-markup.js';
 import { useIsHydrated } from './use-is-hydrated.js';
 
 // Server-renders `Probe`, then hydrates that markup in a real container, the
 // way a server-rendered app boots in the browser.
 function hydrateProbe(onRender: (isHydrated: boolean) => void) {
-  const container = document.createElement('div');
-  container.innerHTML = renderToString(
+  const container = renderServerMarkup(
     createElement(Probe, { onRender: vi.fn() }),
   );
-  document.body.append(container);
 
   const onRecoverableError = vi.fn();
   let root: Root | undefined;

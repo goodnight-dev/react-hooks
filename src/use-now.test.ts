@@ -4,6 +4,7 @@ import { hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { renderServerMarkup } from '../test/render-server-markup.js';
 import { useNow } from './use-now.js';
 
 // A time of day on 2026-01-01, UTC, in epoch milliseconds, so the tests read
@@ -217,11 +218,9 @@ describe('useNow', () => {
   });
 
   it('hydrates as undefined, then renders the time, without a mismatch', () => {
-    const container = document.createElement('div');
-    container.innerHTML = renderToString(
+    const container = renderServerMarkup(
       createElement(Probe, { onRender: vi.fn() }),
     );
-    document.body.append(container);
     const onRender = vi.fn<(now: number | undefined) => void>();
     const onRecoverableError = vi.fn();
 

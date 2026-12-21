@@ -4,6 +4,7 @@ import { hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { renderServerMarkup } from '../test/render-server-markup.js';
 import { usePrefersReducedMotion } from './use-prefers-reduced-motion.js';
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
@@ -138,11 +139,9 @@ describe('usePrefersReducedMotion', () => {
 
   it('hydrates as undefined, then re-renders with the real setting, without a mismatch', () => {
     mockMatchMedia(false);
-    const container = document.createElement('div');
-    container.innerHTML = renderToString(
+    const container = renderServerMarkup(
       createElement(Probe, { onRender: vi.fn() }),
     );
-    document.body.append(container);
     const onRender = vi.fn<(value: boolean | undefined) => void>();
     const onRecoverableError = vi.fn();
     let root: Root | undefined;
