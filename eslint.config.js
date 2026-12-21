@@ -200,10 +200,15 @@ export default tseslint.config(
       // It wants a variable in the middle of code that is plain without one,
       // such as `new Date().getFullYear()`.
       'unicorn/no-unreadable-new-expression': 'off',
-      // Group the digits of any number with four or more (`1_000`).
+      // Group the digits of a decimal number with four or more in threes
+      // (`1_000`), and hexadecimal digits in fours, so a code point reads as
+      // its `U+` form does (`0xd800`, U+D800), not split in pairs (`0xd8_00`).
       'unicorn/numeric-separators-style': [
         'error',
-        { number: { groupLength: 3, minimumDigits: 4 } },
+        {
+          hexadecimal: { groupLength: 4 },
+          number: { groupLength: 3, minimumDigits: 4 },
+        },
       ],
       // Seven rules for APIs the hooks cannot use yet. `lib` stops at ES2023,
       // so six of them are not typed. `@types/node` does type the seventh,
