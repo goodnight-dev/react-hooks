@@ -271,6 +271,6 @@ describe('usePrevious', () => {
     // records another change. React stops the loop instead of hanging.
     expect(() => {
       rerender();
-    }).toThrow(/Too many re-renders/u);
+    }).toThrow(/Too many re-renders/v);
   });
 });

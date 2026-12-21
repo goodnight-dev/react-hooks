@@ -2,7 +2,11 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
     /* Language & environment */
-    "target": "ES2022",
+    /* ES2024 for its one new piece of syntax, the `v` flag on regular
+       expressions, which tsc rejects below it. `lib` stays at ES2023, so
+       ES2024's APIs stay untyped. tsdown takes its target from
+       `engines.node`, not from here. */
+    "target": "ES2024",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "preserve",
     "moduleDetection": "force",
