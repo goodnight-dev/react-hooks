@@ -156,15 +156,17 @@ export default tseslint.config(
     },
   },
   {
-    // Thirteen rules from unicorn's `all` config that `recommended` leaves out,
+    // Fifteen rules from unicorn's `all` config that `recommended` leaves out,
     // none of which flags anything here: an object property nothing reads, an
     // argument that repeats its parameter's default, the same wrapper around
     // every call to a function, a property read where a destructured variable
     // already holds it, an async `finally` callback, `shift` or `unshift` on
     // an array, an optional loop source defaulted to an empty array instead of
-    // checked with an `if`, a path to a local file that does not exist, an
-    // invalid `accept` on a file input, `postMessage` without a target origin,
-    // and a JSON file read and parsed instead of imported.
+    // checked with an `if`, a one-statement loop over a two-element array
+    // literal, a caught error thrown again with its message rewritten, a path
+    // to a local file that does not exist, an invalid `accept` on a file
+    // input, `postMessage` without a target origin, and a JSON file read and
+    // parsed instead of imported.
     // `consistent-function-style` and `string-content` check nothing until
     // they are told what to want (a syntax for each kind of function, patterns
     // for strings); they are on so that options added later take effect at
@@ -175,9 +177,11 @@ export default tseslint.config(
       'unicorn/iteration-fallback-style': 'error',
       'unicorn/no-array-front-mutation': 'error',
       'unicorn/no-async-promise-finally': 'error',
+      'unicorn/no-caught-error-message-rewrite': 'error',
       'unicorn/no-invalid-file-input-accept': 'error',
       'unicorn/no-missing-local-resource': 'error',
       'unicorn/no-repeated-call-wrappers': 'error',
+      'unicorn/no-two-element-array-literal-loop': 'error',
       'unicorn/no-unnecessary-default-arguments': 'error',
       'unicorn/no-unused-properties': 'error',
       'unicorn/prefer-json-import': 'error',
