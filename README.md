@@ -30,8 +30,8 @@ import {
 } from '@goodnight-dev/react-hooks';
 
 // 2. Subpath — smallest possible import, no barrel involved at all.
-import { useTheme } from '@goodnight-dev/react-hooks/useTheme';
 import { useLocalStorage } from '@goodnight-dev/react-hooks/useLocalStorage';
+import { useTheme } from '@goodnight-dev/react-hooks/useTheme';
 ```
 
 Both are fully typed, ESM-only, and tree-shakable.

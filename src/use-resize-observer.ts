@@ -1,10 +1,5 @@
-import {
-  type RefCallback,
-  useCallback,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import type { RefCallback } from 'react';
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 
 export interface ElementSize {
   /** The observed element's content-box height in CSS pixels. */

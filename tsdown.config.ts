@@ -1,4 +1,5 @@
-import { defineConfig, type UserConfig } from 'tsdown';
+import type { UserConfig } from 'tsdown';
+import { defineConfig } from 'tsdown';
 
 // Typed by hand: `isolatedDeclarations` wants every export's type readable
 // without inference.

@@ -1,10 +1,5 @@
-import {
-  type RefCallback,
-  type RefObject,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from 'react';
+import type { RefCallback, RefObject } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 
 /**
  * What {@link useRemovalFocus} returns: the call that notes a removal, and a

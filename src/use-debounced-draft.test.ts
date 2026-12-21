@@ -1,13 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
-import {
-  createElement,
-  type ReactElement,
-  type SetStateAction,
-  StrictMode,
-  useLayoutEffect,
-  useState,
-} from 'react';
-import { hydrateRoot, type Root } from 'react-dom/client';
+import type { ReactElement, SetStateAction } from 'react';
+import { createElement, StrictMode, useLayoutEffect, useState } from 'react';
+import type { Root } from 'react-dom/client';
+import { hydrateRoot } from 'react-dom/client';
 import {
   afterEach,
   beforeEach,
@@ -19,6 +14,7 @@ import {
 } from 'vitest';
 
 import { renderServerMarkup } from '../test/render-server-markup.js';
+
 import { useDebouncedDraft } from './use-debounced-draft.js';
 
 // How long a draft must stand before the hook commits it, in milliseconds.

@@ -52,6 +52,45 @@ export default tseslint.config(
   // than where someone chose to put it. The preset ships every rule as an
   // error, and every one is autofixable (`eslint --fix`).
   perfectionist.configs['recommended-natural'],
+  {
+    // One order for imports, in groups with a blank line between them: side
+    // effects, kept in the order written, which is the order they run in;
+    // packages, Node's built-ins among them; internal paths (`@/`, `#`);
+    // parents; siblings and the index. Types are imported in a statement of
+    // their own, right before the values from the same module, so a module's
+    // imports read together and show which of them are only types. The preset
+    // would put types in groups of their own, away from those values, and
+    // parents in one group with siblings. ESLint fixes the order, but a
+    // `type` inside mixed braces is split by hand.
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          message:
+            'Import types in a statement of their own: import type { ... }.',
+          selector:
+            'ImportDeclaration[importKind!="type"] > ImportSpecifier[importKind="type"]',
+        },
+      ],
+      'perfectionist/sort-imports': [
+        'error',
+        {
+          fallbackSort: { type: 'type-import-first' },
+          groups: [
+            ['side-effect', 'side-effect-style'],
+            ['builtin', 'external'],
+            'internal',
+            'parent',
+            ['sibling', 'index'],
+            'ts-equals-import',
+            'unknown',
+          ],
+          order: 'asc',
+          type: 'natural',
+        },
+      ],
+    },
+  },
   // Regular expressions: patterns that cannot match what they appear to (an
   // empty alternative, a backreference that is always empty), that can
   // backtrack catastrophically, or that carry a needless flag, quantifier or
