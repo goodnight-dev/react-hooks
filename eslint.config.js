@@ -91,13 +91,19 @@ export default tseslint.config(
       ],
     },
   },
-  // Regular expressions: patterns that cannot match what they appear to (an
-  // empty alternative, a backreference that is always empty), that can
-  // backtrack catastrophically, or that carry a needless flag, quantifier or
-  // escape. The preset replaces three core rules (`no-invalid-regexp`,
-  // `no-useless-backreference`, `no-empty-character-class`) with its own,
-  // stricter versions.
-  regexp.configs.recommended,
+  // Every eslint-plugin-regexp rule, so one that is new in an upgrade is on
+  // from the start: patterns that cannot match what they appear to (an empty
+  // alternative, a backreference that is always empty), that can backtrack
+  // catastrophically or take quadratic time on a crafted input, or that carry
+  // a needless flag, quantifier or escape, and one way to write each thing
+  // (named groups, escapes and property names in one form each, sorted
+  // alternatives and character classes, a lookaround in place of a group that
+  // a replacement only puts back). The preset replaces three core rules
+  // (`no-invalid-regexp`, `no-useless-backreference`,
+  // `no-empty-character-class`) with its own, stricter versions. The two
+  // blocks after it raise its warnings and record each departure, with its
+  // reason.
+  regexp.configs.all,
   {
     // The regexp preset ships these six as warnings. As errors, they fail
     // every lint run, not only the ones that pass `--max-warnings 0`.
@@ -111,32 +117,27 @@ export default tseslint.config(
     },
   },
   {
-    // Fourteen rules from the plugin's `all` config that `recommended` leaves
-    // out, none of which flags anything here. A regular expression has no
-    // control character, octal escape or lone backslash, and a character class
-    // holds single characters, with strings written as alternatives. It writes
-    // a repeated character with a quantifier, a backreference to a named group
-    // by name, and its hexadecimal and Unicode escapes and Unicode property
-    // names one way each. A replacement escapes a literal `$` as `$$` and
-    // refers to a named group by name, and a match result reads its `groups`.
-    // `RegExp#test` replaces a match used only as a boolean, and
-    // `RegExp#exec` replaces `String#match` without the `g` flag. The rest of
-    // `all` waits for its own review.
     rules: {
-      'regexp/grapheme-string-literal': 'error',
-      'regexp/hexadecimal-escape': 'error',
-      'regexp/no-control-character': 'error',
-      'regexp/no-octal': 'error',
-      'regexp/no-standalone-backslash': 'error',
-      'regexp/prefer-escape-replacement-dollar-char': 'error',
-      'regexp/prefer-named-backreference': 'error',
-      'regexp/prefer-named-replacement': 'error',
-      'regexp/prefer-quantifier': 'error',
-      'regexp/prefer-regexp-exec': 'error',
-      'regexp/prefer-regexp-test': 'error',
-      'regexp/prefer-result-array-groups': 'error',
-      'regexp/unicode-escape': 'error',
-      'regexp/unicode-property': 'error',
+      // unicorn/prefer-unicode-code-point-escapes writes a character as
+      // `\u{A9}`, in strings and regular expressions alike, where this rule's
+      // default wants `\xA9`, so no escape of a character below U+0100 could
+      // pass both. With `never` the two agree, and this rule still checks a
+      // pattern given to `RegExp` as a string, which unicorn reads as text.
+      'regexp/hexadecimal-escape': ['error', 'never'],
+      // Escapes take uppercase digits (`\u{A9}`), as unicorn/escape-case
+      // writes them; this rule's default of lowercase contradicts it. As
+      // above, this rule also checks a pattern given to `RegExp` as a string.
+      // Letters under the `i` flag stay lowercase, and control escapes
+      // uppercase (`\cJ`), as by default.
+      'regexp/letter-case': [
+        'error',
+        { hexadecimalEscape: 'uppercase', unicodeEscape: 'uppercase' },
+      ],
+      // Core `require-unicode-regexp`, below, asks for the `v` flag wherever
+      // these two ask for a flag, so each would report the same expression
+      // again.
+      'regexp/require-unicode-regexp': 'off',
+      'regexp/require-unicode-sets-regexp': 'off',
     },
   },
   // Every eslint-plugin-unicorn rule, so one that is new in an upgrade is on
@@ -253,7 +254,7 @@ export default tseslint.config(
     // Stricter core rules, for every file. Most catch code that reads one way
     // and runs another: `==`, implicit coercion, a reassigned parameter, a
     // value returned from a Promise executor or a constructor, `parseInt`
-    // without a radix, a regular expression without the `u` flag, an array
+    // without a radix, a regular expression without the `v` flag, an array
     // callback that returns nothing, a `for...in` that reaches inherited keys,
     // a setter without a getter. Some keep out what has no place here: `eval`,
     // `alert`, a `javascript:` URL, labels, a `new` made only for its side
@@ -336,7 +337,10 @@ export default tseslint.config(
       'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
       'prefer-template': 'error',
       radix: 'error',
-      'require-unicode-regexp': 'error',
+      // The `v` flag rather than `u`: the same Unicode mode, with set
+      // operations in a character class, and a stricter syntax inside one,
+      // where `(`, `-` and `|` are escaped to stand for themselves.
+      'require-unicode-regexp': ['error', { requireFlag: 'v' }],
       'symbol-description': 'error',
       'unicode-bom': 'error',
       yoda: 'error',
