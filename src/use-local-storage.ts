@@ -52,7 +52,7 @@ export function useLocalStorage<T>(
   const getSnapshot = useCallback((): T => {
     const raw = readRaw(key);
     const cache = cacheRef.current;
-    if (cache !== null && cache.raw === raw) {
+    if (cache?.raw === raw) {
       return cache.value;
     }
 
@@ -131,7 +131,9 @@ export function useLocalStorage<T>(
 
 function readRaw(key: string): null | string {
   try {
-    return globalThis.localStorage.getItem(key);
+    // The DOM returns `null` for a missing key. A stub in a test may return
+    // `undefined`, which `getSnapshot` would match against its empty cache.
+    return globalThis.localStorage.getItem(key) ?? null;
   } catch {
     // Storage can be unavailable entirely (e.g. some private-browsing modes)
     // — treat that the same as "nothing stored yet" rather than crashing.

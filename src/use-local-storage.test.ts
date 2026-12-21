@@ -32,6 +32,14 @@ describe('useLocalStorage', () => {
     expect(result.current[0]).toEqual({ count: 0 });
   });
 
+  it('returns the initial value when a stubbed getItem returns undefined', () => {
+    vi.stubGlobal('localStorage', { getItem: vi.fn() });
+
+    const { result } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
+
+    expect(result.current[0]).toEqual({ count: 0 });
+  });
+
   it('persists to localStorage and updates the returned value', () => {
     const { result } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
 

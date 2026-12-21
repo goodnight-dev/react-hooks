@@ -44,6 +44,22 @@ describe('useWindowSize', () => {
     expect(result.current).toEqual({ height: 600, width: 800 });
   });
 
+  it('updates when only one dimension changes', () => {
+    setViewport(VIEWPORT);
+
+    const { result } = renderHook(() => useWindowSize());
+
+    act(() => {
+      resize({ height: 600, width: 1_280 });
+    });
+    expect(result.current).toEqual({ height: 600, width: 1_280 });
+
+    act(() => {
+      resize({ height: 600, width: 800 });
+    });
+    expect(result.current).toEqual({ height: 600, width: 800 });
+  });
+
   it('keeps the same object reference across re-renders when the size has not changed', () => {
     setViewport(VIEWPORT);
 
