@@ -10,9 +10,9 @@ import {
   useState,
 } from 'react';
 import { hydrateRoot, type Root } from 'react-dom/client';
-import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { renderServerMarkup } from '../test/render-server-markup.js';
 import { useControllableState } from './use-controllable-state.js';
 
 // The value each test starts from.
@@ -37,9 +37,7 @@ function Field({ value }: { readonly value?: number | undefined }) {
 // Server-renders `element`, then hydrates that markup in a real container, the
 // way a server-rendered app boots in the browser.
 function hydrate(element: ReactElement) {
-  const container = document.createElement('div');
-  container.innerHTML = renderToString(element);
-  document.body.append(container);
+  const container = renderServerMarkup(element);
 
   const onRecoverableError = vi.fn();
   let root: Root | undefined;

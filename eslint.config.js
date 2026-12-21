@@ -100,14 +100,17 @@ export default tseslint.config(
       'regexp/unicode-property': 'error',
     },
   },
-  // eslint-plugin-unicorn's recommended rules: modern, readable JavaScript
-  // (`globalThis`, `.at()`, guard clauses, `Set#has`, numeric separators,
-  // names without abbreviations, booleans named as questions) and code that
-  // is likely a mistake. The block after it records each departure from the
-  // preset, with its reason.
-  unicorn.configs.recommended,
+  // Every eslint-plugin-unicorn rule, so one that is new in an upgrade is on
+  // from the start: modern, readable JavaScript (`globalThis`, `.at()`, guard
+  // clauses, `Set#has`, numeric separators, names without abbreviations,
+  // booleans named as questions) and code that is likely a mistake. The two
+  // blocks after it record each departure, with its reason.
+  unicorn.configs.all,
   {
     rules: {
+      // Whether an arrow function's body spans lines is Prettier's choice, so a
+      // longer name or another print width would change what this rule wants.
+      'unicorn/consistent-arrow-return-style': 'off',
       // A hook names its useSyncExternalStore callbacks `getSnapshot` and
       // `getServerSnapshot`, as React's documentation and ADR 0003 do,
       // whatever they return.
@@ -121,6 +124,10 @@ export default tseslint.config(
       // after, static methods before the constructor or after), so no class
       // with both kinds could pass both; the stricter one stays.
       'unicorn/consistent-class-member-order': 'off',
+      // It holds every identifier to one pattern, and checks nothing without
+      // one. Names here follow rules for their kind instead
+      // (`consistent-boolean-name`, `name-replacements`).
+      'unicorn/id-match': 'off',
       // The options the core rule would take, on the version the preset uses
       // in its place. The core rule stays off, so the two never report the
       // same line.
@@ -139,55 +146,51 @@ export default tseslint.config(
       // TSDoc and TypeDoc write a doc comment with a ` * ` before each line,
       // as every doc comment here is written. This rule would strip them all.
       'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+      // `newValue` is the DOM's own name (`StorageEvent`), and one such as
+      // `newOuter` reads plainly beside the `outer` it replaces.
+      'unicorn/no-keyword-prefix': 'off',
+      // Comments are wrapped by hand, since Prettier leaves them as they are.
+      'unicorn/no-manually-wrapped-comments': 'off',
       // React and the DOM use `null` for "nothing": a component that renders
       // nothing, `createElement`'s empty props, a callback ref's detached
       // element, `IntersectionObserver`'s `root`, `Storage#getItem`'s missing
       // key. So does this package's API: `useInterval` and `useTimeout` pause
       // on a `null` delay.
       'unicorn/no-null': 'off',
+      // It wants a variable in the middle of code that is plain without one,
+      // such as `new Date().getFullYear()`.
+      'unicorn/no-unreadable-new-expression': 'off',
       // Group the digits of any number with four or more (`1_000`).
       'unicorn/numeric-separators-style': [
         'error',
         { number: { groupLength: 3, minimumDigits: 4 } },
       ],
+      // Seven rules for APIs the hooks cannot use yet. `lib` stops at ES2023,
+      // so six of them are not typed. `@types/node` does type the seventh,
+      // `Symbol.dispose`, but the hooks run in browsers, and Safari has it only
+      // from 27.3. Turn each on when `lib` and the browsers reach it.
+      'unicorn/prefer-dispose': 'off',
+      'unicorn/prefer-error-is-error': 'off',
+      'unicorn/prefer-iterator-concat': 'off',
+      'unicorn/prefer-regexp-escape': 'off',
+      'unicorn/prefer-temporal': 'off',
+      'unicorn/prefer-uint8array-base64': 'off',
+      'unicorn/prefer-uint8array-hex': 'off',
       // A doc comment with one line of text stays on one line, as TSDoc writes
       // it (`/** Options for useCopyToClipboard. */`).
       'unicorn/single-line-block-comment-style': ['error', 'single-line'],
+      // At most 3 paths through a `try` block, counted as `complexity` counts
+      // them below, so what it expects to throw stays clear. The default of 1
+      // reports even `getItem(key) ?? null`.
+      'unicorn/try-complexity': ['error', { max: 3 }],
     },
   },
   {
-    // Fifteen rules from unicorn's `all` config that `recommended` leaves out,
-    // none of which flags anything here: an object property nothing reads, an
-    // argument that repeats its parameter's default, the same wrapper around
-    // every call to a function, a property read where a destructured variable
-    // already holds it, an async `finally` callback, `shift` or `unshift` on
-    // an array, an optional loop source defaulted to an empty array instead of
-    // checked with an `if`, a one-statement loop over a two-element array
-    // literal, a caught error thrown again with its message rewritten, a path
-    // to a local file that does not exist, an invalid `accept` on a file
-    // input, `postMessage` without a target origin, and a JSON file read and
-    // parsed instead of imported.
-    // `consistent-function-style` and `string-content` check nothing until
-    // they are told what to want (a syntax for each kind of function, patterns
-    // for strings); they are on so that options added later take effect at
-    // once. The rest of `all` waits for its own review.
-    rules: {
-      'unicorn/consistent-destructuring': 'error',
-      'unicorn/consistent-function-style': 'error',
-      'unicorn/iteration-fallback-style': 'error',
-      'unicorn/no-array-front-mutation': 'error',
-      'unicorn/no-async-promise-finally': 'error',
-      'unicorn/no-caught-error-message-rewrite': 'error',
-      'unicorn/no-invalid-file-input-accept': 'error',
-      'unicorn/no-missing-local-resource': 'error',
-      'unicorn/no-repeated-call-wrappers': 'error',
-      'unicorn/no-two-element-array-literal-loop': 'error',
-      'unicorn/no-unnecessary-default-arguments': 'error',
-      'unicorn/no-unused-properties': 'error',
-      'unicorn/prefer-json-import': 'error',
-      'unicorn/require-post-message-target-origin': 'error',
-      'unicorn/string-content': 'error',
-    },
+    // The package's entry point re-exports every hook, on purpose. A barrel
+    // anywhere else would hide where an import comes from (CONTRIBUTING.md,
+    // principle 4), so the rule stays on for every other file.
+    files: ['src/index.ts'],
+    rules: { 'unicorn/no-barrel-files': 'off' },
   },
   {
     // A number in code gets a name: a `const`, or the key of an object literal

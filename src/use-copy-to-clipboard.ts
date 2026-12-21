@@ -43,7 +43,7 @@ const IDLE: CopyResult = { status: 'idle' };
  *   overwrites a later copy's status. Each returned promise still reports its
  *   own copy.
  * - **It never rejects.** A refused write, or a page with no clipboard (plain
- *   http not served from localhost), gives `'error'` and resolves to `false`.
+ *   HTTP not served from localhost), gives `'error'` and resolves to `false`.
  *   There is no `execCommand` fallback.
  * - **`resetAfter` makes the outcome brief.** The status returns to `'idle'`
  *   that many milliseconds after each copy finishes, so "Copied!" shows for
