@@ -12,30 +12,30 @@ import { usePrefersReducedMotion } from './use-prefers-reduced-motion.js';
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
 // jsdom does not implement matchMedia. This stands in a minimal
-// `MediaQueryList` that matches only the reduce query (any other query string,
-// such as `(prefers-reduced-motion: no-preference)`, never matches), plus a
+// `MediaQueryList`, typed as the part of one that `useMediaQuery` uses, that
+// matches only the reduce query (any other query string, such as
+// `(prefers-reduced-motion: no-preference)`, never matches), plus a
 // `fireChange` that simulates the user flipping the OS setting.
 function mockMatchMedia(shouldReduceMotion: boolean) {
-  type ChangeListener = (event: Pick<MediaQueryListEvent, 'matches'>) => void;
+  type MediaQueryListPart = Pick<
+    MediaQueryList,
+    'addEventListener' | 'matches' | 'removeEventListener'
+  >;
   let isMatching = shouldReduceMotion;
-  const listeners = new Set<ChangeListener>();
+  const listeners = new Set<EventListener>();
 
-  const matchMedia = vi.fn<typeof globalThis.matchMedia>(
-    (query: string): MediaQueryList =>
-      ({
-        addEventListener: (_type: 'change', handler: ChangeListener): void => {
-          listeners.add(handler);
-        },
-        get matches() {
-          return query === REDUCE && isMatching;
-        },
-        removeEventListener: (
-          _type: 'change',
-          handler: ChangeListener,
-        ): void => {
-          listeners.delete(handler);
-        },
-      }) as unknown as MediaQueryList,
+  const matchMedia = vi.fn<(query: string) => MediaQueryListPart>(
+    (query: string): MediaQueryListPart => ({
+      addEventListener: (_type: 'change', handler: EventListener): void => {
+        listeners.add(handler);
+      },
+      get matches() {
+        return query === REDUCE && isMatching;
+      },
+      removeEventListener: (_type: 'change', handler: EventListener): void => {
+        listeners.delete(handler);
+      },
+    }),
   );
   vi.stubGlobal('matchMedia', matchMedia);
 
@@ -43,7 +43,7 @@ function mockMatchMedia(shouldReduceMotion: boolean) {
     fireChange: (doesMatch: boolean): void => {
       isMatching = doesMatch;
       for (const handler of listeners) {
-        handler({ matches: doesMatch });
+        handler(new Event('change'));
       }
     },
     listenerCount: (): number => listeners.size,

@@ -4,45 +4,51 @@ import { describe, expect, it, vi } from 'vitest';
 import { useTheme } from './use-theme.js';
 
 // jsdom does not implement matchMedia. This stands in a minimal
-// MediaQueryList: a single `change` listener slot and a `matches` flag the
-// test can flip to simulate the OS preference changing.
+// MediaQueryList, typed as the part of one that `useMediaQuery` uses: a single
+// `change` listener slot and a `matches` flag the test can flip to simulate the
+// OS preference changing.
 function mockMatchMedia(isInitiallyMatching: boolean) {
-  type ChangeListener = (event: Pick<MediaQueryListEvent, 'matches'>) => void;
-  type ListenerMethod = (type: 'change', handler: ChangeListener) => void;
+  type ListenerMethod = (type: 'change', handler: EventListener) => void;
+  type MediaQueryListPart = Pick<
+    MediaQueryList,
+    'addEventListener' | 'matches' | 'removeEventListener'
+  >;
   let isMatching = isInitiallyMatching;
-  let listener: ChangeListener | undefined;
+  let listener: EventListener | undefined;
 
   const addEventListener = vi.fn<ListenerMethod>(
-    (_type: 'change', handler: ChangeListener): void => {
+    (_type: 'change', handler: EventListener): void => {
       listener = handler;
     },
   );
   const removeEventListener = vi.fn<ListenerMethod>(
-    (_type: 'change', handler: ChangeListener): void => {
+    (_type: 'change', handler: EventListener): void => {
       if (listener === handler) {
         listener = undefined;
       }
     },
   );
 
-  const mediaQueryList = {
+  const mediaQueryList: MediaQueryListPart = {
     addEventListener,
     get matches() {
       return isMatching;
     },
     removeEventListener,
-  } as unknown as MediaQueryList;
+  };
 
   vi.stubGlobal(
     'matchMedia',
-    vi.fn<typeof globalThis.matchMedia>().mockReturnValue(mediaQueryList),
+    vi
+      .fn<(query: string) => MediaQueryListPart>()
+      .mockReturnValue(mediaQueryList),
   );
 
   return {
     addEventListener,
     fireChange: (doesMatch: boolean): void => {
       isMatching = doesMatch;
-      listener?.({ matches: doesMatch });
+      listener?.(new Event('change'));
     },
     removeEventListener,
   };
