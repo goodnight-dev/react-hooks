@@ -180,6 +180,26 @@ it to stop checking, so none is written but `as const`.
   code under test uses, so the compiler checks the fake as it checks
   the real one.
 
+### 9. Every export is documented, with an example
+
+The API reference is generated from the doc comments (principle 3),
+and editors show the same text on hover, so every export has a doc
+comment in TSDoc's form, and an exported function's shows it in use.
+
+- **Enforced by TypeDoc's validation,** every warning an error, in
+  `pnpm check` (`docs:check`): an export TypeDoc cannot reach, a
+  broken link, or a member without documentation fails it.
+- **And by eslint-plugin-jsdoc,** every rule it has for TypeScript: a
+  doc comment on every export, TSDoc's tags (`@typeParam`, not
+  `@template`) with a hyphen after a parameter's name, and, in the
+  shipped modules, an example, each type parameter, each parameter,
+  and the return value. Each rule left off says why in
+  `eslint.config.js`.
+- **A helper exported for the package's own modules is marked
+  `@internal`,** which TypeDoc leaves out of the reference, and needs
+  no example. A private function takes a `//` comment, since a doc
+  comment is for the reference.
+
 ## Development
 
 This is a [pnpm](https://pnpm.io) project; Node `>=24` (see `.nvmrc`).
@@ -193,7 +213,8 @@ pnpm typecheck      # tsc --noEmit
 pnpm lint           # eslint (strictTypeChecked + react-hooks)
 pnpm format         # prettier --check
 pnpm check:exports  # publint --strict + are-the-types-wrong
-pnpm check          # format, lint, build, typecheck, coverage, exports
+pnpm docs:check     # TypeDoc's validation, every warning an error
+pnpm check          # format, lint, build, typecheck, docs, coverage, exports
 ```
 
 Run `pnpm check` before opening a pull request.

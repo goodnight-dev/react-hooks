@@ -1,6 +1,7 @@
 import type { RefCallback } from 'react';
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 
+/** The size of the element {@link useResizeObserver} observes. */
 export interface ElementSize {
   /** The observed element's content-box height in CSS pixels. */
   readonly height: number;
@@ -28,7 +29,7 @@ const getServerSnapshot = (): undefined => undefined;
  * whole value is `undefined` until an element is attached and measured, since
  * until then there is nothing to size.
  *
- * @typeParam T the element type the ref attaches to (defaults to `Element`).
+ * @typeParam T - the element type the ref attaches to (defaults to `Element`).
  * @returns `[ref, size]` — the callback ref to attach, and the element's content
  * box `{ width, height }` or `undefined` before the first measurement.
  *

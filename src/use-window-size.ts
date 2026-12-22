@@ -1,11 +1,13 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 
+/** The viewport's size, as {@link useWindowSize} returns it. */
 export interface WindowSize {
   /**
    * The viewport height in CSS pixels, or `undefined` before the client has
    * reported its actual size (always the case during SSR).
    */
   readonly height: number | undefined;
+
   /**
    * The viewport width in CSS pixels, or `undefined` before the client has
    * reported its actual size (always the case during SSR).

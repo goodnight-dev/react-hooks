@@ -6,9 +6,12 @@ import { useLatestRef } from './use-latest-ref.js';
  * A debounced function: call it like the original, plus `cancel()` to drop a
  * pending invocation. The call itself returns `void` — the real call runs later,
  * so there is nothing to return synchronously.
+ *
+ * @typeParam Arguments - the arguments of the function it debounces.
  */
 export interface DebouncedCallback<Arguments extends unknown[]> {
   (...callArguments: Arguments): void;
+  /** Drops the pending call, if there is one. */
   readonly cancel: () => void;
 }
 
@@ -32,9 +35,12 @@ export interface DebouncedCallback<Arguments extends unknown[]> {
  * - **Cleanup.** A pending call is cancelled on unmount, and `cancel()` drops
  *   one on demand (e.g. when the triggering intent is abandoned).
  *
- * @param callback the function to debounce. May change between renders; the
+ * @typeParam Arguments - the arguments of `callback`, and so of the debounced
+ * function.
+ * @param callback - the function to debounce. May change between renders; the
  * latest is always used.
- * @param delay the quiet period in milliseconds before the trailing call fires.
+ * @param delay - the quiet period in milliseconds before the trailing call
+ * fires.
  * @returns a stable debounced function with a `cancel()` method.
  *
  * @example

@@ -55,7 +55,7 @@ const IDLE: CopyResult = { status: 'idle' };
  * reads the clipboard. It keeps its status in React state and does nothing
  * during render, so it is SSR-safe as is.
  *
- * @param options `resetAfter`: milliseconds after each copy before the status
+ * @param options - `resetAfter`: milliseconds after each copy before the status
  * returns to `'idle'`. Omit it to keep the status until the next copy.
  * @returns the latest copy's status and a stable `copy` function, which
  * resolves to `true` when the text was written and `false` when it was not.

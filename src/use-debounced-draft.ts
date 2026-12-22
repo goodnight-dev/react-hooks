@@ -55,10 +55,11 @@ interface InFlight<T> {
  * It keeps its state in React and reads nothing outside it, so it is SSR-safe
  * as is: the server renders `value`.
  *
- * @param value the committed value, which the draft starts from and follows.
- * @param commit called with the draft once it has stood for `delay`, or at
+ * @typeParam T - the type of the value, and so of the draft.
+ * @param value - the committed value, which the draft starts from and follows.
+ * @param commit - called with the draft once it has stood for `delay`, or at
  * once by `flush`.
- * @param delay how long the draft must stand unchanged before it is
+ * @param delay - how long the draft must stand unchanged before it is
  * committed, in milliseconds.
  * @returns the draft, a stable `setDraft` that takes a value or an updater,
  * and a stable `flush`.

@@ -6,9 +6,16 @@ import { useLatestRef } from './use-latest-ref.js';
  * A throttled function: call it like the original, plus `cancel()` to drop a
  * pending trailing invocation. The call returns `void` — a trailing call runs
  * later, so there is nothing to return synchronously.
+ *
+ * @typeParam Arguments - the arguments of the function it throttles.
  */
 export interface ThrottledCallback<Arguments extends unknown[]> {
   (...callArguments: Arguments): void;
+
+  /**
+   * Drops the pending trailing call, if there is one, and ends the window, so
+   * the next call runs at once.
+   */
   readonly cancel: () => void;
 }
 
@@ -25,9 +32,11 @@ export interface ThrottledCallback<Arguments extends unknown[]> {
  * `callback` read through a ref synced in an effect (concurrent-safe, never
  * stale), and cleanup on unmount.
  *
- * @param callback the function to throttle. May change between renders; the
+ * @typeParam Arguments - the arguments of `callback`, and so of the throttled
+ * function.
+ * @param callback - the function to throttle. May change between renders; the
  * latest is always used.
- * @param delay the minimum time in milliseconds between invocations.
+ * @param delay - the minimum time in milliseconds between invocations.
  * @returns a stable throttled function with a `cancel()` method that drops a
  * pending trailing call.
  *

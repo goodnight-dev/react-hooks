@@ -14,8 +14,9 @@ import { useDebouncedCallback } from './use-debounced-callback.js';
  * underlying hook. Like it, this is a pure utility: no external store,
  * SSR-safe.
  *
- * @param value the value to debounce; may be any type, including a function.
- * @param delay the quiet period in milliseconds before the value catches up.
+ * @typeParam T - the type of the value.
+ * @param value - the value to debounce; may be any type, including a function.
+ * @param delay - the quiet period in milliseconds before the value catches up.
  * @returns the most recent `value` from at least `delay` ms ago (immediately on
  * first render).
  *
