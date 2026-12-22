@@ -193,7 +193,8 @@ pnpm typecheck      # tsc --noEmit
 pnpm lint           # eslint (strictTypeChecked + react-hooks)
 pnpm format         # prettier --check
 pnpm check:exports  # publint --strict + are-the-types-wrong
-pnpm check          # format, lint, build, typecheck, coverage, exports
+pnpm docs:check     # TypeDoc's validation, every warning an error
+pnpm check          # format, lint, build, typecheck, docs, coverage, exports
 ```
 
 Run `pnpm check` before opening a pull request.

@@ -192,8 +192,9 @@ pnpm test:coverage  # the test suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit
 pnpm lint           # eslint
 pnpm format         # prettier --check
-pnpm check          # format, lint, build, typecheck, coverage, exports
+pnpm check          # format, lint, build, typecheck, docs, coverage, exports
 pnpm docs:build     # generate the API docs site (TypeDoc)
+pnpm docs:check     # TypeDoc's validation, every warning an error
 ```
 
 ## Documentation

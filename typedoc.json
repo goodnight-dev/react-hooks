@@ -7,7 +7,15 @@
   "hideGenerator": true,
   "excludePrivate": true,
   "excludeInternal": true,
+  // TODO(#133): `useLocalStorage`'s signature names `SetValue`, which the
+  // package does not export. The API review decides whether it should.
+  "intentionallyNotExported": ["SetValue"],
   "navigationLinks": {
     "GitHub": "https://github.com/goodnight-dev/react-hooks"
-  }
+  },
+  // Every validation is on, and any warning fails the run, so an export
+  // TypeDoc cannot reach, a broken link, or a member without documentation
+  // fails `pnpm check` (`docs:check`) and the docs build alike.
+  "treatWarningsAsErrors": true,
+  "validation": true
 }
