@@ -147,9 +147,9 @@ return previous;
 ### 3. Mutating a ref during render
 
 ```ts
-const ref = useRef({
+const ref = useRef<{ current: T; previous: T | undefined }>({
   current: value,
-  previous: undefined as T | undefined,
+  previous: undefined,
 });
 if (!Object.is(ref.current.current, value)) {
   ref.current = { current: value, previous: ref.current.current };

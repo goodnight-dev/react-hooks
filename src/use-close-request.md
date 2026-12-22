@@ -53,14 +53,23 @@ function watchEscape(onClose: () => void): Watcher {
   };
 }
 
+// A function is the most that can be checked of a constructor
+// without calling it.
+function isWatcherClass(
+  value: unknown,
+): value is new () => NativeCloseWatcher {
+  return typeof value === 'function';
+}
+
 function watchCloseRequests(onClose: () => void): Watcher {
-  const { CloseWatcher } = globalThis as typeof globalThis & {
-    readonly CloseWatcher?: new () => NativeCloseWatcher;
-  };
-  if (CloseWatcher === undefined) {
+  const scope: object = globalThis;
+  if (
+    !('CloseWatcher' in scope) ||
+    !isWatcherClass(scope.CloseWatcher)
+  ) {
     return watchEscape(onClose);
   }
-  const watcher = new CloseWatcher();
+  const watcher = new scope.CloseWatcher();
   watcher.addEventListener('close', onClose);
   return watcher;
 }

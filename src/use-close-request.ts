@@ -3,8 +3,8 @@ import { useEffect, useReducer } from 'react';
 import { useLatestRef } from './use-latest-ref.js';
 
 // The part of the browser's `CloseWatcher` this hook uses. TypeScript's DOM
-// library does not declare it yet (as of 6.0), so `watchCloseRequests` reads
-// the constructor off `globalThis` with this shape.
+// library does not declare it yet (as of 6.0), so `watchCloseRequests` checks
+// for the constructor on `globalThis` before it uses one.
 interface NativeCloseWatcher extends Watcher {
   readonly addEventListener: (type: 'close', listener: () => void) => void;
 }
@@ -100,6 +100,12 @@ export function useCloseRequest(
   }, [isEnabled, requests, callbackRef]);
 }
 
+// Whether a value is a function, the most that can be checked of a constructor
+// without calling it. The one checked here is the platform's own.
+function isWatcherClass(value: unknown): value is new () => NativeCloseWatcher {
+  return typeof value === 'function';
+}
+
 // The `keydown` that a browser with close watchers would turn into a close
 // request: an Escape that no handler canceled. The HTML spec fires `keydown`
 // first and skips the close request if it was canceled, so this listens on
@@ -134,13 +140,13 @@ function onKeyDown(event: KeyboardEvent): void {
 // elements. Read when called, never at module scope, so importing this module
 // on the server touches nothing.
 function watchCloseRequests(onClose: () => void): Watcher {
-  const { CloseWatcher } = globalThis as typeof globalThis & {
-    readonly CloseWatcher?: new () => NativeCloseWatcher;
-  };
-  if (CloseWatcher === undefined) {
+  // Widened to `object`, since `in` narrows that type but not
+  // `typeof globalThis`.
+  const scope: object = globalThis;
+  if (!('CloseWatcher' in scope) || !isWatcherClass(scope.CloseWatcher)) {
     return watchEscape(onClose);
   }
-  const watcher = new CloseWatcher();
+  const watcher = new scope.CloseWatcher();
   watcher.addEventListener('close', onClose);
   return watcher;
 }
