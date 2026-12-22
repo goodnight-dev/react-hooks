@@ -27,7 +27,7 @@ function mockOnlineStatus(isInitiallyOnline: boolean) {
 
 describe('useOnlineStatus', () => {
   afterEach(() => {
-    delete (globalThis.navigator as { onLine?: boolean }).onLine;
+    Reflect.deleteProperty(globalThis.navigator, 'onLine');
   });
 
   it('reflects an initial online connection', () => {

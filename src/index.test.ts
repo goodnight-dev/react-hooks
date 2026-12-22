@@ -40,9 +40,7 @@ describe('package entry point', () => {
     );
   });
 
-  it('exports each member as a function', () => {
-    for (const name of Object.keys(api)) {
-      expect(api[name as keyof typeof api]).toBeTypeOf('function');
-    }
+  it.each(Object.entries(api))('exports %s as a function', (_name, member) => {
+    expect(member).toBeTypeOf('function');
   });
 });

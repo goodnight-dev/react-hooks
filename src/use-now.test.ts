@@ -78,8 +78,7 @@ describe('useNow', () => {
     });
     cleanup();
     vi.useRealTimers();
-    delete (document as { visibilityState?: DocumentVisibilityState })
-      .visibilityState;
+    Reflect.deleteProperty(document, 'visibilityState');
     document.body.replaceChildren();
   });
 
