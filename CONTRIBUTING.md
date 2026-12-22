@@ -183,17 +183,20 @@ also fails when coverage falls below the thresholds in
 
 ## Adding a hook
 
-There is no scaffold yet — branch first, add the files by hand, then
-open a PR:
+There is no scaffold yet — open an issue, branch, add the files by
+hand, then open a PR:
 
-1. **Branch off `main` before you change anything** —
-   `git switch -c <type>/use-<name>` (e.g. `feat/use-media-query`).
-   `main` is protected: a direct push is rejected, and every change
-   lands through a pull request (see
-   [Branching & pull requests](#branching--pull-requests)). This is
-   step 1 because it's the one thing the rest of the checklist can't
-   catch for you — `pnpm check` passes just as happily on `main` as on
-   a branch, so nothing downstream will remind you.
+1. **Open an issue, then branch off `main` before you change
+   anything** — `git switch -c <type>/<issue>-use-<name>` (e.g.
+   `feat/42-use-media-query`). Each commit ends with the issue's
+   `refs:` trailer, which commitlint checks (see
+   [Referencing an issue](#referencing-an-issue)). `main` is
+   protected: a direct push is rejected, and every change lands
+   through a pull request (see
+   [Branching & pull requests](#branching--pull-requests)). The branch
+   is step 1 because nothing else in this checklist catches its
+   absence — `pnpm check` passes just as happily on `main` as on a
+   branch, so nothing downstream will remind you.
 2. Create `src/use-<name>.ts` (kebab-case filename, camelCase export —
    e.g. `use-local-storage.ts` exporting `useLocalStorage`) with a
    thorough TSDoc comment (summary, `@returns`, `@example`),
@@ -227,13 +230,8 @@ direct push to `main` outside of the one-time repo bootstrap.
 
 ### Branching
 
-Branch off `main`, named:
-
-```
-<type>/<short-slug>
-```
-
-or, when the work is tracked by an open GitHub issue:
+Every change starts from an issue: open one first, then branch off
+`main`, named for it:
 
 ```
 <type>/<issue-number>-<short-slug>
@@ -243,16 +241,17 @@ or, when the work is tracked by an open GitHub issue:
 `fix`, `chore`, `docs`, `refactor`, …). One unit of work per branch,
 one branch per PR — keep it small enough to review in a sitting.
 
-Examples: `feat/42-use-media-query`, `fix/use-theme-listener-leak`,
-`docs/branching-and-pr-conventions`.
+Examples: `feat/109-use-removal-focus`,
+`fix/148-local-storage-key-default`, `chore/154-import-order`.
 
 ### Referencing an issue
 
-If the work closes or relates to an open issue:
+Both the commits and the pull request point to the issue:
 
-- Every commit on the branch ends with a `refs: #<number>` trailer,
-  after a blank line, so the connection is traceable from `git log`
-  alone, independent of GitHub.
+- Every commit on the branch ends with a `refs: #<number>` trailer, in
+  lowercase, after a blank line, so the connection is traceable from
+  `git log` alone, independent of GitHub. commitlint fails a commit
+  without it (see [Commit conventions](#commit-conventions)).
 - The **PR body** — not the commit body — includes `Closes #<number>`
   (or `Fixes #<number>` for a bug fix), so GitHub closes the issue
   automatically on merge.
@@ -366,6 +365,21 @@ fix(use-theme): clean up the change listener on unmount
 docs(use-theme): expand use-theme.md notes
 chore(repo): bump dev dependencies
 ```
+
+Every commit ends with its issue's trailer, as the message's last
+paragraph:
+
+```
+feat(use-theme): add useTheme
+
+refs: #42
+```
+
+The trailer counts only in lowercase and only in the last paragraph,
+where `git interpret-trailers` finds trailers: `Refs:`, or an issue
+number elsewhere in the message, does not. Merges, reverts, fixups,
+and the bots' commits (Dependabot's, and the release workflow's
+`Version Packages`) are exempt.
 
 > **Conventional commits here are for history hygiene only — they do
 > _not_ drive version numbers.** Version bumps are declared explicitly

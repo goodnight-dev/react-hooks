@@ -72,12 +72,13 @@ and let pnpm fall back to the default registry.
    pnpm check
    ```
 
-4. Commit and push to the PR branch. Pushing stops Dependabot from
-   auto-managing the branch, which is fine — the PR is ready to merge
-   once CI is green:
+4. Open an issue for the fix, then commit with its trailer and push to
+   the PR branch. Pushing stops Dependabot from auto-managing the
+   branch, which is fine — the PR is ready to merge once CI is green:
 
    ```sh
-   git commit -am 'chore(deps): resolve <pkg> from the public npm registry'
+   git commit -am 'chore(deps): resolve <pkg> from the public npm registry' \
+     -m 'refs: #<issue>'
    git push
    ```
 
