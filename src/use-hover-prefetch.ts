@@ -113,12 +113,19 @@ export function useHoverPrefetch(
 /**
  * Whether the user has asked the browser to cut data usage (`Save-Data`), per
  * the Network Information API. Read at fire time, never during render. The API
- * is Chromium-only and absent from TypeScript's DOM lib, hence the structural
- * read; where it does not exist this is `false` and the prefetch runs.
+ * is Chromium-only and absent from TypeScript's DOM lib, hence each step of the
+ * read is checked; where it does not exist this is `false` and the prefetch
+ * runs.
  */
 function shouldSaveData(): boolean {
-  const { connection } = navigator as Navigator & {
-    readonly connection?: { readonly saveData?: boolean };
-  };
-  return connection?.saveData ?? false;
+  if (!('connection' in navigator)) {
+    return false;
+  }
+  const { connection } = navigator;
+  return (
+    typeof connection === 'object' &&
+    connection !== null &&
+    'saveData' in connection &&
+    connection.saveData === true
+  );
 }

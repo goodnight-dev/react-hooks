@@ -467,27 +467,24 @@ export default tseslint.config(
     // expression, or an arrow that returns `as const`; a function that returns
     // a promise is `async`; and type-only imports and exports say so. An
     // unused argument or caught error is reported unless its name starts with
-    // `_`, and a `_` name that is used is reported too. An object or array
-    // literal takes its type from an annotation or `satisfies`, never from an
-    // assertion, and `as const` on a literal that is already constant is
-    // reported. Only an `Error` is thrown (a caught value may be rethrown as it
-    // came), a thenable left unhandled is a floating promise like any other,
-    // `??` replaces `||` in conditions too, and a class method that never
-    // uses `this` is written as a function. typescript-eslint's versions of
-    // four core rules replace them here, since they understand TypeScript: a
-    // `void` function's bare `return`, optional parameters, names that exist
-    // only as types.
+    // `_`, and a `_` name that is used is reported too. `as const` on a
+    // literal that is already constant is reported. Only an `Error` is thrown
+    // (a caught value may be rethrown as it came), a thenable left unhandled
+    // is a floating promise like any other, `??` replaces `||` in conditions
+    // too, and a class method that never uses `this` is written as a
+    // function. typescript-eslint's versions of four core rules replace them
+    // here, since they understand TypeScript: a `void` function's bare
+    // `return`, optional parameters, names that exist only as types.
     files: ['**/*.ts'],
     rules: {
       '@typescript-eslint/class-methods-use-this': 'error',
       '@typescript-eslint/consistent-return': 'error',
+      // No type assertion but `as const` (CONTRIBUTING.md, principle 8): a
+      // type comes from an annotation, `satisfies`, or a check TypeScript
+      // follows, such as a type guard, `in`, or `instanceof`.
       '@typescript-eslint/consistent-type-assertions': [
         'error',
-        {
-          arrayLiteralTypeAssertions: 'never',
-          assertionStyle: 'as',
-          objectLiteralTypeAssertions: 'never',
-        },
+        { assertionStyle: 'never' },
       ],
       '@typescript-eslint/consistent-type-exports': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
@@ -501,6 +498,64 @@ export default tseslint.config(
         },
       ],
       '@typescript-eslint/method-signature-style': 'error',
+      // Names are camelCase, and types PascalCase. A module-level `const` may
+      // also be PascalCase, or UPPER_CASE, the shape of a named number
+      // (`no-magic-numbers`). A function, or a variable or parameter that
+      // holds one, may be PascalCase, as a component is. An object's keys and
+      // a type's properties may also be UPPER_CASE or snake_case, for data
+      // formats, and a key that needs quotes may take any form. A parameter
+      // may start with `_`, the mark of one left unused on purpose. Of two
+      // equally specific selectors the first applies, so the ones for
+      // functions come first.
+      '@typescript-eslint/naming-convention': [
+        'error',
+        { format: ['camelCase', 'PascalCase'], selector: 'function' },
+        {
+          format: ['camelCase', 'PascalCase'],
+          selector: ['parameter', 'variable'],
+          types: ['function'],
+        },
+        {
+          format: ['camelCase', 'PascalCase', 'UPPER_CASE', 'snake_case'],
+          selector: 'objectLiteralProperty',
+          types: ['function'],
+        },
+        {
+          format: ['camelCase', 'PascalCase', 'UPPER_CASE', 'snake_case'],
+          selector: 'objectLiteralMethod',
+        },
+        { format: ['camelCase'], selector: 'default' },
+        { format: ['PascalCase'], selector: 'typeLike' },
+        {
+          format: ['camelCase', 'PascalCase', 'UPPER_CASE'],
+          modifiers: ['const', 'global'],
+          selector: 'variable',
+        },
+        {
+          format: ['camelCase'],
+          leadingUnderscore: 'allow',
+          selector: 'parameter',
+        },
+        { format: ['camelCase', 'PascalCase'], selector: 'import' },
+        {
+          format: ['camelCase', 'UPPER_CASE', 'snake_case'],
+          selector: [
+            'objectLiteralMethod',
+            'objectLiteralProperty',
+            'typeProperty',
+          ],
+        },
+        {
+          // An empty list skips the format check, for names that need quotes.
+          format: [],
+          modifiers: ['requiresQuotes'],
+          selector: [
+            'objectLiteralMethod',
+            'objectLiteralProperty',
+            'typeProperty',
+          ],
+        },
+      ],
       // A value turned into a string shows what it holds, never
       // `[object Object]`, and an `unknown` one is held to that too: a caught
       // error can be any value, not only an `Error`.
@@ -541,6 +596,10 @@ export default tseslint.config(
         'error',
         { checkLiteralConstAssertions: true },
       ],
+      // An assertion that an override keeps is reported here too if it
+      // narrows a type or turns `any` into another, so the override has to
+      // name this rule as well and say why the narrowing holds.
+      '@typescript-eslint/no-unsafe-type-assertion': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
         {

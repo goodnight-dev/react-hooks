@@ -28,8 +28,7 @@ function mockVisibility(isInitiallyVisible: boolean) {
 
 describe('usePageVisibility', () => {
   afterEach(() => {
-    delete (document as { visibilityState?: DocumentVisibilityState })
-      .visibilityState;
+    Reflect.deleteProperty(document, 'visibilityState');
   });
 
   it('reflects an initially visible page', () => {

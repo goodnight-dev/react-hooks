@@ -4,12 +4,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useIntersectionObserver } from './use-intersection-observer.js';
 
 // jsdom does not implement IntersectionObserver, so stub a controllable one
-// that records its options and lets a test fire an intersection entry.
-class MockIntersectionObserver {
+// that records its options and lets a test fire an intersection entry for the
+// element it observes.
+class MockIntersectionObserver implements IntersectionObserver {
   static instances: MockIntersectionObserver[] = [];
   readonly disconnect = vi.fn<IntersectionObserver['disconnect']>();
   readonly observe = vi.fn<IntersectionObserver['observe']>();
   readonly options: IntersectionObserverInit | undefined;
+  readonly root = null;
+  readonly rootMargin = '';
+  readonly scrollMargin = '';
+  readonly takeRecords = vi.fn<IntersectionObserver['takeRecords']>();
+  readonly thresholds: readonly number[] = [];
   readonly unobserve = vi.fn<IntersectionObserver['unobserve']>();
   readonly #callback: IntersectionObserverCallback;
   constructor(
@@ -21,10 +27,21 @@ class MockIntersectionObserver {
     MockIntersectionObserver.instances.push(this);
   }
   trigger(isIntersecting: boolean): void {
-    const entry = {
+    const target = this.observe.mock.lastCall?.[0];
+    if (target === undefined) {
+      throw new Error('expected the observer to be observing an element');
+    }
+    const rect = new DOMRectReadOnly();
+    const entry: IntersectionObserverEntry = {
+      boundingClientRect: rect,
+      intersectionRatio: isIntersecting ? 1 : 0,
+      intersectionRect: rect,
       isIntersecting,
-    } as unknown as IntersectionObserverEntry;
-    this.#callback([entry], this as unknown as IntersectionObserver);
+      rootBounds: null,
+      target,
+      time: 0,
+    };
+    this.#callback([entry], this);
   }
 }
 

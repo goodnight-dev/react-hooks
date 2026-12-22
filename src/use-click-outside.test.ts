@@ -105,17 +105,16 @@ function OpensOnPress({
 }
 
 // Testing Library marks the environment as act-managed, so React would warn
-// about the bare native dispatch in the race test; lift that around it.
+// about the bare native dispatch in the race test; lift that around it. React
+// reads the flag off `globalThis`, where TypeScript declares no such property,
+// so it is read and written through `Reflect`.
 function outsideAct(run: () => void): void {
-  const scope = globalThis as {
-    IS_REACT_ACT_ENVIRONMENT?: boolean | undefined;
-  };
-  const previous = scope.IS_REACT_ACT_ENVIRONMENT;
-  scope.IS_REACT_ACT_ENVIRONMENT = false;
+  const previous: unknown = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+  Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', false);
   try {
     run();
   } finally {
-    scope.IS_REACT_ACT_ENVIRONMENT = previous;
+    Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previous);
   }
 }
 

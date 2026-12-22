@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useResizeObserver } from './use-resize-observer.js';
 
 // jsdom does not implement ResizeObserver, so stub a controllable one that
-// records observe/disconnect and lets a test fire a size.
-class MockResizeObserver {
+// records observe/disconnect and lets a test fire a size for the element it
+// observes.
+class MockResizeObserver implements ResizeObserver {
   static instances: MockResizeObserver[] = [];
   readonly disconnect = vi.fn<ResizeObserver['disconnect']>();
   readonly observe = vi.fn<ResizeObserver['observe']>();
@@ -19,7 +20,17 @@ class MockResizeObserver {
     readonly height: number;
     readonly width: number;
   }): void {
-    const entry = { contentRect } as unknown as ResizeObserverEntry;
+    const target = this.observe.mock.lastCall?.[0];
+    if (target === undefined) {
+      throw new Error('expected the observer to be observing an element');
+    }
+    const entry: ResizeObserverEntry = {
+      borderBoxSize: [],
+      contentBoxSize: [],
+      contentRect: DOMRectReadOnly.fromRect(contentRect),
+      devicePixelContentBoxSize: [],
+      target,
+    };
     this.#callback([entry], this);
   }
 }

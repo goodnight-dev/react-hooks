@@ -34,8 +34,8 @@ function mockScroll(initial: Position) {
 
 describe('useWindowScroll', () => {
   afterEach(() => {
-    delete (globalThis as { scrollX?: number }).scrollX;
-    delete (globalThis as { scrollY?: number }).scrollY;
+    Reflect.deleteProperty(globalThis, 'scrollX');
+    Reflect.deleteProperty(globalThis, 'scrollY');
   });
 
   it('reflects the initial scroll position', () => {

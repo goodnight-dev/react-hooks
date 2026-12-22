@@ -65,7 +65,7 @@ export function useLocalStorage<T>(
         }
       };
       const handleSameTab = (event: Event): void => {
-        if ((event as CustomEvent<string>).detail === key) {
+        if (event instanceof CustomEvent && event.detail === key) {
           onStoreChange();
         }
       };
@@ -83,10 +83,7 @@ export function useLocalStorage<T>(
 
   const setValue = useCallback(
     (next: SetValue<T>): void => {
-      const resolved =
-        typeof next === 'function'
-          ? (next as (previous: T) => T)(getSnapshot())
-          : next;
+      const resolved = isUpdater(next) ? next(getSnapshot()) : next;
       try {
         globalThis.localStorage.setItem(key, JSON.stringify(resolved));
       } catch (error) {
@@ -130,6 +127,9 @@ function createReader<T>(key: string): (initialValue: T) => T {
       value = initialValue;
     } else {
       try {
+        /* eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-type-assertion --
+         * TODO(#164): any valid JSON at this key is returned as `T`, unchecked,
+         * until the caller passes a type guard for it. */
         value = JSON.parse(raw) as T;
       } catch {
         // Foreign or corrupted content at this key — localStorage is an
@@ -140,6 +140,12 @@ function createReader<T>(key: string): (initialValue: T) => T {
     cache = { raw, value };
     return value;
   };
+}
+
+// A function passed to `setValue` is always an updater, as in React's
+// `useState`: a value stored as JSON is never a function.
+function isUpdater<T>(next: SetValue<T>): next is (previous: T) => T {
+  return typeof next === 'function';
 }
 
 function readRaw(key: string): null | string {
