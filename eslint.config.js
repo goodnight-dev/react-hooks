@@ -148,6 +148,14 @@ export default tseslint.config(
   unicorn.configs.all,
   {
     rules: {
+      // A comment writes a tool, format, or acronym the way it is spelled
+      // (`GitHub`, `JSON`, `URL`), as the rule's strict default asks, except
+      // `git`, which in these comments means the command. A name meant as code
+      // goes in backticks, which the rule leaves alone.
+      'unicorn/comment-content': [
+        'error',
+        { replacements: { [String.raw`\bgit\b`]: false } },
+      ],
       // Whether an arrow function's body spans lines is Prettier's choice, so a
       // longer name or another print width would change what this rule wants.
       'unicorn/consistent-arrow-return-style': 'off',
@@ -720,12 +728,16 @@ export default tseslint.config(
     },
   },
   {
-    // Ban lingering work-in-progress markers everywhere, so a half-wired hook
-    // cannot merge — `pnpm check` stays red until each one is resolved.
+    // A work-in-progress marker stays only with the issue that tracks it, as
+    // `TODO(#123)`. A bare one fails, so a half-wired hook cannot merge with
+    // work nobody has filed. unicorn's rule below checks it, and core
+    // `no-warning-comments`, which also rejects a marker with its issue, stays
+    // off.
     rules: {
-      'no-warning-comments': [
+      'no-warning-comments': 'off',
+      'unicorn/expiring-todo-comments': [
         'error',
-        { location: 'anywhere', terms: ['todo', 'fixme'] },
+        { allowWarningComments: false, ignore: [String.raw`\(#\d+\)`] },
       ],
     },
   },
