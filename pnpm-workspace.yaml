@@ -36,6 +36,15 @@ minimumReleaseAgeIgnoreMissingTime: false
 minimumReleaseAgeExclude:
   - '@goodnight-dev/*'
 
+# katex comes from @eslint/markdown through micromark-extension-math, which
+# asks for katex ^0.16.0. Every release in that range has the advisory
+# GHSA-238p-pmpm-9mq7, fixed in 0.18.2, so an affected version is replaced with
+# 0.18.2. pnpm applies the override to every range that reaches an affected
+# release, so it does not lapse by itself: delete it once
+# micromark-extension-math accepts a fixed release.
+overrides:
+  katex@>=0.11.0 <0.18.2: 0.18.2
+
 # Every development dependency's version lives in the catalog below, and
 # `pnpm add` refuses a version outside it. package.json refers to each entry
 # with `catalog:`, and `pnpm pack` writes the range back into the manifest it
@@ -48,6 +57,8 @@ catalog:
   '@commitlint/config-conventional': ^21.2.0
   '@eslint-community/eslint-plugin-eslint-comments': ^4.8.1
   '@eslint/js': ^10.0.1
+  '@eslint/json': ^2.1.2
+  '@eslint/markdown': ^9.0.0
   '@testing-library/react': ^16.3.2
   '@types/node': ^26.1.0
   '@types/react': ^19.2.7
@@ -58,7 +69,9 @@ catalog:
   eslint-config-prettier: ^10.1.8
   eslint-plugin-functional: ^10.0.0
   eslint-plugin-jsdoc: ^65.8.8
+  eslint-plugin-package-json: ^1.15.1
   eslint-plugin-perfectionist: ^5.9.1
+  eslint-plugin-pnpm: ^1.9.1
   eslint-plugin-react-hooks: ^7.1.0
   eslint-plugin-regexp: ^3.3.3
   eslint-plugin-unicorn: ^81.0.2
