@@ -387,11 +387,11 @@ export default tseslint.config(
       // place. Flags the declaration (not autofixable for `interface` — the
       // plugin only rewrites `type` aliases, whose whole body is one text
       // expression it can pattern-replace; an `interface`'s members are a
-      // structural list, so the modifier has to be added by hand). Scoped to
-      // `ReadonlyShallow` rather than the plugin's stricter default (recursive
-      // `Immutable`, which would also demand e.g. `ReadonlyArray` for any array
-      // property) — narrower, and matches what CONTRIBUTING.md asks for today;
-      // raising it later is a one-line change.
+      // structural list, so the modifier has to be added by hand). At
+      // `ReadonlyDeep`, what a property holds is readonly too, all the way
+      // down: an array is a `readonly` array and a set a `ReadonlySet`. The
+      // plugin's default, `Immutable`, would also hold methods to it, which
+      // even TypeScript's `ReadonlySet` meets only inside `Readonly<…>`.
       'functional/type-declaration-immutability': [
         'error',
         {
@@ -399,7 +399,7 @@ export default tseslint.config(
             {
               comparator: 'AtLeast',
               identifiers: '.+',
-              immutability: 'ReadonlyShallow',
+              immutability: 'ReadonlyDeep',
             },
           ],
         },

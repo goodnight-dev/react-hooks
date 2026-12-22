@@ -102,14 +102,15 @@ every render.
 A hook's return value — and any props/options object a future hook
 accepts — is a shape the consumer reads, never mutates in place.
 
-- **Every property of an exported `interface` is `readonly`.**
-  Enforced by `eslint-plugin-functional`'s
+- **Every property of an exported `interface` is `readonly`, and so is
+  what it holds.** Enforced by `eslint-plugin-functional`'s
   `functional/type-declaration-immutability` rule (`eslint.config.js`)
-  at `ReadonlyShallow`: a property missing `readonly` fails
-  `pnpm lint`. The rule can only flag an interface, not autofix it —
-  its fixer works by pattern-replacing a `type` alias's body, which is
-  a single text expression; an interface's members are a structural
-  list, so add the modifier by hand.
+  at `ReadonlyDeep`: a property missing `readonly` fails `pnpm lint`,
+  and so does one that holds a mutable array, set, or object. The rule
+  can only flag an interface, not autofix it — its fixer works by
+  pattern-replacing a `type` alias's body, which is a single text
+  expression; an interface's members are a structural list, so add the
+  modifier by hand.
 - **Wrap the type in `Readonly<...>` at the point a hook returns or
   accepts it** — e.g.
   `export function useTheme(): Readonly<ThemePreference>`. Once every

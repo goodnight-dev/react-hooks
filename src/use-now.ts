@@ -1,6 +1,9 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
 // A running clock: the readers to notify on each tick, and how to stop it.
+/* eslint-disable-next-line functional/type-declaration-immutability --
+ * A clock's set of readers changes in place as components subscribe and
+ * unsubscribe, and nothing outside this module sees the type. */
 interface Clock {
   readonly listeners: Set<() => void>;
   readonly stop: () => void;
