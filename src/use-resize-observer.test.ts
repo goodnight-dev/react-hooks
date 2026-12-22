@@ -7,9 +7,9 @@ import { useResizeObserver } from './use-resize-observer.js';
 // records observe/disconnect and lets a test fire a size.
 class MockResizeObserver {
   static instances: MockResizeObserver[] = [];
-  readonly disconnect = vi.fn();
-  readonly observe = vi.fn();
-  readonly unobserve = vi.fn();
+  readonly disconnect = vi.fn<ResizeObserver['disconnect']>();
+  readonly observe = vi.fn<ResizeObserver['observe']>();
+  readonly unobserve = vi.fn<ResizeObserver['unobserve']>();
   readonly #callback: ResizeObserverCallback;
   constructor(callback: ResizeObserverCallback) {
     this.#callback = callback;

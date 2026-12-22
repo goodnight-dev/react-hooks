@@ -221,10 +221,12 @@ describe('useNow', () => {
 
   it('hydrates as undefined, then renders the time, without a mismatch', () => {
     const container = renderServerMarkup(
-      createElement(Probe, { onRender: vi.fn() }),
+      createElement(Probe, {
+        onRender: vi.fn<(now: number | undefined) => void>(),
+      }),
     );
     const onRender = vi.fn<(now: number | undefined) => void>();
-    const onRecoverableError = vi.fn();
+    const onRecoverableError = vi.fn<(error: unknown) => void>();
 
     act(() => {
       roots.push(

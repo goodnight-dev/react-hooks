@@ -64,7 +64,9 @@ describe('useLocalStorage', () => {
   });
 
   it('returns the initial value when a stubbed getItem returns undefined', () => {
-    vi.stubGlobal('localStorage', { getItem: vi.fn() });
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn<(key: string) => undefined>(),
+    });
 
     const { result } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
 

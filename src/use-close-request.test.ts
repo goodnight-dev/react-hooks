@@ -377,7 +377,12 @@ describe('useCloseRequest', () => {
     it('does nothing during server rendering', () => {
       const { active } = installCloseWatcher();
 
-      renderToString(createElement(Panel, { log: vi.fn(), name: 'panel' }));
+      renderToString(
+        createElement(Panel, {
+          log: vi.fn<(name: string) => void>(),
+          name: 'panel',
+        }),
+      );
 
       expect(active).toHaveLength(0);
     });
