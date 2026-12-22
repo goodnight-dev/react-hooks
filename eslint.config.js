@@ -498,6 +498,64 @@ export default tseslint.config(
         },
       ],
       '@typescript-eslint/method-signature-style': 'error',
+      // Names are camelCase, and types PascalCase. A module-level `const` may
+      // also be PascalCase, or UPPER_CASE, the shape of a named number
+      // (`no-magic-numbers`). A function, or a variable or parameter that
+      // holds one, may be PascalCase, as a component is. An object's keys and
+      // a type's properties may also be UPPER_CASE or snake_case, for data
+      // formats, and a key that needs quotes may take any form. A parameter
+      // may start with `_`, the mark of one left unused on purpose. Of two
+      // equally specific selectors the first applies, so the ones for
+      // functions come first.
+      '@typescript-eslint/naming-convention': [
+        'error',
+        { format: ['camelCase', 'PascalCase'], selector: 'function' },
+        {
+          format: ['camelCase', 'PascalCase'],
+          selector: ['parameter', 'variable'],
+          types: ['function'],
+        },
+        {
+          format: ['camelCase', 'PascalCase', 'UPPER_CASE', 'snake_case'],
+          selector: 'objectLiteralProperty',
+          types: ['function'],
+        },
+        {
+          format: ['camelCase', 'PascalCase', 'UPPER_CASE', 'snake_case'],
+          selector: 'objectLiteralMethod',
+        },
+        { format: ['camelCase'], selector: 'default' },
+        { format: ['PascalCase'], selector: 'typeLike' },
+        {
+          format: ['camelCase', 'PascalCase', 'UPPER_CASE'],
+          modifiers: ['const', 'global'],
+          selector: 'variable',
+        },
+        {
+          format: ['camelCase'],
+          leadingUnderscore: 'allow',
+          selector: 'parameter',
+        },
+        { format: ['camelCase', 'PascalCase'], selector: 'import' },
+        {
+          format: ['camelCase', 'UPPER_CASE', 'snake_case'],
+          selector: [
+            'objectLiteralMethod',
+            'objectLiteralProperty',
+            'typeProperty',
+          ],
+        },
+        {
+          // An empty list skips the format check, for names that need quotes.
+          format: [],
+          modifiers: ['requiresQuotes'],
+          selector: [
+            'objectLiteralMethod',
+            'objectLiteralProperty',
+            'typeProperty',
+          ],
+        },
+      ],
       // A value turned into a string shows what it holds, never
       // `[object Object]`, and an `unknown` one is held to that too: a caught
       // error can be any value, not only an `Error`.
