@@ -159,6 +159,27 @@ break it at one site and say why there:
   repository is a maintainer's decision,** recorded in
   `eslint.config.js` with its reason.
 
+### 8. A type is checked, never asserted
+
+TypeScript checks what a value is only where the code shows it: an
+annotation, `satisfies`, or a check it follows, such as a type guard,
+`typeof`, `in`, or `instanceof`. A type assertion (`value as T`) tells
+it to stop checking, so none is written but `as const`.
+
+- **Enforced by `@typescript-eslint/consistent-type-assertions`** with
+  `assertionStyle: 'never'`. An assertion kept at one site
+  (principle 7) is also checked by
+  `@typescript-eslint/no-unsafe-type-assertion`, which reports one
+  that narrows a type or turns `any` into another, so that override
+  names both rules.
+- **A value from outside the program stays `unknown` until a check
+  accepts it,** such as a platform API that TypeScript's DOM library
+  lacks, or parsed JSON.
+- **A test's fake has the type of what it stands in for,** or, for a
+  global stubbed in with `vi.stubGlobal`, a `Pick` of the members the
+  code under test uses, so the compiler checks the fake as it checks
+  the real one.
+
 ## Development
 
 This is a [pnpm](https://pnpm.io) project; Node `>=24` (see `.nvmrc`).

@@ -467,27 +467,24 @@ export default tseslint.config(
     // expression, or an arrow that returns `as const`; a function that returns
     // a promise is `async`; and type-only imports and exports say so. An
     // unused argument or caught error is reported unless its name starts with
-    // `_`, and a `_` name that is used is reported too. An object or array
-    // literal takes its type from an annotation or `satisfies`, never from an
-    // assertion, and `as const` on a literal that is already constant is
-    // reported. Only an `Error` is thrown (a caught value may be rethrown as it
-    // came), a thenable left unhandled is a floating promise like any other,
-    // `??` replaces `||` in conditions too, and a class method that never
-    // uses `this` is written as a function. typescript-eslint's versions of
-    // four core rules replace them here, since they understand TypeScript: a
-    // `void` function's bare `return`, optional parameters, names that exist
-    // only as types.
+    // `_`, and a `_` name that is used is reported too. `as const` on a
+    // literal that is already constant is reported. Only an `Error` is thrown
+    // (a caught value may be rethrown as it came), a thenable left unhandled
+    // is a floating promise like any other, `??` replaces `||` in conditions
+    // too, and a class method that never uses `this` is written as a
+    // function. typescript-eslint's versions of four core rules replace them
+    // here, since they understand TypeScript: a `void` function's bare
+    // `return`, optional parameters, names that exist only as types.
     files: ['**/*.ts'],
     rules: {
       '@typescript-eslint/class-methods-use-this': 'error',
       '@typescript-eslint/consistent-return': 'error',
+      // No type assertion but `as const` (CONTRIBUTING.md, principle 8): a
+      // type comes from an annotation, `satisfies`, or a check TypeScript
+      // follows, such as a type guard, `in`, or `instanceof`.
       '@typescript-eslint/consistent-type-assertions': [
         'error',
-        {
-          arrayLiteralTypeAssertions: 'never',
-          assertionStyle: 'as',
-          objectLiteralTypeAssertions: 'never',
-        },
+        { assertionStyle: 'never' },
       ],
       '@typescript-eslint/consistent-type-exports': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
@@ -541,6 +538,10 @@ export default tseslint.config(
         'error',
         { checkLiteralConstAssertions: true },
       ],
+      // An assertion that an override keeps is reported here too if it
+      // narrows a type or turns `any` into another, so the override has to
+      // name this rule as well and say why the narrowing holds.
+      '@typescript-eslint/no-unsafe-type-assertion': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
         {

@@ -127,6 +127,9 @@ function createReader<T>(key: string): (initialValue: T) => T {
       value = initialValue;
     } else {
       try {
+        /* eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-type-assertion --
+         * TODO(#164): any valid JSON at this key is returned as `T`, unchecked,
+         * until the caller passes a type guard for it. */
         value = JSON.parse(raw) as T;
       } catch {
         // Foreign or corrupted content at this key — localStorage is an
