@@ -11,6 +11,12 @@ import unicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// The JavaScript and TypeScript files. ESLint applies a block without `files`
+// to every file it lints, so each block of rules written for code names these
+// files, which keeps the rules off files in other languages, such as JSON and
+// Markdown.
+const CODE_FILES = ['**/*.{cjs,js,mjs,ts}'];
+
 export default tseslint.config(
   {
     ignores: [
@@ -34,14 +40,21 @@ export default tseslint.config(
       reportUnusedInlineConfigs: 'error',
     },
   },
-  eslint.configs.recommended,
+  {
+    extends: [eslint.configs.recommended],
+    files: CODE_FILES,
+  },
   // Keep each disable directive narrow: it names the rules it turns off, a
   // block `eslint-disable` has a matching `eslint-enable`, and none repeats
   // another.
-  comments.recommended,
+  {
+    extends: [comments.recommended],
+    files: CODE_FILES,
+  },
   {
     // Every directive comment also says why, after ` -- `, so a reviewer can
     // judge the exception and a later edit can tell when it no longer applies.
+    files: CODE_FILES,
     rules: {
       '@eslint-community/eslint-comments/require-description': 'error',
     },
@@ -52,7 +65,10 @@ export default tseslint.config(
   // kind. A new line has one place to go, so a diff shows what changed rather
   // than where someone chose to put it. The preset ships every rule as an
   // error, and every one is autofixable (`eslint --fix`).
-  perfectionist.configs['recommended-natural'],
+  {
+    extends: [perfectionist.configs['recommended-natural']],
+    files: CODE_FILES,
+  },
   {
     // One order for imports, in groups with a blank line between them: side
     // effects, kept in the order written, which is the order they run in;
@@ -63,6 +79,7 @@ export default tseslint.config(
     // would put types in groups of their own, away from those values, and
     // parents in one group with siblings. ESLint fixes the order, but a
     // `type` inside mixed braces is split by hand.
+    files: CODE_FILES,
     rules: {
       'no-restricted-syntax': [
         'error',
@@ -104,10 +121,14 @@ export default tseslint.config(
   // `no-empty-character-class`) with its own, stricter versions. The two
   // blocks after it raise its warnings and record each departure, with its
   // reason.
-  regexp.configs.all,
+  {
+    extends: [regexp.configs.all],
+    files: CODE_FILES,
+  },
   {
     // The regexp preset ships these six as warnings. As errors, they fail
     // every lint run, not only the ones that pass `--max-warnings 0`.
+    files: CODE_FILES,
     rules: {
       'regexp/confusing-quantifier': 'error',
       'regexp/no-empty-alternative': 'error',
@@ -118,6 +139,7 @@ export default tseslint.config(
     },
   },
   {
+    files: CODE_FILES,
     rules: {
       // unicorn/prefer-unicode-code-point-escapes writes a character as
       // `\u{A9}`, in strings and regular expressions alike, where this rule's
@@ -146,8 +168,12 @@ export default tseslint.config(
   // clauses, `Set#has`, numeric separators, names without abbreviations,
   // booleans named as questions) and code that is likely a mistake. The two
   // blocks after it record each departure, with its reason.
-  unicorn.configs.all,
   {
+    extends: [unicorn.configs.all],
+    files: CODE_FILES,
+  },
+  {
+    files: CODE_FILES,
     rules: {
       // A comment writes a tool, format, or acronym the way it is spelled
       // (`GitHub`, `JSON`, `URL`), as the rule's strict default asks, except
@@ -255,6 +281,7 @@ export default tseslint.config(
     // value could drift. The typescript-eslint version also understands
     // TypeScript syntax, such as enums and numeric literal types; the core rule
     // it extends stays off, so no number is reported twice.
+    files: CODE_FILES,
     plugins: { '@typescript-eslint': tseslint.plugin },
     rules: {
       '@typescript-eslint/no-magic-numbers': [
@@ -270,6 +297,7 @@ export default tseslint.config(
     // argument. typescript-eslint's version does not count a `this: void`
     // parameter, which TypeScript erases; the core rule stays off, so no
     // function is reported twice.
+    files: CODE_FILES,
     plugins: { '@typescript-eslint': tseslint.plugin },
     rules: {
       '@typescript-eslint/max-params': ['error', { max: 3 }],
@@ -277,7 +305,7 @@ export default tseslint.config(
     },
   },
   {
-    // Stricter core rules, for every file. Most catch code that reads one way
+    // Stricter core rules, for all code. Most catch code that reads one way
     // and runs another: `==`, implicit coercion, a reassigned parameter, a
     // value returned from a Promise executor or a constructor, `parseInt`
     // without a radix, a regular expression without the `v` flag, an array
@@ -291,6 +319,7 @@ export default tseslint.config(
     // `no-nested-ternary` off in favor of its own version, which
     // eslint-config-prettier then turns off; the core rule stays on.
     // typescript-eslint extends four of them for TypeScript files, below.
+    files: CODE_FILES,
     rules: {
       'accessor-pairs': 'error',
       'array-callback-return': 'error',
@@ -899,6 +928,7 @@ export default tseslint.config(
     // repository, and its reason after ` -- ` says why the rule is wrong there,
     // citing the benchmark when the reason is performance (CONTRIBUTING.md,
     // principle 7).
+    files: CODE_FILES,
     rules: {
       complexity: ['error', { max: 10, variant: 'classic' }],
       'max-depth': ['error', { max: 3 }],
@@ -911,6 +941,7 @@ export default tseslint.config(
     // work nobody has filed. unicorn's rule below checks it, and core
     // `no-warning-comments`, which also rejects a marker with its issue, stays
     // off.
+    files: CODE_FILES,
     rules: {
       'no-warning-comments': 'off',
       'unicorn/expiring-todo-comments': [
@@ -919,11 +950,15 @@ export default tseslint.config(
       ],
     },
   },
-  prettier,
+  {
+    extends: [prettier],
+    files: CODE_FILES,
+  },
   {
     // eslint-config-prettier turns `curly` off, because some of its options
     // fight Prettier's formatting. `all` never does: every `if`, `else` and
     // loop body takes braces, so a line added to one cannot land outside it.
+    files: CODE_FILES,
     rules: {
       curly: ['error', 'all'],
       // eslint-config-prettier turns this off too, since by default it
