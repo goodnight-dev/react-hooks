@@ -1,10 +1,14 @@
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import eslint from '@eslint/js';
+import json from '@eslint/json';
+import markdown from '@eslint/markdown';
 import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import functional from 'eslint-plugin-functional';
 import jsdoc from 'eslint-plugin-jsdoc';
+import packageJson from 'eslint-plugin-package-json';
 import perfectionist from 'eslint-plugin-perfectionist';
+import { configs as pnpm } from 'eslint-plugin-pnpm';
 import reactHooks from 'eslint-plugin-react-hooks';
 import regexp from 'eslint-plugin-regexp';
 import unicorn from 'eslint-plugin-unicorn';
@@ -990,6 +994,128 @@ export default tseslint.config(
       'vitest/padding-around-before-each-blocks': 'error',
       'vitest/padding-around-describe-blocks': 'error',
       'vitest/padding-around-test-blocks': 'error',
+    },
+  },
+  {
+    // JSON: no duplicate, empty, or unnormalized keys, no unsafe values, and
+    // unicorn's checks for JSON. package.json takes its own rules below.
+    extends: [json.configs.recommended, unicorn.configs['recommended-json']],
+    files: ['**/*.json'],
+    ignores: ['**/package.json'],
+    language: 'json/json',
+  },
+  {
+    // The TypeScript and TypeDoc configs explain their settings in comments,
+    // which JSON with comments allows.
+    files: ['**/tsconfig*.json', 'typedoc.json'],
+    language: 'json/jsonc',
+  },
+  // package.json: the fields a published package needs, its properties in
+  // the standard order, and its collections sorted.
+  packageJson.configs['recommended-publishable'],
+  packageJson.configs.stylistic,
+  {
+    files: ['**/package.json'],
+    rules: {
+      // No runtime dependencies (CONTRIBUTING.md, principle 2). React comes
+      // from the app that uses the hooks, as a peer dependency.
+      'package-json/restrict-top-level-properties': [
+        'error',
+        {
+          ban: [
+            'bundleDependencies',
+            'bundledDependencies',
+            'dependencies',
+            'optionalDependencies',
+          ],
+        },
+      ],
+    },
+  },
+  // Every devDependency takes its version from the pnpm catalog, and the
+  // catalog has no unused or repeated entries.
+  pnpm.json,
+  pnpm.yaml,
+  {
+    files: ['**/package.json'],
+    rules: {
+      // Its fix writes the catalog into pnpm-workspace.yaml from any lint run,
+      // `--fix` or not, since ESLint builds every fix as it reports. The check
+      // stays, and `catalogMode: strict` keeps `pnpm add` from writing a
+      // version outside the catalog in the first place.
+      'pnpm/json-enforce-catalog': ['error', { autofix: false }],
+    },
+  },
+  {
+    files: ['pnpm-workspace.yaml'],
+    rules: {
+      // The supply-chain settings keep their values: loosening one fails the
+      // lint, so it takes a change here too, where review sees it.
+      'pnpm/yaml-enforce-settings': [
+        'error',
+        {
+          autofix: false,
+          settings: {
+            blockExoticSubdeps: true,
+            catalogMode: 'strict',
+            minimumReleaseAge: 4_320,
+            minimumReleaseAgeExclude: ['@goodnight-dev/*'],
+            minimumReleaseAgeIgnoreMissingTime: false,
+            minimumReleaseAgeStrict: true,
+            skills: { dirs: [] },
+            strictDepBuilds: true,
+            trustPolicy: 'no-downgrade',
+          },
+        },
+      ],
+    },
+  },
+  {
+    // Markdown as GitHub renders it: the recommended checks and unicorn's,
+    // no raw HTML, which GitHub strips, and every table row the width of its
+    // header.
+    extends: [
+      markdown.configs.recommended,
+      unicorn.configs['recommended-markdown'],
+    ],
+    files: ['**/*.md'],
+    language: 'markdown/gfm',
+    rules: {
+      'markdown/no-html': 'error',
+      'markdown/table-column-count': 'error',
+      // GitHub looks for its community files by these uppercase names.
+      'unicorn/filename-case': [
+        'error',
+        {
+          case: 'kebabCase',
+          ignore: [
+            /^(?:CHANGELOG|CODE_OF_CONDUCT|CONTRIBUTING|PULL_REQUEST_TEMPLATE|README|SECURITY)\.md$/v,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // A changeset opens with YAML front matter that names the version bump.
+    files: ['.changeset/*.md'],
+    languageOptions: { frontmatter: 'yaml' },
+  },
+  {
+    // unicorn's JSON and Markdown presets take its defaults, so two choices
+    // made for code are made again here: a work-in-progress marker names its
+    // issue, as `TODO(#123)` does, and `ref` and `props` are React's words
+    // (`use-latest-ref.md`).
+    files: ['**/*.json', '**/*.md'],
+    ignores: ['**/package.json'],
+    rules: {
+      'unicorn/expiring-todo-comments': [
+        'error',
+        { allowWarningComments: false, ignore: [String.raw`\(#\d+\)`] },
+      ],
+      'unicorn/name-replacements': [
+        'error',
+        { replacements: { props: false, ref: false } },
+      ],
     },
   },
 );

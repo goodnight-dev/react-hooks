@@ -22,7 +22,7 @@ pre-commit:
     - pnpm-lock.yaml
   jobs:
     - name: lint
-      glob: '**/*.{ts,js,mjs,cjs}'
+      glob: '**/*.{ts,js,mjs,cjs,json,md,yaml}'
       run:
         pnpm exec eslint --max-warnings 0 --no-warn-ignored --fix {staged_files}
       stage_fixed: true
