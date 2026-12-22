@@ -1,11 +1,9 @@
 # Not a multi-package workspace — this file exists only because pnpm 11 and
 # later read their settings from here, not from package.json.
 
-# esbuild and lefthook need to run install scripts (esbuild fetches its
-# platform binary; lefthook installs the git hooks). pnpm blocks dependency
-# build scripts by default, so allow them explicitly.
+# lefthook needs to run its install script, which installs the git hooks. pnpm
+# blocks dependency build scripts by default, so allow it explicitly.
 allowBuilds:
-  esbuild: true
   lefthook: true
 
 # Fail the install when a new release of a package has a weaker trust level
