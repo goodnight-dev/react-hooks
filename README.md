@@ -202,8 +202,8 @@ pnpm docs:build     # generate the API docs site (TypeDoc)
   generated from TSDoc comments.
 - **[Roadmap](./docs/roadmap.md)** — the road to 1.0.0 and what it
   will promise.
-- **[`docs/`](./docs/)** — recipes (adding a hook, cutting a release)
-  and architecture decision records.
+- **[`docs/`](./docs/README.md)** — recipes (adding a hook, cutting a
+  release) and architecture decision records.
 
 ## License
 

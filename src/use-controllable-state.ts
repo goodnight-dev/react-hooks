@@ -3,7 +3,11 @@ import { useCallback, useInsertionEffect, useRef, useState } from 'react';
 
 import { useLatestRef } from './use-latest-ref.js';
 
-/** Options for {@link useControllableState}. */
+/**
+ * Options for {@link useControllableState}.
+ *
+ * @typeParam T - the type of the state.
+ */
 export interface ControllableStateOptions<T> {
   /**
    * The value while the hook is uncontrolled. Only its first value is used,
@@ -65,6 +69,7 @@ interface Stored<T> {
  * It keeps its state in React and reads nothing outside it, so it is SSR-safe
  * as is: the server renders `value`, or `defaultValue`.
  *
+ * @typeParam T - the type of the state.
  * @param options `value` while controlled, `defaultValue` while not, and
  * `onChange` for every change.
  * @returns the current value and a stable `setValue`, which takes a value or

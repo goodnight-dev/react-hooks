@@ -4,10 +4,14 @@ import { useMediaQuery } from './use-media-query.js';
 
 const QUERY = '(prefers-color-scheme: dark)';
 
+/** The color scheme {@link useTheme} reads from `prefers-color-scheme`. */
 export type Theme = 'dark' | 'light';
 
+/** The color scheme preference {@link useTheme} returns. */
 export interface ThemePreference {
+  /** Whether `theme` is `'dark'`; `false` while it is `undefined`. */
   readonly isDarkMode: boolean;
+  /** Whether `theme` is `'light'`; `false` while it is `undefined`. */
   readonly isLightMode: boolean;
   /**
    * `'dark'` or `'light'`, or `undefined` before the client has reported its

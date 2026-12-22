@@ -26,10 +26,14 @@ const SAME_TAB_EVENT = 'goodnight-dev:use-local-storage';
  * `initialValue` passed with the new key, and so does going back to an
  * earlier one.
  *
+ * @typeParam T - The type of the stored value.
  * @param key - The `localStorage` key. Changing it switches to that key's
  * own value, subscribing and reading independently.
  * @param initialValue - Returned when `key` has nothing stored yet, and
  * used as-is during SSR (there is no `localStorage` on the server).
+ * @returns `[value, setValue]`: the value stored at `key`, or `initialValue`
+ * while it has nothing stored, and a setter that takes a value or an
+ * updater, as `useState`'s does.
  *
  * @example
  * ```tsx

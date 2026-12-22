@@ -9,9 +9,13 @@ import { useDebouncedCallback } from './use-debounced-callback.js';
  * props.
  */
 export interface HoverPrefetchHandlers {
+  /** Drops the prefetch if it has not fired yet. */
   readonly onBlur: () => void;
+  /** Starts the wait after which the prefetch fires, or restarts it. */
   readonly onFocus: () => void;
+  /** Starts the wait after which the prefetch fires, or restarts it. */
   readonly onMouseEnter: () => void;
+  /** Drops the prefetch if it has not fired yet. */
   readonly onMouseLeave: () => void;
 }
 
@@ -110,13 +114,11 @@ export function useHoverPrefetch(
   }, [intent]);
 }
 
-/**
- * Whether the user has asked the browser to cut data usage (`Save-Data`), per
- * the Network Information API. Read at fire time, never during render. The API
- * is Chromium-only and absent from TypeScript's DOM lib, hence each step of the
- * read is checked; where it does not exist this is `false` and the prefetch
- * runs.
- */
+// Whether the user has asked the browser to cut data usage (`Save-Data`), per
+// the Network Information API. Read at fire time, never during render. The API
+// is Chromium-only and absent from TypeScript's DOM lib, hence each step of the
+// read is checked; where it does not exist this is `false` and the prefetch
+// runs.
 function shouldSaveData(): boolean {
   if (!('connection' in navigator)) {
     return false;

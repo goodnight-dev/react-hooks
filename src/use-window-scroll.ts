@@ -1,5 +1,6 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 
+/** The window's scroll offset, as {@link useWindowScroll} returns it. */
 export interface WindowScroll {
   /**
    * The horizontal scroll offset in CSS pixels (`window.scrollX`), or

@@ -8,6 +8,7 @@ import { useLatestRef } from './use-latest-ref.js';
  * element whose presses count as inside: usually the trigger and the panel.
  */
 export interface ClickOutsideHandlers {
+  /** Marks a press on this element, or in its React tree, as inside. */
   readonly onPointerDownCapture: (event: ReactPointerEvent) => void;
 }
 

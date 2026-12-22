@@ -1,6 +1,7 @@
 import type { RefCallback } from 'react';
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 
+/** The size of the element {@link useResizeObserver} observes. */
 export interface ElementSize {
   /** The observed element's content-box height in CSS pixels. */
   readonly height: number;

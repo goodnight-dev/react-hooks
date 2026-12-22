@@ -4,9 +4,13 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 /**
  * What {@link useRemovalFocus} returns: the call that notes a removal, and a
  * ref callback for each row's focus target.
+ *
+ * @typeParam Key - the type of the rows' keys.
  */
 export interface RemovalFocus<Key> {
+  /** Notes that the user confirmed removing the row with this key. */
   readonly removing: (key: Key) => void;
+  /** Makes the ref callback for the focus target of the row with this key. */
   readonly target: (key: Key) => RefCallback<HTMLElement>;
 }
 
