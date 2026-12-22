@@ -3,6 +3,7 @@ import eslint from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import functional from 'eslint-plugin-functional';
+import jsdoc from 'eslint-plugin-jsdoc';
 import perfectionist from 'eslint-plugin-perfectionist';
 import reactHooks from 'eslint-plugin-react-hooks';
 import regexp from 'eslint-plugin-regexp';
@@ -685,6 +686,124 @@ export default tseslint.config(
       'default-param-last': 'off',
       'no-loop-func': 'off',
       'no-shadow': 'off',
+    },
+  },
+  {
+    // Doc comments, which TypeDoc renders as the API reference
+    // (CONTRIBUTING.md, principle 9): every eslint-plugin-jsdoc rule for
+    // TypeScript, so one that is new in an upgrade is on from the start. TSDoc
+    // writes a type parameter as `@typeParam`, not JSDoc's `@template`, so
+    // that is the name the plugin asks for. The block after this one keeps the
+    // rules that ask for each part of a doc comment to the shipped modules.
+    files: ['**/*.ts'],
+    plugins: { jsdoc },
+    rules: {
+      ...jsdoc.configs['flat/all-typescript-error'].rules,
+      // A wrapped item of a Markdown list continues under its text, as the
+      // README and the rationale docs write lists; this rule wants every line
+      // of a doc comment to start at the margin.
+      'jsdoc/check-indentation': 'off',
+      // An options object's properties are documented on its exported type,
+      // which TypeDoc links from the parameter, so a doc comment does not list
+      // them again (`useControllableState`'s `options`). The same holds for
+      // `require-param`.
+      'jsdoc/check-param-names': ['error', { checkDestructured: false }],
+      // TSDoc's and TypeDoc's tags only, and none that repeats what a
+      // TypeScript type already says (`@type`, `@class`).
+      'jsdoc/check-tag-names': ['error', { typed: true }],
+      // A `//` comment is for the reader of the code, and a `/** */` one for
+      // the API reference; this rule would turn the first into the second.
+      'jsdoc/convert-to-jsdoc-comments': 'off',
+      // It reads a `?` or a `.` inside a code span as the end of a sentence, so
+      // a ternary in backticks (`open ? close : undefined`) is reported, and
+      // its fix capitalizes the code.
+      'jsdoc/require-description-complete-sentence': 'off',
+      // A helper exported for the package's own modules is marked `@internal`,
+      // which TypeDoc leaves out, and needs no example.
+      'jsdoc/require-example': [
+        'error',
+        { exemptedBy: ['inheritdoc', 'internal'] },
+      ],
+      // TypeDoc documents a module through its exports, and each hook's
+      // rationale doc sits beside it (principle 3), so a `@file` block would
+      // add nothing.
+      'jsdoc/require-file-overview': 'off',
+      // TSDoc puts a hyphen between a parameter's name and its description,
+      // for a type parameter too.
+      'jsdoc/require-hyphen-before-param-description': [
+        'error',
+        'always',
+        { tags: { typeParam: 'always' } },
+      ],
+      // Every export has a doc comment: a function, a class, an interface, a
+      // type alias, or an enum.
+      'jsdoc/require-jsdoc': [
+        'error',
+        {
+          contexts: [
+            'TSEnumDeclaration',
+            'TSInterfaceDeclaration',
+            'TSTypeAliasDeclaration',
+          ],
+          publicOnly: true,
+          require: {
+            ArrowFunctionExpression: true,
+            ClassDeclaration: true,
+            FunctionDeclaration: true,
+            FunctionExpression: true,
+          },
+        },
+      ],
+      'jsdoc/require-param': ['error', { checkDestructured: false }],
+      // The plugin's own order for the tags in use, with `@typeParam` where it
+      // puts `@template`. A tag it does not list goes after these.
+      'jsdoc/sort-tags': [
+        'error',
+        {
+          reportIntraTagGroupSpacing: false,
+          tagSequence: [
+            {
+              tags: [
+                'typeParam',
+                'internal',
+                'param',
+                'returns',
+                'throws',
+                'see',
+                'example',
+                'deprecated',
+              ],
+            },
+          ],
+        },
+      ],
+      // One blank line between the description and the tags, and any number
+      // between tags, since an `@example` is set apart by one.
+      'jsdoc/tag-lines': ['error', 'any', { startLines: 1 }],
+    },
+    settings: {
+      jsdoc: {
+        mode: 'typescript',
+        tagNamePreference: { template: 'typeParam' },
+      },
+    },
+  },
+  {
+    // The rules that ask a doc comment for each part of what it documents (an
+    // example, the type parameters, the parameters, the return value, what it
+    // throws, rejects with, or yields) hold for the shipped modules, whose doc
+    // comments TypeDoc renders, and not for the tests and the tooling, whose
+    // doc comments are never rendered.
+    files: ['**/*.ts'],
+    ignores: ['src/**/*.ts', '!src/**/*.test.ts'],
+    rules: {
+      'jsdoc/require-example': 'off',
+      'jsdoc/require-param': 'off',
+      'jsdoc/require-rejects': 'off',
+      'jsdoc/require-returns': 'off',
+      'jsdoc/require-template': 'off',
+      'jsdoc/require-throws': 'off',
+      'jsdoc/require-yields': 'off',
     },
   },
   {
