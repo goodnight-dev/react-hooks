@@ -25,8 +25,8 @@ export function useHash(): string | undefined {
 }
 ```
 
-The same shape as [`useOnlineStatus`](./use-online-status.md) and
-[`usePageVisibility`](./use-page-visibility.md): one fixed piece of
+The same shape as [`useOnlineStatus`](use-online-status.md) and
+[`usePageVisibility`](use-page-visibility.md): one fixed piece of
 browser state, one event, a primitive snapshot, module-scope closures,
 no cache.
 
@@ -54,7 +54,7 @@ Why this one:
   `.slice(1)` if they want it. Same faithful-to-the-API stance as
   `useWindowSize` returning `innerWidth` directly. See alternative #2.
 - **Read-only — no `setHash`.** The clearest contrast in the package
-  is with [`useLocalStorage`](./use-local-storage.md), which _does_
+  is with [`useLocalStorage`](use-local-storage.md), which _does_
   return a setter. The difference is that storage has no ergonomic
   native writer, so the hook owns one; the fragment already has two
   (`<a href="#…">` and `location.hash = …`), and the reactive need is
@@ -68,11 +68,11 @@ Why this one:
   `useWindowSize` / `useWindowScroll` there is nothing to memoize, and
   because nothing closes over a per-call argument, `subscribe` /
   `getSnapshot` are shared module constants (contrast
-  [`useLocalStorage`](./use-local-storage.md), whose `subscribe`
-  closes over `key`). `window.location` is read unguarded for the same
-  reason the other hooks read `window` unguarded — React only calls
-  these in the browser, which holds while they stay private closures
-  (see [use-theme.md](./use-theme.md)).
+  [`useLocalStorage`](use-local-storage.md), whose `subscribe` closes
+  over `key`). `window.location` is read unguarded for the same reason
+  the other hooks read `window` unguarded — React only calls these in
+  the browser, which holds while they stay private closures (see
+  [use-theme.md](use-theme.md)).
 
 ## Alternatives considered
 

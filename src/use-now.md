@@ -139,9 +139,9 @@ Why this one:
   uses a timestamp as its example of content that is "unavoidably
   different between the server and the client." `undefined` makes that
   mismatch impossible instead of silenced.
-  [`useIsHydrated`](./use-is-hydrated.md) returns a known `false` on
-  the server; here the server's only answer would be its own time,
-  which is a guess. See alternative #4.
+  [`useIsHydrated`](use-is-hydrated.md) returns a known `false` on the
+  server; here the server's only answer would be its own time, which
+  is a guess. See alternative #4.
 - **One clock per interval.** A module-level map holds the running
   clocks, one per interval. A reader's `subscribe` adds its listener
   to the interval's clock, starting the clock if it is the first; the
@@ -182,7 +182,7 @@ Why this one:
   meaningless, and the timer's delay would be `NaN`, negative, or
   infinite, all of which a browser's `setTimeout` treats as zero, so
   the shared clock would fire as fast as the browser allows, for every
-  reader of that interval. [`useInterval`](./use-interval.md) accepts
+  reader of that interval. [`useInterval`](use-interval.md) accepts
   any delay, because a short interval is a real request there; no such
   interval means anything for a clock. A `RangeError` thrown during
   render fails at the component that passed it.

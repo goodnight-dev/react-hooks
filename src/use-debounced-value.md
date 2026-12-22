@@ -21,12 +21,12 @@ export function useDebouncedValue<T>(value: T, delay: number): T {
 ```
 
 This is the composition payoff of
-[`useDebouncedCallback`](./use-debounced-callback.md): a debounced
-call to the setter is the stable callback, and an effect feeds it each
-new `value`. The whole debounce mechanism — the timer, the
-latest-closure ref, cleanup on unmount, the stable identity that keeps
-the effect from re-subscribing — lives in that one hook, the same way
-`useTheme` is a thin derivation over `useMediaQuery`.
+[`useDebouncedCallback`](use-debounced-callback.md): a debounced call
+to the setter is the stable callback, and an effect feeds it each new
+`value`. The whole debounce mechanism — the timer, the latest-closure
+ref, cleanup on unmount, the stable identity that keeps the effect
+from re-subscribing — lives in that one hook, the same way `useTheme`
+is a thin derivation over `useMediaQuery`.
 
 Why this one:
 
@@ -68,7 +68,7 @@ useEffect(() => {
 
 - Correct and common, and arguably simpler read in isolation. Rejected
   because it duplicates the debounce timer this package already has in
-  [`useDebouncedCallback`](./use-debounced-callback.md): two copies of
+  [`useDebouncedCallback`](use-debounced-callback.md): two copies of
   the same mechanism to keep in step, for no gain. Composing is the
   same call `useTheme` makes over `useMediaQuery` — one
   implementation, reused. (One behavioral note: this inline version
@@ -89,7 +89,7 @@ useEffect(() => {
 - That is just the undebounced `value`; the point of this hook is the
   _trailing_ settle. Leading-edge behavior belongs to the callback
   primitive's options (see
-  [use-debounced-callback.md § 2](./use-debounced-callback.md)), not
+  [use-debounced-callback.md § 2](use-debounced-callback.md)), not
   here.
 
 ### 4. Passing the value and the setter bare
@@ -116,9 +116,8 @@ const update = useDebouncedCallback(setDebounced, delay);
   (contrast the SSR-`undefined` subscription hooks — this one has a
   real value from the start).
 - **A new `delay` applies to the next change, not an in-flight one** —
-  inherited from
-  [`useDebouncedCallback`](./use-debounced-callback.md). Prefer a
-  stable `delay`.
+  inherited from [`useDebouncedCallback`](use-debounced-callback.md).
+  Prefer a stable `delay`.
 - **Equal values do not re-render.** If `value` changes and then
   settles back to something `Object.is`-equal to the current debounced
   value, React skips the update — expected, not a missed change.

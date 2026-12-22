@@ -39,10 +39,10 @@ return useMemo<ThrottledCallback<Arguments>>(() => {
 ```
 
 The rate-limiting sibling of
-[`useDebouncedCallback`](./use-debounced-callback.md). It shares that
+[`useDebouncedCallback`](use-debounced-callback.md). It shares that
 hook's spine — a stable identity from `useMemo` over stable refs, the
 `callback`/`delay` read through refs from the shared
-[`useLatestRef`](./use-latest-ref.md), synced in an effect
+[`useLatestRef`](use-latest-ref.md), synced in an effect
 (concurrent-safe, never stale), a `cancel()` method, cleanup on
 unmount — so that reasoning is not repeated here. Debounce and
 throttle differ only in _when_ they fire: debounce waits for a burst
@@ -104,8 +104,8 @@ if (timerRef.current === null) {
 ### 2. Trailing edge only
 
 - Fire only at the end of each window, never on the leading edge. This
-  is close to [`useDebouncedCallback`](./use-debounced-callback.md)
-  with a maximum wait, and loses the immediate first response that
+  is close to [`useDebouncedCallback`](use-debounced-callback.md) with
+  a maximum wait, and loses the immediate first response that
   distinguishes throttle from debounce. If "wait for the burst to
   settle" is what you want, that is debounce; reach for it directly.
 
@@ -131,7 +131,7 @@ else scheduleTrailing(remaining);
   but configurable edges are a larger API to design, type, and
   document for a need no consumer here has; the leading+trailing
   default covers the common case. Same minimal-surface call as
-  [`useDebouncedCallback`](./use-debounced-callback.md) declining a
+  [`useDebouncedCallback`](use-debounced-callback.md) declining a
   configurable edge — add it if a concrete need appears.
 
 ### 5. `lodash.throttle` wrapped in a hook
@@ -155,8 +155,8 @@ else scheduleTrailing(remaining);
 - **A changed `delay` applies to the next window.** `delay` is read
   when a window opens (via its ref), so a delay change does not
   reschedule a window already in flight — the same contract as
-  [`useDebouncedCallback`](./use-debounced-callback.md).
+  [`useDebouncedCallback`](use-debounced-callback.md).
 - **This throttles an _action_.** There is no `useThrottledValue`; to
   throttle a changing value, throttle the setter, or reach for
-  [`useDebouncedValue`](./use-debounced-value.md) if "settle after it
+  [`useDebouncedValue`](use-debounced-value.md) if "settle after it
   stops" fits better than "sample while it changes."

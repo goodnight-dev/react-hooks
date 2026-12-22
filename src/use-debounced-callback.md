@@ -57,18 +57,18 @@ Why this one:
   safe in a dependency array, as a `React.memo` child's prop, or as an
   event handler, with nothing to re-bind. The memo depends only on the
   `callbackRef` / `delayRef` identities from
-  [`useLatestRef`](./use-latest-ref.md), which never change — so it is
+  [`useLatestRef`](use-latest-ref.md), which never change — so it is
   not rebuilt when `callback` or `delay` change. Rebuilding it
   whenever `callback` changes (alternative #3) would defeat all of
   that.
 - **Latest closure through the shared
-  [`useLatestRef`](./use-latest-ref.md).** Because the returned
-  function never changes, it must not close over a stale `callback` /
-  `delay`. Both are read at fire time from refs that `useLatestRef`
-  keeps current — updated in an effect, _after_ commit, not during
-  render. Mutating a ref mid-render is the tempting shortcut, but a
-  concurrent render can be started and thrown away, so the ref could
-  end up holding a value from a render that never committed. That
+  [`useLatestRef`](use-latest-ref.md).** Because the returned function
+  never changes, it must not close over a stale `callback` / `delay`.
+  Both are read at fire time from refs that `useLatestRef` keeps
+  current — updated in an effect, _after_ commit, not during render.
+  Mutating a ref mid-render is the tempting shortcut, but a concurrent
+  render can be started and thrown away, so the ref could end up
+  holding a value from a render that never committed. That
   concurrent-safe sync is why the latest-ref pattern was worth
   extracting into one internal primitive the debounce, throttle, and
   timer hooks share, by the same discipline as the subscription hooks
@@ -170,7 +170,6 @@ callbackRef.current = callback; // in the component body
   invocation waits out the delay. If you need "act now, then settle,"
   this is the wrong primitive (alternative #2).
 - **For a debounced _value_, reach for
-  [`useDebouncedValue`](./use-debounced-value.md).** This hook
-  debounces an _action_; wrapping a `setState` in it to debounce a
-  value works but is exactly what `useDebouncedValue` already
-  packages.
+  [`useDebouncedValue`](use-debounced-value.md).** This hook debounces
+  an _action_; wrapping a `setState` in it to debounce a value works
+  but is exactly what `useDebouncedValue` already packages.

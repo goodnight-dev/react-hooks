@@ -10,23 +10,24 @@
     "esm",
     "tree-shakable"
   ],
-  "license": "MIT",
-  "author": "Ian Goodnight",
   "homepage": "https://github.com/goodnight-dev/react-hooks#readme",
+  "bugs": {
+    "url": "https://github.com/goodnight-dev/react-hooks/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/goodnight-dev/react-hooks.git"
   },
-  "bugs": {
-    "url": "https://github.com/goodnight-dev/react-hooks/issues"
-  },
-  "type": "module",
+  "license": "MIT",
+  "author": "Ian Goodnight",
   "sideEffects": false,
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./package.json": "./package.json",
     "./useClickOutside": {
       "types": "./dist/use-click-outside.d.mts",
       "import": "./dist/use-click-outside.mjs"
@@ -130,41 +131,30 @@
     "./useWindowSize": {
       "types": "./dist/use-window-size.d.mts",
       "import": "./dist/use-window-size.mjs"
-    },
-    "./package.json": "./package.json"
+    }
   },
   "files": [
     "dist"
   ],
-  "peerDependencies": {
-    "react": ">=19.0.0"
-  },
-  "engines": {
-    "node": ">=24"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "packageManager": "pnpm@12.25.0",
   "scripts": {
-    "prepare": "lefthook install",
+    "attw": "attw --pack --profile esm-only .",
     "build": "tsdown",
+    "changeset": "changeset",
+    "check": "pnpm run format && pnpm run lint && pnpm run build && pnpm run typecheck && pnpm run docs:check && pnpm run test:coverage && pnpm run check:exports",
+    "check:exports": "pnpm run publint && pnpm run attw",
     "docs:build": "typedoc",
     "docs:check": "typedoc --emit none",
     "docs:watch": "typedoc --watch",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "lint": "eslint . --max-warnings 0",
-    "lint:fix": "eslint . --max-warnings 0 --fix",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --max-warnings 0 --fix",
+    "prepare": "lefthook install",
     "publint": "publint --strict",
-    "attw": "attw --pack --profile esm-only .",
-    "check:exports": "pnpm run publint && pnpm run attw",
-    "check": "pnpm run format && pnpm run lint && pnpm run build && pnpm run typecheck && pnpm run docs:check && pnpm run test:coverage && pnpm run check:exports",
-    "changeset": "changeset",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "version-packages": "changeset version"
   },
   "devDependencies": {
@@ -205,5 +195,15 @@
     "typescript-eslint": "catalog:",
     "unrun": "catalog:",
     "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0"
+  },
+  "packageManager": "pnpm@12.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

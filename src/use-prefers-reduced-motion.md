@@ -13,8 +13,8 @@ export function usePrefersReducedMotion(): boolean | undefined {
 }
 ```
 
-The thinnest specialization of [`useMediaQuery`](./use-media-query.md)
-in the package. [`useTheme`](./use-theme.md) at least reshapes its
+The thinnest specialization of [`useMediaQuery`](use-media-query.md)
+in the package. [`useTheme`](use-theme.md) at least reshapes its
 boolean into a `Theme` label; here there is nothing to derive, so the
 hook returns `useMediaQuery`'s `boolean | undefined` untouched. The
 subscription mechanics (`useSyncExternalStore`, one `MediaQueryList`
@@ -99,7 +99,7 @@ return prefersReducedMotion;
   component back entirely until it knows cannot tell "unknown" from
   "reduce."
 - **It pays on every mount.** This is the `useEffect` + `useState`
-  shape that [use-is-hydrated.md § 1](./use-is-hydrated.md) describes.
+  shape that [use-is-hydrated.md § 1](use-is-hydrated.md) describes.
   State starts at `true` on every mount, so every component that
   mounts long after hydration renders its still version first, commits
   it, and only then switches to the animated one. An entry animation
@@ -110,7 +110,7 @@ return prefersReducedMotion;
   (`getServerSnapshot` returning `true`) would fix the second problem
   but not the first. The one subscription in this package whose server
   snapshot is not `undefined` is
-  [`useIsHydrated`](./use-is-hydrated.md), and its `false` is a known
+  [`useIsHydrated`](use-is-hydrated.md), and its `false` is a known
   fact about the server, not a guess about the user.
 
 ### 2. Returning a policy alongside the preference

@@ -97,7 +97,7 @@ export function useWindowSize(): Readonly<WindowSize> | undefined { ... }
 ### 2. `useEffect` + `useState`
 
 Same shape as the rejected alternative in
-[`use-theme.md`](./use-theme.md#1-useeffect--usestate): a lazy
+[`use-theme.md`](use-theme.md#1-useeffect--usestate): a lazy
 `useState` initializer that reads `window.innerWidth` throws during
 SSR unless guarded, and a `resize` handler that calls `setState` from
 an effect can desync from a store update under concurrent rendering.

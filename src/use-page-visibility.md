@@ -27,7 +27,7 @@ export function usePageVisibility(): boolean | undefined {
 }
 ```
 
-This is the same shape as [`useOnlineStatus`](./use-online-status.md):
+This is the same shape as [`useOnlineStatus`](use-online-status.md):
 one piece of ambient browser state, one event, a primitive snapshot.
 The two are near twins — connectivity and visibility are both single
 facts the browser maintains and announces with a dedicated event.
@@ -67,18 +67,18 @@ Why this one:
   decision ("which bit do we expose") in one visible place.
 - **No caching `ref`, and module-scope closures.** `getSnapshot`
   returns a primitive `boolean`, already `Object.is`-stable across
-  calls, so — unlike [`useWindowSize`](./use-window-size.md) and
-  [`useLocalStorage`](./use-local-storage.md), whose object / parsed
+  calls, so — unlike [`useWindowSize`](use-window-size.md) and
+  [`useLocalStorage`](use-local-storage.md), whose object / parsed
   snapshots need a cache — there is nothing to memoize. And because
   `subscribe` / `getSnapshot` close over no per-call arguments, they
   are module-level constants shared across every hook instance rather
   than closures rebuilt per render (contrast
-  [`useMediaQuery`](./use-media-query.md), whose `query` argument
-  forces `useCallback`). `document` is read unguarded for the same
-  reason `useTheme` reads `window` unguarded — React guarantees
-  `getSnapshot` / `subscribe` run only in the browser, a guarantee
-  that holds while they stay private, non-exported closures (see
-  [use-theme.md](./use-theme.md)).
+  [`useMediaQuery`](use-media-query.md), whose `query` argument forces
+  `useCallback`). `document` is read unguarded for the same reason
+  `useTheme` reads `window` unguarded — React guarantees `getSnapshot`
+  / `subscribe` run only in the browser, a guarantee that holds while
+  they stay private, non-exported closures (see
+  [use-theme.md](use-theme.md)).
 
 ## Alternatives considered
 
@@ -117,8 +117,8 @@ const getServerSnapshot = (): boolean => true; // "assume visible on the server"
   in precisely the case a caller reached for this hook to handle. This
   mirrors `useOnlineStatus` refusing React's `true` default and
   `useMediaQuery` refusing a `false` default (see
-  [use-online-status.md § 1](./use-online-status.md) and
-  [use-media-query.md § 2](./use-media-query.md)).
+  [use-online-status.md § 1](use-online-status.md) and
+  [use-media-query.md § 2](use-media-query.md)).
 
 ### 3. `useEffect` + `useState`
 
@@ -163,7 +163,7 @@ and hand-rolled versions of this hook often feature-detect and fall
 back.
 
 - Rejected as dead weight, the same call
-  [`useMediaQuery` makes on the legacy `addListener` API](./use-media-query.md):
+  [`useMediaQuery` makes on the legacy `addListener` API](use-media-query.md):
   this package peers on React `>=19` and ships modern ESM, and every
   engine that runs React 19 has the unprefixed Page Visibility API.
   Carrying the prefix would add branching for browsers this package

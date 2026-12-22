@@ -51,8 +51,8 @@ export function useResizeObserver<
 ```
 
 The element-scoped counterpart to
-[`useWindowSize`](./use-window-size.md), and the size sibling of
-[`useIntersectionObserver`](./use-intersection-observer.md). It shares
+[`useWindowSize`](use-window-size.md), and the size sibling of
+[`useIntersectionObserver`](use-intersection-observer.md). It shares
 the element-ref shape with the latter — a **callback ref** to attach,
 the element tracked in `useState`, `subscribe` keyed on it,
 `getServerSnapshot` returning `undefined` — so that reasoning (why a
@@ -60,7 +60,7 @@ callback ref, why still `useSyncExternalStore`) lives in that doc and
 is not repeated here. What's specific to resize:
 
 - **Returns `{ width, height }` from the content box**, matching
-  [`useWindowSize`](./use-window-size.md)'s shape rather than the raw
+  [`useWindowSize`](use-window-size.md)'s shape rather than the raw
   `ResizeObserverEntry`. It is the ergonomic value a consumer almost
   always wants; `contentRect` (content box, excluding padding and
   border) is the widely supported, historical default. See
@@ -106,7 +106,7 @@ is not repeated here. What's specific to resize:
 ### 3. `useState` + `useEffect` instead of `useSyncExternalStore`
 
 - Simpler, and (as for
-  [`useIntersectionObserver`](./use-intersection-observer.md#alternatives-considered))
+  [`useIntersectionObserver`](use-intersection-observer.md#alternatives-considered))
   defensible for a per-element observer where cross-store tearing is
   not the concern. Rejected for the same reason: consistency with the
   Subscriptions family and the SSR-`undefined` contract that
@@ -139,4 +139,4 @@ is not repeated here. What's specific to resize:
 - **Attaching the ref costs one extra render.** The element is tracked
   in state, so the first attach re-renders before the first
   measurement — intentional, and shared with
-  [`useIntersectionObserver`](./use-intersection-observer.md).
+  [`useIntersectionObserver`](use-intersection-observer.md).

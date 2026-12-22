@@ -20,10 +20,10 @@ export function useTimeout(
 }
 ```
 
-The one-shot sibling of [`useInterval`](./use-interval.md): identical
+The one-shot sibling of [`useInterval`](use-interval.md): identical
 structure, `setTimeout` instead of `setInterval`. All the reasoning
 lives in that doc — the latest-ref (the shared
-[`useLatestRef`](./use-latest-ref.md)) synced in an effect (so a
+[`useLatestRef`](use-latest-ref.md)) synced in an effect (so a
 changing `callback` neither restarts the countdown nor goes stale),
 `delay` as a dependency rather than a ref (so a new `delay` restarts
 it), `number | null` where `null` cancels, and the `void` return of a
@@ -44,7 +44,7 @@ side-effect hook. Only the differences are worth restating here:
 ## Alternatives considered
 
 The same four alternatives weighed for
-[`useInterval`](./use-interval.md#alternatives-considered) apply
+[`useInterval`](use-interval.md#alternatives-considered) apply
 unchanged — a `callback` dependency (restarts every render or goes
 stale), a separate `enabled` flag (duplicates what `null` encodes), a
 returned clear/reset handle (unnecessary — `null` already cancels),
@@ -57,7 +57,7 @@ of `useInterval`** (a self-clearing interval that stops after one
 tick). Rejected: it is more machinery than a bare `setTimeout`, and
 `setTimeout` already expresses "once" directly. The two hooks share a
 _pattern_, not an implementation — the same call
-[`useDebouncedValue`](./use-debounced-value.md) makes by composing
+[`useDebouncedValue`](use-debounced-value.md) makes by composing
 `useDebouncedCallback`, but here the shared pattern is small enough
 that each hook owning its five lines is clearer than one deriving from
 the other.

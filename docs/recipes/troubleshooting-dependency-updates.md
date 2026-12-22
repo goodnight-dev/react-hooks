@@ -9,7 +9,7 @@ fetching a package from GitHub Packages (`npm.pkg.github.com`).
 A Dependabot PR fails the `check` jobs almost immediately — before any
 lint, build, or test runs — with:
 
-```
+```text
 ERR_PNPM_FETCH_401  GET https://npm.pkg.github.com/download/<pkg>/<version>/<hash>: Unauthorized - 401
 ```
 

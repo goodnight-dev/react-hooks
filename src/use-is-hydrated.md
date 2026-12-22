@@ -62,7 +62,7 @@ Why this one:
   `getSnapshot`, and `getServerSnapshot` take no per-call arguments,
   so they are defined once and shared by every instance — stable
   identities, so React never re-subscribes, the same shape as
-  [`useOnlineStatus`](./use-online-status.md).
+  [`useOnlineStatus`](use-online-status.md).
 - **Named for what it answers.** See alternative #5.
 
 ## Alternatives considered
@@ -123,7 +123,7 @@ return isClient ? <LocalTime /> : <Placeholder />;
   or in a context value set by an app-level provider. The flag lives
   outside React, so flipping it re-renders nothing, and it is shared
   module state that leaks across roots and tests (see
-  [use-window-size.md § 3](./use-window-size.md) for why this package
+  [use-window-size.md § 3](use-window-size.md) for why this package
   avoids shared module state). A provider works, but makes every
   consumer depend on a wrapper being mounted. `useSyncExternalStore`
   gets the same answer from React itself, which already knows whether

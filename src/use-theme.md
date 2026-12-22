@@ -29,7 +29,7 @@ export function useTheme(): Readonly<ThemePreference> {
 ```
 
 `useTheme` is a thin specialization of
-[`useMediaQuery`](./use-media-query.md) over
+[`useMediaQuery`](use-media-query.md) over
 `'(prefers-color-scheme: dark)'`. The `useSyncExternalStore` machinery
 — the SSR-safe `undefined` snapshot, the unguarded `window` access,
 one `MediaQueryList` per subscription — lives in that hook now;
@@ -45,7 +45,7 @@ Why this one:
   `boolean | undefined` and shapes it. The rationale for the
   subscription mechanics — why `useSyncExternalStore` over
   `useEffect`, why `undefined` on the server — moved with the code;
-  see [use-media-query.md](./use-media-query.md).
+  see [use-media-query.md](use-media-query.md).
 - **`isDarkMode` / `isLightMode` as convenience booleans, not a third
   `resolved` flag.** There are only two real themes, so both booleans
   being `false` at once is already unambiguous evidence that `theme`
@@ -89,7 +89,7 @@ The previous implementation, before `useMediaQuery` existed:
 Both were rejected for `useTheme` for reasons that are now
 `useMediaQuery`'s to carry (concurrent-safety, SSR, and listening for
 the query's own `change` event rather than `resize`). See
-[use-media-query.md § 1](./use-media-query.md) and
+[use-media-query.md § 1](use-media-query.md) and
 [ADR 0003](../docs/adr/0003-ssr-safe-external-store-subscriptions.md).
 
 ### 3. Returning the derived object without `useMemo`
