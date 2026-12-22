@@ -61,10 +61,10 @@ const DEFAULT_DELAY = 100;
  * after the spread replaces the hook's, and one placed before it is replaced.
  * To keep both, call the hook's handler from yours.
  *
- * @param prefetch the work to start — fire-and-forget; its return value is
+ * @param prefetch - the work to start — fire-and-forget; its return value is
  * ignored and never awaited. `undefined` disables the hook. May change between
  * renders; the latest is always used.
- * @param delay how long, in milliseconds, hover or focus must rest before
+ * @param delay - how long, in milliseconds, hover or focus must rest before
  * `prefetch` fires. Defaults to `100`.
  * @returns stable `onMouseEnter` / `onMouseLeave` / `onFocus` / `onBlur`
  * handlers to spread onto the element.

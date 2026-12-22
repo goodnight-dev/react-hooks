@@ -16,9 +16,9 @@ import { useLatestRef } from './use-latest-ref.js';
  * always fires the newest closure without the countdown restarting on every
  * render — only a `delay` change does that.
  *
- * @param callback the function to run when the timeout fires. May change between
- * renders; the latest is always used, without restarting the countdown.
- * @param delay the delay in milliseconds before firing, or `null` to cancel.
+ * @param callback - the function to run when the timeout fires. May change
+ * between renders; the latest is always used, without restarting the countdown.
+ * @param delay - the delay in milliseconds before firing, or `null` to cancel.
  *
  * @example
  * ```tsx

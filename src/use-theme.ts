@@ -13,6 +13,7 @@ export interface ThemePreference {
   readonly isDarkMode: boolean;
   /** Whether `theme` is `'light'`; `false` while it is `undefined`. */
   readonly isLightMode: boolean;
+
   /**
    * `'dark'` or `'light'`, or `undefined` before the client has reported its
    * actual preference (always the case during SSR).

@@ -128,7 +128,7 @@ const getServerSnapshot = (): undefined => undefined;
  * UTC: seconds and minutes match local time everywhere, but
  * `useNow(86_400_000)` ticks at midnight UTC, not local midnight.
  *
- * @param interval how often the value updates, in milliseconds: a positive,
+ * @param interval - how often the value updates, in milliseconds: a positive,
  * finite number. Changing it moves the component to that interval's clock.
  * @returns the current time in milliseconds since the Unix epoch, floored to a
  * multiple of `interval`, or `undefined` on the server and during hydration.

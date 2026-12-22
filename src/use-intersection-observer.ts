@@ -20,8 +20,8 @@ const getServerSnapshot = (): undefined => undefined;
  * and until the first observation commits on the client — the same "unknown
  * until proven otherwise" contract the other subscription hooks use.
  *
- * @typeParam T the element type the ref attaches to (defaults to `Element`).
- * @param options `IntersectionObserver` options (`root`, `rootMargin`,
+ * @typeParam T - the element type the ref attaches to (defaults to `Element`).
+ * @param options - `IntersectionObserver` options (`root`, `rootMargin`,
  * `threshold`). Keep them stable — an inline object is fine, but a `threshold`
  * array or a `root` built fresh each render re-creates the observer every
  * render; hoist or memoize those.

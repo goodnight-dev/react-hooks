@@ -61,10 +61,10 @@ interface PendingRemoval<Key> {
  * Keys are compared as `Array.prototype.includes` compares them, and should be
  * unique and stable, like React's own keys.
  *
- * @typeParam Key the type of the rows' keys.
- * @param keys the keys of the rows currently in the list, in order.
- * @param fallback the element that takes focus when no row can: one that stays
- * on the page while the list empties, such as the list's heading.
+ * @typeParam Key - the type of the rows' keys.
+ * @param keys - the keys of the rows currently in the list, in order.
+ * @param fallback - the element that takes focus when no row can: one that
+ * stays on the page while the list empties, such as the list's heading.
  * @returns `removing`, to call when the user confirms removing a row, and
  * `target`, which makes the ref callback for a row's focus target, usually its
  * remove button.

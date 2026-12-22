@@ -34,9 +34,9 @@ export interface ThrottledCallback<Arguments extends unknown[]> {
  *
  * @typeParam Arguments - the arguments of `callback`, and so of the throttled
  * function.
- * @param callback the function to throttle. May change between renders; the
+ * @param callback - the function to throttle. May change between renders; the
  * latest is always used.
- * @param delay the minimum time in milliseconds between invocations.
+ * @param delay - the minimum time in milliseconds between invocations.
  * @returns a stable throttled function with a `cancel()` method that drops a
  * pending trailing call.
  *

@@ -49,7 +49,7 @@ const IME_KEY_CODE = 229;
  * that cancels a half-typed word) is not a request. It does nothing during
  * render and starts listening in an effect, so it is SSR-safe as is.
  *
- * @param onCloseRequest called on each close request while the hook is
+ * @param onCloseRequest - called on each close request while the hook is
  * enabled. `undefined` disables the hook. May change between renders; the
  * latest is always called.
  *

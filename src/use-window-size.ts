@@ -7,6 +7,7 @@ export interface WindowSize {
    * reported its actual size (always the case during SSR).
    */
   readonly height: number | undefined;
+
   /**
    * The viewport width in CSS pixels, or `undefined` before the client has
    * reported its actual size (always the case during SSR).

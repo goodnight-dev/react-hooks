@@ -17,9 +17,9 @@ import { useLatestRef } from './use-latest-ref.js';
  * discipline as [`useDebouncedCallback`](./use-debounced-callback.ts): the ref
  * is updated after commit, never during render.
  *
- * @param callback the function to run each tick. May change between renders; the
- * latest is always used, without restarting the interval.
- * @param delay the interval period in milliseconds, or `null` to pause.
+ * @param callback - the function to run each tick. May change between renders;
+ * the latest is always used, without restarting the interval.
+ * @param delay - the interval period in milliseconds, or `null` to pause.
  *
  * @example
  * ```tsx

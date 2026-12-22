@@ -15,8 +15,8 @@ import { useDebouncedCallback } from './use-debounced-callback.js';
  * SSR-safe.
  *
  * @typeParam T - the type of the value.
- * @param value the value to debounce; may be any type, including a function.
- * @param delay the quiet period in milliseconds before the value catches up.
+ * @param value - the value to debounce; may be any type, including a function.
+ * @param delay - the quiet period in milliseconds before the value catches up.
  * @returns the most recent `value` from at least `delay` ms ago (immediately on
  * first render).
  *

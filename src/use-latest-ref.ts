@@ -21,8 +21,8 @@ import { useEffect, useRef } from 'react';
  *
  * @typeParam T - the type of the value.
  * @internal
- * @param value the value to track; the returned ref's `current` catches up to it
- * after each commit.
+ * @param value - the value to track; the returned ref's `current` catches up
+ * to it after each commit.
  * @returns a stable ref whose `current` holds the latest committed `value`.
  */
 export function useLatestRef<T>(value: T): RefObject<T> {

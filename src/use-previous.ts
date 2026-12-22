@@ -37,8 +37,8 @@ interface History<T> {
  * would record a change on every pass; React stops that loop with a
  * "Too many re-renders" error. Memoize derived values with `useMemo`.
  *
- * @typeParam T the type of the tracked value.
- * @param value the value to track.
+ * @typeParam T - the type of the tracked value.
+ * @param value - the value to track.
  * @returns the value before its most recent change, or `undefined` if it has
  * not changed since the component mounted.
  *

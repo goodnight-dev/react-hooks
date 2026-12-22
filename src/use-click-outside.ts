@@ -49,9 +49,10 @@ export interface ClickOutsideHandlers {
  * spread replaces the hook's, and one placed before it is replaced. To keep
  * both, call the hook's handler from yours.
  *
- * @param onClickOutside called with the `pointerdown` of a press outside: right
- * away for a mouse or pen, and once the tap completes for touch. `undefined`
- * disables the hook. May change between renders; the latest is always used.
+ * @param onClickOutside - called with the `pointerdown` of a press outside:
+ * right away for a mouse or pen, and once the tap completes for touch.
+ * `undefined` disables the hook. May change between renders; the latest is
+ * always used.
  * @returns a stable `onPointerDownCapture` handler to spread onto the trigger,
  * the panel, and anything else whose presses count as inside.
  *

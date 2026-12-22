@@ -37,9 +37,10 @@ export interface DebouncedCallback<Arguments extends unknown[]> {
  *
  * @typeParam Arguments - the arguments of `callback`, and so of the debounced
  * function.
- * @param callback the function to debounce. May change between renders; the
+ * @param callback - the function to debounce. May change between renders; the
  * latest is always used.
- * @param delay the quiet period in milliseconds before the trailing call fires.
+ * @param delay - the quiet period in milliseconds before the trailing call
+ * fires.
  * @returns a stable debounced function with a `cancel()` method.
  *
  * @example
