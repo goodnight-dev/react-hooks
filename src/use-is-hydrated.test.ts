@@ -13,10 +13,10 @@ import { useIsHydrated } from './use-is-hydrated.js';
 // way a server-rendered app boots in the browser.
 function hydrateProbe(onRender: (isHydrated: boolean) => void) {
   const container = renderServerMarkup(
-    createElement(Probe, { onRender: vi.fn() }),
+    createElement(Probe, { onRender: vi.fn<(isHydrated: boolean) => void>() }),
   );
 
-  const onRecoverableError = vi.fn();
+  const onRecoverableError = vi.fn<(error: unknown) => void>();
   let root: Root | undefined;
   act(() => {
     root = hydrateRoot(container, createElement(Probe, { onRender }), {
@@ -80,12 +80,14 @@ describe('useIsHydrated', () => {
   });
 
   it('is true immediately for a component that mounts after hydration', () => {
-    const { root } = hydrateProbe(vi.fn());
+    const { root } = hydrateProbe(vi.fn<(isHydrated: boolean) => void>());
     const lateOnRender = vi.fn<(isHydrated: boolean) => void>();
     const withLateProbe = createElement(
       Fragment,
       null,
-      createElement(Probe, { onRender: vi.fn() }),
+      createElement(Probe, {
+        onRender: vi.fn<(isHydrated: boolean) => void>(),
+      }),
       createElement(Probe, { onRender: lateOnRender }),
     );
 

@@ -7,9 +7,9 @@ import { useResizeObserver } from './use-resize-observer.js';
 // records observe/disconnect and lets a test fire a size.
 class MockResizeObserver {
   static instances: MockResizeObserver[] = [];
-  readonly disconnect = vi.fn();
-  readonly observe = vi.fn();
-  readonly unobserve = vi.fn();
+  readonly disconnect = vi.fn<ResizeObserver['disconnect']>();
+  readonly observe = vi.fn<ResizeObserver['observe']>();
+  readonly unobserve = vi.fn<ResizeObserver['unobserve']>();
   readonly #callback: ResizeObserverCallback;
   constructor(callback: ResizeObserverCallback) {
     this.#callback = callback;
@@ -57,7 +57,7 @@ describe('useResizeObserver', () => {
       lastObserver().trigger({ height: 40, width: 100 });
     });
 
-    expect(result.current[1]).toEqual({ height: 40, width: 100 });
+    expect(result.current[1]).toStrictEqual({ height: 40, width: 100 });
   });
 
   it('updates when the element resizes', () => {
@@ -70,12 +70,12 @@ describe('useResizeObserver', () => {
     act(() => {
       lastObserver().trigger({ height: 40, width: 100 });
     });
-    expect(result.current[1]).toEqual({ height: 40, width: 100 });
+    expect(result.current[1]).toStrictEqual({ height: 40, width: 100 });
 
     act(() => {
       lastObserver().trigger({ height: 80, width: 200 });
     });
-    expect(result.current[1]).toEqual({ height: 80, width: 200 });
+    expect(result.current[1]).toStrictEqual({ height: 80, width: 200 });
   });
 
   it('disconnects the observer on unmount', () => {
@@ -90,6 +90,6 @@ describe('useResizeObserver', () => {
     const observer = lastObserver();
     unmount();
 
-    expect(observer.disconnect).toHaveBeenCalled();
+    expect(observer.disconnect).toHaveBeenCalledWith();
   });
 });

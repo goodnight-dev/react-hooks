@@ -27,6 +27,6 @@ export function useLatestRef<T>(value: T): RefObject<T> {
   const ref = useRef(value);
   useEffect(() => {
     ref.current = value;
-  });
+  }, undefined);
   return ref;
 }

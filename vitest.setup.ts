@@ -81,7 +81,7 @@ const restoreConsole = captureConsole((line) => {
 // jsdom writes its own errors to Node's console, past the one a test sees.
 const virtualConsole = jsdomVirtualConsole();
 virtualConsole.removeAllListeners('jsdomError');
-virtualConsole.on('jsdomError', (error: Error) => {
+virtualConsole.on('jsdomError', (error: Readonly<Error>) => {
   written.push(`jsdom: ${error.message}`);
 });
 
@@ -115,7 +115,7 @@ function captureConsole(record: (line: string) => void): () => void {
   );
   for (const method of CONSOLE_METHODS) {
     // eslint-disable-next-line no-console -- Captures output; nothing prints.
-    console[method] = (...data: unknown[]): void => {
+    console[method] = (...data: readonly unknown[]): void => {
       record(`console.${method}: ${format(...data)}`);
     };
   }

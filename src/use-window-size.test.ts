@@ -29,7 +29,7 @@ describe('useWindowSize', () => {
 
     const { result } = renderHook(() => useWindowSize());
 
-    expect(result.current).toEqual(VIEWPORT);
+    expect(result.current).toStrictEqual(VIEWPORT);
   });
 
   it('updates when the window is resized', () => {
@@ -41,7 +41,7 @@ describe('useWindowSize', () => {
       resize({ height: 600, width: 800 });
     });
 
-    expect(result.current).toEqual({ height: 600, width: 800 });
+    expect(result.current).toStrictEqual({ height: 600, width: 800 });
   });
 
   it('updates when only one dimension changes', () => {
@@ -52,12 +52,12 @@ describe('useWindowSize', () => {
     act(() => {
       resize({ height: 600, width: 1_280 });
     });
-    expect(result.current).toEqual({ height: 600, width: 1_280 });
+    expect(result.current).toStrictEqual({ height: 600, width: 1_280 });
 
     act(() => {
       resize({ height: 600, width: 800 });
     });
-    expect(result.current).toEqual({ height: 600, width: 800 });
+    expect(result.current).toStrictEqual({ height: 600, width: 800 });
   });
 
   it('keeps the same object reference across re-renders when the size has not changed', () => {

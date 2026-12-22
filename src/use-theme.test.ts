@@ -8,15 +8,16 @@ import { useTheme } from './use-theme.js';
 // test can flip to simulate the OS preference changing.
 function mockMatchMedia(isInitiallyMatching: boolean) {
   type ChangeListener = (event: Pick<MediaQueryListEvent, 'matches'>) => void;
+  type ListenerMethod = (type: 'change', handler: ChangeListener) => void;
   let isMatching = isInitiallyMatching;
   let listener: ChangeListener | undefined;
 
-  const addEventListener = vi.fn(
+  const addEventListener = vi.fn<ListenerMethod>(
     (_type: 'change', handler: ChangeListener): void => {
       listener = handler;
     },
   );
-  const removeEventListener = vi.fn(
+  const removeEventListener = vi.fn<ListenerMethod>(
     (_type: 'change', handler: ChangeListener): void => {
       if (listener === handler) {
         listener = undefined;
@@ -32,7 +33,10 @@ function mockMatchMedia(isInitiallyMatching: boolean) {
     removeEventListener,
   } as unknown as MediaQueryList;
 
-  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue(mediaQueryList));
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn<typeof globalThis.matchMedia>().mockReturnValue(mediaQueryList),
+  );
 
   return {
     addEventListener,
@@ -50,7 +54,7 @@ describe('useTheme', () => {
 
     const { result } = renderHook(() => useTheme());
 
-    expect(result.current).toEqual({
+    expect(result.current).toStrictEqual({
       isDarkMode: true,
       isLightMode: false,
       theme: 'dark',
@@ -61,7 +65,7 @@ describe('useTheme', () => {
     const { fireChange } = mockMatchMedia(false);
 
     const { result } = renderHook(() => useTheme());
-    expect(result.current).toEqual({
+    expect(result.current).toStrictEqual({
       isDarkMode: false,
       isLightMode: true,
       theme: 'light',
@@ -71,7 +75,7 @@ describe('useTheme', () => {
       fireChange(true);
     });
 
-    expect(result.current).toEqual({
+    expect(result.current).toStrictEqual({
       isDarkMode: true,
       isLightMode: false,
       theme: 'dark',

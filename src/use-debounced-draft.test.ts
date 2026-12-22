@@ -48,7 +48,7 @@ function Field({ value }: { readonly value: string }) {
 function hydrate(element: ReactElement) {
   const container = renderServerMarkup(element);
 
-  const onRecoverableError = vi.fn();
+  const onRecoverableError = vi.fn<(error: unknown) => void>();
   let root: Root | undefined;
   act(() => {
     root = hydrateRoot(container, element, { onRecoverableError });

@@ -8,14 +8,14 @@ import { useMediaQuery } from './use-media-query.js';
 // its own listener set, so a test can both flip a query's match state and
 // assert that switching the `query` argument unsubscribes the old one and
 // subscribes the new.
-function mockMatchMedia(initialMatches: Record<string, boolean>) {
+function mockMatchMedia(initialMatches: Readonly<Record<string, boolean>>) {
   type ChangeListener = (event: Pick<MediaQueryListEvent, 'matches'>) => void;
   const matches: Record<string, boolean> = { ...initialMatches };
   const listeners = new Map<string, Set<ChangeListener>>();
 
   vi.stubGlobal(
     'matchMedia',
-    vi.fn((query: string): MediaQueryList => {
+    vi.fn<typeof globalThis.matchMedia>((query: string): MediaQueryList => {
       return {
         addEventListener: (_type: 'change', handler: ChangeListener): void => {
           const set = listeners.get(query) ?? new Set<ChangeListener>();

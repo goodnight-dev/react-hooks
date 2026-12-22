@@ -58,8 +58,8 @@ describe('useDebouncedValue', () => {
   });
 
   it('returns a function value as-is, never calling it', () => {
-    const first = vi.fn();
-    const second = vi.fn();
+    const first = vi.fn<() => void>();
+    const second = vi.fn<() => void>();
     const { rerender, result } = renderHook(
       ({ value }) => useDebouncedValue(value, DELAY),
       { initialProps: { value: first } },
@@ -79,7 +79,7 @@ describe('useDebouncedValue', () => {
   });
 
   it('does not re-render when the settled value is already current', () => {
-    const onRender = vi.fn();
+    const onRender = vi.fn<() => void>();
     renderHook(() => {
       onRender();
       return useDebouncedValue('a', DELAY);

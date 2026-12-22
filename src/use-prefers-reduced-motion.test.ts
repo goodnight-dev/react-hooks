@@ -20,7 +20,7 @@ function mockMatchMedia(shouldReduceMotion: boolean) {
   let isMatching = shouldReduceMotion;
   const listeners = new Set<ChangeListener>();
 
-  const matchMedia = vi.fn(
+  const matchMedia = vi.fn<typeof globalThis.matchMedia>(
     (query: string): MediaQueryList =>
       ({
         addEventListener: (_type: 'change', handler: ChangeListener): void => {
@@ -142,10 +142,12 @@ describe('usePrefersReducedMotion', () => {
   it('hydrates as undefined, then re-renders with the real setting, without a mismatch', () => {
     mockMatchMedia(false);
     const container = renderServerMarkup(
-      createElement(Probe, { onRender: vi.fn() }),
+      createElement(Probe, {
+        onRender: vi.fn<(value: boolean | undefined) => void>(),
+      }),
     );
     const onRender = vi.fn<(value: boolean | undefined) => void>();
-    const onRecoverableError = vi.fn();
+    const onRecoverableError = vi.fn<(error: unknown) => void>();
     let root: Root | undefined;
 
     act(() => {

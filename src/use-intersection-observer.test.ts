@@ -7,10 +7,10 @@ import { useIntersectionObserver } from './use-intersection-observer.js';
 // that records its options and lets a test fire an intersection entry.
 class MockIntersectionObserver {
   static instances: MockIntersectionObserver[] = [];
-  readonly disconnect = vi.fn();
-  readonly observe = vi.fn();
+  readonly disconnect = vi.fn<IntersectionObserver['disconnect']>();
+  readonly observe = vi.fn<IntersectionObserver['observe']>();
   readonly options: IntersectionObserverInit | undefined;
-  readonly unobserve = vi.fn();
+  readonly unobserve = vi.fn<IntersectionObserver['unobserve']>();
   readonly #callback: IntersectionObserverCallback;
   constructor(
     callback: IntersectionObserverCallback,
@@ -99,7 +99,7 @@ describe('useIntersectionObserver', () => {
       result.current[0](node);
     });
 
-    expect(lastObserver().options).toEqual({
+    expect(lastObserver().options).toStrictEqual({
       root: null,
       rootMargin: '10px',
       threshold: 0.5,
@@ -116,7 +116,7 @@ describe('useIntersectionObserver', () => {
       result.current[0](node);
     });
 
-    expect(lastObserver().options).toEqual({
+    expect(lastObserver().options).toStrictEqual({
       root: null,
       rootMargin: '0px',
       threshold: 0,
@@ -135,6 +135,6 @@ describe('useIntersectionObserver', () => {
     const observer = lastObserver();
     unmount();
 
-    expect(observer.disconnect).toHaveBeenCalled();
+    expect(observer.disconnect).toHaveBeenCalledWith();
   });
 });

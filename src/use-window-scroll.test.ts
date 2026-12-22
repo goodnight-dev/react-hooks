@@ -43,7 +43,7 @@ describe('useWindowScroll', () => {
 
     const { result } = renderHook(() => useWindowScroll());
 
-    expect(result.current).toEqual({ x: 40, y: 120 });
+    expect(result.current).toStrictEqual({ x: 40, y: 120 });
   });
 
   it('updates when the window is scrolled', () => {
@@ -55,7 +55,7 @@ describe('useWindowScroll', () => {
       scrollTo({ x: 0, y: 500 });
     });
 
-    expect(result.current).toEqual({ x: 0, y: 500 });
+    expect(result.current).toStrictEqual({ x: 0, y: 500 });
   });
 
   it('updates when only one offset changes', () => {
@@ -66,12 +66,12 @@ describe('useWindowScroll', () => {
     act(() => {
       scrollTo({ x: 40, y: 500 });
     });
-    expect(result.current).toEqual({ x: 40, y: 500 });
+    expect(result.current).toStrictEqual({ x: 40, y: 500 });
 
     act(() => {
       scrollTo({ x: 0, y: 500 });
     });
-    expect(result.current).toEqual({ x: 0, y: 500 });
+    expect(result.current).toStrictEqual({ x: 0, y: 500 });
   });
 
   it('keeps the same object reference across re-renders when the position has not changed', () => {

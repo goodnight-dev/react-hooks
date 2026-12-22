@@ -35,7 +35,7 @@ function Probe({
   onRender(value, previous);
   useLayoutEffect(() => {
     onCommit(value, previous);
-  });
+  }, undefined);
   return null;
 }
 
@@ -100,8 +100,8 @@ describe('usePrevious', () => {
   });
 
   it('stores a function value as data, never calling it', () => {
-    const first = vi.fn();
-    const second = vi.fn();
+    const first = vi.fn<() => void>();
+    const second = vi.fn<() => void>();
     const { rerender, result } = renderHook(({ value }) => usePrevious(value), {
       initialProps: { value: first },
     });
@@ -116,11 +116,19 @@ describe('usePrevious', () => {
   it('never commits a new value alongside a stale previous one', () => {
     const onCommit = vi.fn<Report>();
     const { rerender } = render(
-      createElement(Probe, { onCommit, onRender: vi.fn(), value: FIRST }),
+      createElement(Probe, {
+        onCommit,
+        onRender: vi.fn<Report>(),
+        value: FIRST,
+      }),
     );
 
     rerender(
-      createElement(Probe, { onCommit, onRender: vi.fn(), value: SECOND }),
+      createElement(Probe, {
+        onCommit,
+        onRender: vi.fn<Report>(),
+        value: SECOND,
+      }),
     );
 
     // An effect-based version would commit [2, undefined] first, then
@@ -134,14 +142,26 @@ describe('usePrevious', () => {
   it('costs one discarded pass per change, and nothing when unchanged', () => {
     const onRender = vi.fn<Report>();
     const { rerender } = render(
-      createElement(Probe, { onCommit: vi.fn(), onRender, value: FIRST }),
+      createElement(Probe, {
+        onCommit: vi.fn<Report>(),
+        onRender,
+        value: FIRST,
+      }),
     );
 
     rerender(
-      createElement(Probe, { onCommit: vi.fn(), onRender, value: SECOND }),
+      createElement(Probe, {
+        onCommit: vi.fn<Report>(),
+        onRender,
+        value: SECOND,
+      }),
     );
     rerender(
-      createElement(Probe, { onCommit: vi.fn(), onRender, value: SECOND }),
+      createElement(Probe, {
+        onCommit: vi.fn<Report>(),
+        onRender,
+        value: SECOND,
+      }),
     );
 
     expect(onRender.mock.calls).toStrictEqual([
@@ -249,7 +269,9 @@ describe('usePrevious', () => {
       await Promise.resolve();
     });
     unblock();
-    await act(async () => blocked);
+    await act(async () => {
+      await blocked;
+    });
 
     // `Probe` did render with 2 ...
     expect(onRender).toHaveBeenCalledWith(SECOND, FIRST);

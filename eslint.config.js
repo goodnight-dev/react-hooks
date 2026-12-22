@@ -148,6 +148,14 @@ export default tseslint.config(
   unicorn.configs.all,
   {
     rules: {
+      // A comment writes a tool, format, or acronym the way it is spelled
+      // (`GitHub`, `JSON`, `URL`), as the rule's strict default asks, except
+      // `git`, which in these comments means the command. A name meant as code
+      // goes in backticks, which the rule leaves alone.
+      'unicorn/comment-content': [
+        'error',
+        { replacements: { [String.raw`\bgit\b`]: false } },
+      ],
       // Whether an arrow function's body spans lines is Prettier's choice, so a
       // longer name or another print width would change what this rule wants.
       'unicorn/consistent-arrow-return-style': 'off',
@@ -256,6 +264,18 @@ export default tseslint.config(
     },
   },
   {
+    // At most three parameters: a function that needs more takes an options
+    // object, which counts as one, so no call depends on the order of a fourth
+    // argument. typescript-eslint's version does not count a `this: void`
+    // parameter, which TypeScript erases; the core rule stays off, so no
+    // function is reported twice.
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: {
+      '@typescript-eslint/max-params': ['error', { max: 3 }],
+      'max-params': 'off',
+    },
+  },
+  {
     // Stricter core rules, for every file. Most catch code that reads one way
     // and runs another: `==`, implicit coercion, a reassigned parameter, a
     // value returned from a Promise executor or a constructor, `parseInt`
@@ -321,7 +341,10 @@ export default tseslint.config(
       'no-script-url': 'error',
       'no-self-compare': 'error',
       'no-sequences': 'error',
-      'no-shadow': 'error',
+      // A name does not repeat one declared anywhere in an enclosing scope,
+      // even further down, as typescript-eslint's version holds TypeScript to
+      // below.
+      'no-shadow': ['error', { hoist: 'all' }],
       'no-template-curly-in-string': 'error',
       'no-undef-init': 'error',
       'no-unmodified-loop-condition': 'error',
@@ -372,11 +395,11 @@ export default tseslint.config(
       // place. Flags the declaration (not autofixable for `interface` — the
       // plugin only rewrites `type` aliases, whose whole body is one text
       // expression it can pattern-replace; an `interface`'s members are a
-      // structural list, so the modifier has to be added by hand). Scoped to
-      // `ReadonlyShallow` rather than the plugin's stricter default (recursive
-      // `Immutable`, which would also demand e.g. `ReadonlyArray` for any array
-      // property) — narrower, and matches what CONTRIBUTING.md asks for today;
-      // raising it later is a one-line change.
+      // structural list, so the modifier has to be added by hand). At
+      // `ReadonlyDeep`, what a property holds is readonly too, all the way
+      // down: an array is a `readonly` array and a set a `ReadonlySet`. The
+      // plugin's default, `Immutable`, would also hold methods to it, which
+      // even TypeScript's `ReadonlySet` meets only inside `Readonly<…>`.
       'functional/type-declaration-immutability': [
         'error',
         {
@@ -384,22 +407,53 @@ export default tseslint.config(
             {
               comparator: 'AtLeast',
               identifiers: '.+',
-              immutability: 'ReadonlyShallow',
+              immutability: 'ReadonlyDeep',
             },
           ],
         },
       ],
-      // `reactHooks.configs.flat.recommended` ships these three as warnings,
-      // unlike the rest of its rules. `--max-warnings 0` (package.json,
+      // The React Compiler's rules beyond `recommended` are on too, each
+      // below. Left off: `hooks`, which repeats `rules-of-hooks`; `fbt`, for a
+      // library the hooks do not use; and `invariant`, `syntax`, and the rule
+      // for features the compiler has yet to support, which report where it
+      // gives up on a function. They wait until it gives up on none: today it
+      // cannot compile `useThrottledCallback`, whose timer calls `openWindow`
+      // from inside it.
+      //
+      // A component is rendered as an element, never called as a function.
+      'react-hooks/capitalized-calls': 'error',
+      // `reactHooks.configs.flat.recommended` ships this rule,
+      // `incompatible-library`, and `unsupported-syntax` as warnings, unlike
+      // the rest of its rules. `--max-warnings 0` (package.json,
       // lefthook.yml) fails a lint run on any warning, but only a run that
       // passes the flag: an editor shows a warning as advisory, and
       // `eslint --quiet` skips warning-level rules entirely. As errors, a
-      // missing effect dependency (`exhaustive-deps`), a library that defeats
-      // memoization (`incompatible-library`), or syntax the React Compiler
-      // cannot handle (`unsupported-syntax`) fails every run.
-      'react-hooks/exhaustive-deps': 'error',
+      // missing effect dependency, a library that defeats memoization, or
+      // syntax the React Compiler cannot handle fails every run. An effect
+      // that runs after every render says so with `undefined` for its
+      // dependencies, since a missing array reads the same as a forgotten one.
+      'react-hooks/exhaustive-deps': [
+        'error',
+        { requireExplicitEffectDeps: true },
+      ],
+      // The compiler's own check that an effect lists what it reads, and
+      // nothing more.
+      'react-hooks/exhaustive-effect-dependencies': 'error',
       'react-hooks/incompatible-library': 'error',
+      // `useMemo` and `useCallback` list what they read, and nothing more.
+      'react-hooks/memo-dependencies': 'error',
+      // An effect's dependencies are memoized, so it does not run after every
+      // render by accident.
+      'react-hooks/memoized-effect-dependencies': 'error',
+      // A value derived from state is computed during render, not set from an
+      // effect, which would cost a second render.
+      'react-hooks/no-deriving-state-in-effects': 'error',
+      // An `eslint-disable` of `exhaustive-deps` or `rules-of-hooks` makes the
+      // compiler skip the function, so none is allowed.
+      'react-hooks/rule-suppression': 'error',
       'react-hooks/unsupported-syntax': 'error',
+      // A `useMemo` returns a value, and the value is used.
+      'react-hooks/void-use-memo': 'error',
     },
   },
   {
@@ -447,19 +501,40 @@ export default tseslint.config(
         },
       ],
       '@typescript-eslint/method-signature-style': 'error',
+      // A value turned into a string shows what it holds, never
+      // `[object Object]`, and an `unknown` one is held to that too: a caught
+      // error can be any value, not only an `Error`.
+      '@typescript-eslint/no-base-to-string': ['error', { checkUnknown: true }],
+      // `void` does not count as handling a promise: one is awaited, returned,
+      // or caught, so a rejection cannot pass unseen. A call whose promise is
+      // safe to leave goes in `allowForKnownSafeCalls`, with its reason.
       '@typescript-eslint/no-floating-promises': [
         'error',
-        { checkThenables: true },
+        { checkThenables: true, ignoreVoid: false },
       ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
       '@typescript-eslint/no-loop-func': 'error',
-      '@typescript-eslint/no-shadow': 'error',
+      // A name does not repeat one declared anywhere in an enclosing scope,
+      // even further down (`hoist: 'all'`), or the name of a type, so a reader
+      // never has to work out which of the two is meant. A parameter's name in
+      // a function type stays exempt, as by default, since it binds nothing at
+      // run time.
+      '@typescript-eslint/no-shadow': [
+        'error',
+        { hoist: 'all', ignoreTypeValueShadow: false },
+      ],
       '@typescript-eslint/no-unnecessary-boolean-literal-compare': [
         'error',
         {
           allowComparingNullableBooleansToFalse: false,
           allowComparingNullableBooleansToTrue: false,
         },
+      ],
+      // A type guard called on a value whose type already settles the answer
+      // is reported, as any other condition that cannot change.
+      '@typescript-eslint/no-unnecessary-condition': [
+        'error',
+        { checkTypePredicates: true },
       ],
       '@typescript-eslint/no-unnecessary-qualifier': 'error',
       '@typescript-eslint/no-unnecessary-type-assertion': [
@@ -493,12 +568,52 @@ export default tseslint.config(
         { ignoreConditionalTests: false },
       ],
       '@typescript-eslint/prefer-readonly': 'error',
+      // A function's parameters are readonly types, so it cannot change what
+      // it is given (CONTRIBUTING.md, principle 6). A parameter whose type
+      // comes from where the function is passed, as an inline event handler's
+      // does, is skipped (`ignoreInferredTypes`). The DOM's types and React's
+      // events, elements, and refs have no readonly form, so the ones used here
+      // are allowed as they are.
+      '@typescript-eslint/prefer-readonly-parameter-types': [
+        'error',
+        {
+          allow: [
+            {
+              from: 'lib',
+              name: [
+                'Element',
+                'Event',
+                'HTMLElement',
+                'IntersectionObserverInit',
+                'KeyboardEvent',
+                'PointerEvent',
+                'StorageEvent',
+              ],
+            },
+            {
+              from: 'package',
+              name: ['PointerEvent', 'ReactElement', 'RefObject'],
+              package: 'react',
+            },
+          ],
+          ignoreInferredTypes: true,
+        },
+      ],
       '@typescript-eslint/promise-function-async': 'error',
-      '@typescript-eslint/require-array-sort-compare': 'error',
+      // unicorn's `require-array-sort-compare` checks every `sort` and
+      // `toSorted` call, whatever the element type, so this one adds nothing.
+      '@typescript-eslint/require-array-sort-compare': 'off',
+      // An async function awaits the promise it returns, so its frame stays in
+      // the stack trace of a rejection, and a `try` around the `return` catches
+      // one.
+      '@typescript-eslint/return-await': ['error', 'always'],
       '@typescript-eslint/strict-boolean-expressions': [
         'error',
         { allowNullableObject: false, allowNumber: false, allowString: false },
       ],
+      // A function passed where its result is ignored returns nothing, so
+      // nothing it computes is dropped unseen.
+      '@typescript-eslint/strict-void-return': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': [
         'error',
         {
@@ -519,7 +634,20 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    extends: [vitest.configs.recommended],
+    // Every rule @vitest/eslint-plugin has, at error, so one that is new in an
+    // upgrade is on from the start. Its `all` config would do the same, but it
+    // ships each rule as a warning and leaves three out. The block after this
+    // one turns off the rules that do not fit, each with its reason, and sets
+    // the options of the rest.
+    files: ['**/*.test.ts'],
+    plugins: { vitest },
+    rules: Object.fromEntries(
+      Object.entries(vitest.rules)
+        .filter(([, rule]) => !rule.meta?.deprecated)
+        .map(([name]) => [`vitest/${name}`, 'error']),
+    ),
+  },
+  {
     files: ['**/*.test.ts'],
     rules: {
       // One test function everywhere: `it`, which the suite already uses at
@@ -535,11 +663,50 @@ export default tseslint.config(
         'error',
         { assertFunctionNames: ['assert', 'expect', 'expectTypeOf'] },
       ],
-      // Vitest rejects `.only` when it runs in CI, but a `.skip` passes there
-      // as quietly as it does locally, and the preset only warns about it.
-      // Fail both, so a focused or disabled test cannot merge.
-      'vitest/no-disabled-tests': 'error',
-      'vitest/no-focused-tests': 'error',
+      // It caps the `expect` calls in one test. A test makes as many as what it
+      // checks takes, and the limits here are on a function's paths and depth,
+      // not its length.
+      'vitest/max-expects': 'off',
+      // The commit hook runs ESLint with `--fix`, which would delete a `.only`
+      // and commit the test as if it had never been focused. Fail instead, as
+      // `no-disabled-tests` does on a `.skip`, so neither can merge unseen.
+      'vitest/no-focused-tests': ['error', { fixable: false }],
+      // The tests reset stubs, fake timers, and the page in `beforeEach` and
+      // `afterEach`, which this rule bans. `require-hook` keeps that setup
+      // inside a hook.
+      'vitest/no-hooks': 'off',
+      // Every test imports `describe`, `it`, `expect`, and `vi` from `vitest`,
+      // as `prefer-importing-vitest-globals` requires; this asks the opposite.
+      'vitest/no-importing-vitest-globals': 'off',
+      // Each bans the matchers or `vi` methods it is given, and none is banned.
+      'vitest/no-restricted-matchers': 'off',
+      'vitest/no-restricted-vi-methods': 'off',
+      // These also want a blank line around each group of `expect` calls,
+      // which is layout only. The padding rules for hooks, `describe` blocks,
+      // and tests come back on after eslint-config-prettier, below.
+      'vitest/padding-around-all': 'off',
+      'vitest/padding-around-expect-groups': 'off',
+      // It asks for `toHaveBeenCalledOnce()`, where `prefer-called-times` asks
+      // for `toHaveBeenCalledTimes(1)`, as the tests write it.
+      'vitest/prefer-called-once': 'off',
+      // It asks for `describe(useTheme, …)` in place of
+      // `describe('useTheme', …)`, which reads the same.
+      'vitest/prefer-describe-function-title': 'off',
+      // It asks each test to say how many assertions it makes. A setting in the
+      // Vitest config, `expect.requireAssertions`, can check that every test
+      // makes one.
+      'vitest/prefer-expect-assertions': 'off',
+      // They ask for `toBeFalsy()` and `toBeTruthy()`, where
+      // `prefer-strict-boolean-matchers` asks for `toBe(false)` and
+      // `toBe(true)`, which also fail on a value that is only falsy or truthy.
+      'vitest/prefer-to-be-falsy': 'off',
+      'vitest/prefer-to-be-truthy': 'off',
+      // It asks each test for a timeout of its own, where the Vitest config's
+      // covers the suite.
+      'vitest/require-test-timeout': 'off',
+      // It wants each hook inside a `describe`. A hook at the top of a test
+      // file covers all of its tests, as one in its only `describe` would.
+      'vitest/require-top-level-describe': 'off',
     },
   },
   {
@@ -561,12 +728,16 @@ export default tseslint.config(
     },
   },
   {
-    // Ban lingering work-in-progress markers everywhere, so a half-wired hook
-    // cannot merge — `pnpm check` stays red until each one is resolved.
+    // A work-in-progress marker stays only with the issue that tracks it, as
+    // `TODO(#123)`. A bare one fails, so a half-wired hook cannot merge with
+    // work nobody has filed. unicorn's rule below checks it, and core
+    // `no-warning-comments`, which also rejects a marker with its issue, stays
+    // off.
     rules: {
-      'no-warning-comments': [
+      'no-warning-comments': 'off',
+      'unicorn/expiring-todo-comments': [
         'error',
-        { location: 'anywhere', terms: ['todo', 'fixme'] },
+        { allowWarningComments: false, ignore: [String.raw`\(#\d+\)`] },
       ],
     },
   },
@@ -590,6 +761,22 @@ export default tseslint.config(
           tags: ['outdent', 'dedent', 'sql', 'styled'],
         },
       ],
+    },
+  },
+  {
+    // eslint-config-prettier turns off every Vitest padding rule as well. The
+    // six for hooks, `describe` blocks, and tests ask only for a blank line
+    // between two statements, which Prettier keeps, and never for one at the
+    // start or end of a block, where Prettier removes it, so they cannot
+    // conflict. The two that pad groups of `expect` calls stay off, above.
+    files: ['**/*.test.ts'],
+    rules: {
+      'vitest/padding-around-after-all-blocks': 'error',
+      'vitest/padding-around-after-each-blocks': 'error',
+      'vitest/padding-around-before-all-blocks': 'error',
+      'vitest/padding-around-before-each-blocks': 'error',
+      'vitest/padding-around-describe-blocks': 'error',
+      'vitest/padding-around-test-blocks': 'error',
     },
   },
 );
