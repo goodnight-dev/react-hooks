@@ -54,7 +54,7 @@ describe('useTheme', () => {
 
     const { result } = renderHook(() => useTheme());
 
-    expect(result.current).toEqual({
+    expect(result.current).toStrictEqual({
       isDarkMode: true,
       isLightMode: false,
       theme: 'dark',
@@ -65,7 +65,7 @@ describe('useTheme', () => {
     const { fireChange } = mockMatchMedia(false);
 
     const { result } = renderHook(() => useTheme());
-    expect(result.current).toEqual({
+    expect(result.current).toStrictEqual({
       isDarkMode: false,
       isLightMode: true,
       theme: 'light',
@@ -75,7 +75,7 @@ describe('useTheme', () => {
       fireChange(true);
     });
 
-    expect(result.current).toEqual({
+    expect(result.current).toStrictEqual({
       isDarkMode: true,
       isLightMode: false,
       theme: 'dark',

@@ -339,7 +339,7 @@ describe('useClickOutside', () => {
 
     // Same type, listener, and capture flag: a removal whose capture flag does
     // not match the addition's removes nothing.
-    expect(removed.mock.calls).toEqual(expect.arrayContaining(ours));
+    expect(removed.mock.calls).toStrictEqual(expect.arrayContaining(ours));
   });
 
   it('calls the latest callback, not a stale one', () => {

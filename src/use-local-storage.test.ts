@@ -44,7 +44,7 @@ describe('useLocalStorage', () => {
   it('returns the initial value when nothing is stored', () => {
     const { result } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
 
-    expect(result.current[0]).toEqual({ count: 0 });
+    expect(result.current[0]).toStrictEqual({ count: 0 });
   });
 
   it('reads an already-stored value instead of the initial value', () => {
@@ -52,7 +52,7 @@ describe('useLocalStorage', () => {
 
     const { result } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
 
-    expect(result.current[0]).toEqual({ count: 5 });
+    expect(result.current[0]).toStrictEqual({ count: 5 });
   });
 
   it('falls back to the initial value when the stored JSON is corrupted', () => {
@@ -60,7 +60,7 @@ describe('useLocalStorage', () => {
 
     const { result } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
 
-    expect(result.current[0]).toEqual({ count: 0 });
+    expect(result.current[0]).toStrictEqual({ count: 0 });
   });
 
   it('returns the initial value when a stubbed getItem returns undefined', () => {
@@ -70,7 +70,7 @@ describe('useLocalStorage', () => {
 
     const { result } = renderHook(() => useLocalStorage(KEY, { count: 0 }));
 
-    expect(result.current[0]).toEqual({ count: 0 });
+    expect(result.current[0]).toStrictEqual({ count: 0 });
   });
 
   it('persists to localStorage and updates the returned value', () => {
@@ -80,7 +80,7 @@ describe('useLocalStorage', () => {
       result.current[1]({ count: 1 });
     });
 
-    expect(result.current[0]).toEqual({ count: 1 });
+    expect(result.current[0]).toStrictEqual({ count: 1 });
     expect(globalThis.localStorage.getItem(KEY)).toBe('{"count":1}');
   });
 
@@ -92,7 +92,7 @@ describe('useLocalStorage', () => {
       result.current[1]((previous) => ({ count: previous.count + 1 }));
     });
 
-    expect(result.current[0]).toEqual({ count: 2 });
+    expect(result.current[0]).toStrictEqual({ count: 2 });
   });
 
   it('keeps the same value reference across re-renders when nothing changed', () => {
@@ -119,7 +119,7 @@ describe('useLocalStorage', () => {
       );
     });
 
-    expect(result.current[0]).toEqual({ count: 9 });
+    expect(result.current[0]).toStrictEqual({ count: 9 });
   });
 
   it('ignores a storage event for a different key', () => {
@@ -146,11 +146,11 @@ describe('useLocalStorage', () => {
       ({ key }: { key: string }) => useLocalStorage(key, { count: 0 }),
       { initialProps: { key: 'key-a' } },
     );
-    expect(result.current[0]).toEqual({ count: 1 });
+    expect(result.current[0]).toStrictEqual({ count: 1 });
 
     rerender({ key: 'key-b' });
 
-    expect(result.current[0]).toEqual({ count: 2 });
+    expect(result.current[0]).toStrictEqual({ count: 2 });
   });
 
   it('takes the new initial value when neither key has anything stored', () => {
