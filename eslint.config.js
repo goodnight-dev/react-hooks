@@ -519,7 +519,20 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    extends: [vitest.configs.recommended],
+    // Every rule @vitest/eslint-plugin has, at error, so one that is new in an
+    // upgrade is on from the start. Its `all` config would do the same, but it
+    // ships each rule as a warning and leaves three out. The block after this
+    // one turns off the rules that do not fit, each with its reason, and sets
+    // the options of the rest.
+    files: ['**/*.test.ts'],
+    plugins: { vitest },
+    rules: Object.fromEntries(
+      Object.entries(vitest.rules)
+        .filter(([, rule]) => !rule.meta?.deprecated)
+        .map(([name]) => [`vitest/${name}`, 'error']),
+    ),
+  },
+  {
     files: ['**/*.test.ts'],
     rules: {
       // One test function everywhere: `it`, which the suite already uses at
@@ -535,11 +548,50 @@ export default tseslint.config(
         'error',
         { assertFunctionNames: ['assert', 'expect', 'expectTypeOf'] },
       ],
-      // Vitest rejects `.only` when it runs in CI, but a `.skip` passes there
-      // as quietly as it does locally, and the preset only warns about it.
-      // Fail both, so a focused or disabled test cannot merge.
-      'vitest/no-disabled-tests': 'error',
-      'vitest/no-focused-tests': 'error',
+      // It caps the `expect` calls in one test. A test makes as many as what it
+      // checks takes, and the limits here are on a function's paths and depth,
+      // not its length.
+      'vitest/max-expects': 'off',
+      // The commit hook runs ESLint with `--fix`, which would delete a `.only`
+      // and commit the test as if it had never been focused. Fail instead, as
+      // `no-disabled-tests` does on a `.skip`, so neither can merge unseen.
+      'vitest/no-focused-tests': ['error', { fixable: false }],
+      // The tests reset stubs, fake timers, and the page in `beforeEach` and
+      // `afterEach`, which this rule bans. `require-hook` keeps that setup
+      // inside a hook.
+      'vitest/no-hooks': 'off',
+      // Every test imports `describe`, `it`, `expect`, and `vi` from `vitest`,
+      // as `prefer-importing-vitest-globals` requires; this asks the opposite.
+      'vitest/no-importing-vitest-globals': 'off',
+      // Each bans the matchers or `vi` methods it is given, and none is banned.
+      'vitest/no-restricted-matchers': 'off',
+      'vitest/no-restricted-vi-methods': 'off',
+      // These also want a blank line around each group of `expect` calls,
+      // which is layout only. The padding rules for hooks, `describe` blocks,
+      // and tests come back on after eslint-config-prettier, below.
+      'vitest/padding-around-all': 'off',
+      'vitest/padding-around-expect-groups': 'off',
+      // It asks for `toHaveBeenCalledOnce()`, where `prefer-called-times` asks
+      // for `toHaveBeenCalledTimes(1)`, as the tests write it.
+      'vitest/prefer-called-once': 'off',
+      // It asks for `describe(useTheme, …)` in place of
+      // `describe('useTheme', …)`, which reads the same.
+      'vitest/prefer-describe-function-title': 'off',
+      // It asks each test to say how many assertions it makes. A setting in the
+      // Vitest config, `expect.requireAssertions`, can check that every test
+      // makes one.
+      'vitest/prefer-expect-assertions': 'off',
+      // They ask for `toBeFalsy()` and `toBeTruthy()`, where
+      // `prefer-strict-boolean-matchers` asks for `toBe(false)` and
+      // `toBe(true)`, which also fail on a value that is only falsy or truthy.
+      'vitest/prefer-to-be-falsy': 'off',
+      'vitest/prefer-to-be-truthy': 'off',
+      // It asks each test for a timeout of its own, where the Vitest config's
+      // covers the suite.
+      'vitest/require-test-timeout': 'off',
+      // It wants each hook inside a `describe`. A hook at the top of a test
+      // file covers all of its tests, as one in its only `describe` would.
+      'vitest/require-top-level-describe': 'off',
     },
   },
   {
@@ -590,6 +642,22 @@ export default tseslint.config(
           tags: ['outdent', 'dedent', 'sql', 'styled'],
         },
       ],
+    },
+  },
+  {
+    // eslint-config-prettier turns off every Vitest padding rule as well. The
+    // six for hooks, `describe` blocks, and tests ask only for a blank line
+    // between two statements, which Prettier keeps, and never for one at the
+    // start or end of a block, where Prettier removes it, so they cannot
+    // conflict. The two that pad groups of `expect` calls stay off, above.
+    files: ['**/*.test.ts'],
+    rules: {
+      'vitest/padding-around-after-all-blocks': 'error',
+      'vitest/padding-around-after-each-blocks': 'error',
+      'vitest/padding-around-before-all-blocks': 'error',
+      'vitest/padding-around-before-each-blocks': 'error',
+      'vitest/padding-around-describe-blocks': 'error',
+      'vitest/padding-around-test-blocks': 'error',
     },
   },
 );
