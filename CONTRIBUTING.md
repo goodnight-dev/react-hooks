@@ -125,6 +125,13 @@ accepts — is a shape the consumer reads, never mutates in place.
   — worse coverage than the previous bullet's real, type-checked
   property, for no type-safety gain of its own. Apply it by hand and
   hold it in review instead.
+- **Every parameter's type is readonly, so a function cannot change
+  what it is given.** Enforced by
+  `@typescript-eslint/prefer-readonly-parameter-types`. A parameter
+  whose type comes from where the function is passed, as an inline
+  event handler's does, is skipped. The DOM's types and React's
+  events, elements, and refs have no readonly form, so the config
+  allows the ones the hooks use by name.
 
 ### 7. A lint rule bends at one site, with a reason
 

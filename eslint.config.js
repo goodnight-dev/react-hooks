@@ -256,6 +256,18 @@ export default tseslint.config(
     },
   },
   {
+    // At most three parameters: a function that needs more takes an options
+    // object, which counts as one, so no call depends on the order of a fourth
+    // argument. typescript-eslint's version does not count a `this: void`
+    // parameter, which TypeScript erases; the core rule stays off, so no
+    // function is reported twice.
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: {
+      '@typescript-eslint/max-params': ['error', { max: 3 }],
+      'max-params': 'off',
+    },
+  },
+  {
     // Stricter core rules, for every file. Most catch code that reads one way
     // and runs another: `==`, implicit coercion, a reassigned parameter, a
     // value returned from a Promise executor or a constructor, `parseInt`
@@ -321,7 +333,10 @@ export default tseslint.config(
       'no-script-url': 'error',
       'no-self-compare': 'error',
       'no-sequences': 'error',
-      'no-shadow': 'error',
+      // A name does not repeat one declared anywhere in an enclosing scope,
+      // even further down, as typescript-eslint's version holds TypeScript to
+      // below.
+      'no-shadow': ['error', { hoist: 'all' }],
       'no-template-curly-in-string': 'error',
       'no-undef-init': 'error',
       'no-unmodified-loop-condition': 'error',
@@ -447,19 +462,40 @@ export default tseslint.config(
         },
       ],
       '@typescript-eslint/method-signature-style': 'error',
+      // A value turned into a string shows what it holds, never
+      // `[object Object]`, and an `unknown` one is held to that too: a caught
+      // error can be any value, not only an `Error`.
+      '@typescript-eslint/no-base-to-string': ['error', { checkUnknown: true }],
+      // `void` does not count as handling a promise: one is awaited, returned,
+      // or caught, so a rejection cannot pass unseen. A call whose promise is
+      // safe to leave goes in `allowForKnownSafeCalls`, with its reason.
       '@typescript-eslint/no-floating-promises': [
         'error',
-        { checkThenables: true },
+        { checkThenables: true, ignoreVoid: false },
       ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
       '@typescript-eslint/no-loop-func': 'error',
-      '@typescript-eslint/no-shadow': 'error',
+      // A name does not repeat one declared anywhere in an enclosing scope,
+      // even further down (`hoist: 'all'`), or the name of a type, so a reader
+      // never has to work out which of the two is meant. A parameter's name in
+      // a function type stays exempt, as by default, since it binds nothing at
+      // run time.
+      '@typescript-eslint/no-shadow': [
+        'error',
+        { hoist: 'all', ignoreTypeValueShadow: false },
+      ],
       '@typescript-eslint/no-unnecessary-boolean-literal-compare': [
         'error',
         {
           allowComparingNullableBooleansToFalse: false,
           allowComparingNullableBooleansToTrue: false,
         },
+      ],
+      // A type guard called on a value whose type already settles the answer
+      // is reported, as any other condition that cannot change.
+      '@typescript-eslint/no-unnecessary-condition': [
+        'error',
+        { checkTypePredicates: true },
       ],
       '@typescript-eslint/no-unnecessary-qualifier': 'error',
       '@typescript-eslint/no-unnecessary-type-assertion': [
@@ -493,12 +529,52 @@ export default tseslint.config(
         { ignoreConditionalTests: false },
       ],
       '@typescript-eslint/prefer-readonly': 'error',
+      // A function's parameters are readonly types, so it cannot change what
+      // it is given (CONTRIBUTING.md, principle 6). A parameter whose type
+      // comes from where the function is passed, as an inline event handler's
+      // does, is skipped (`ignoreInferredTypes`). The DOM's types and React's
+      // events, elements, and refs have no readonly form, so the ones used here
+      // are allowed as they are.
+      '@typescript-eslint/prefer-readonly-parameter-types': [
+        'error',
+        {
+          allow: [
+            {
+              from: 'lib',
+              name: [
+                'Element',
+                'Event',
+                'HTMLElement',
+                'IntersectionObserverInit',
+                'KeyboardEvent',
+                'PointerEvent',
+                'StorageEvent',
+              ],
+            },
+            {
+              from: 'package',
+              name: ['PointerEvent', 'ReactElement', 'RefObject'],
+              package: 'react',
+            },
+          ],
+          ignoreInferredTypes: true,
+        },
+      ],
       '@typescript-eslint/promise-function-async': 'error',
-      '@typescript-eslint/require-array-sort-compare': 'error',
+      // unicorn's `require-array-sort-compare` checks every `sort` and
+      // `toSorted` call, whatever the element type, so this one adds nothing.
+      '@typescript-eslint/require-array-sort-compare': 'off',
+      // An async function awaits the promise it returns, so its frame stays in
+      // the stack trace of a rejection, and a `try` around the `return` catches
+      // one.
+      '@typescript-eslint/return-await': ['error', 'always'],
       '@typescript-eslint/strict-boolean-expressions': [
         'error',
         { allowNullableObject: false, allowNumber: false, allowString: false },
       ],
+      // A function passed where its result is ignored returns nothing, so
+      // nothing it computes is dropped unseen.
+      '@typescript-eslint/strict-void-return': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': [
         'error',
         {

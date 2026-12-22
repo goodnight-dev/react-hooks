@@ -143,7 +143,7 @@ describe('useLocalStorage', () => {
     globalThis.localStorage.setItem('key-b', JSON.stringify({ count: 2 }));
 
     const { rerender, result } = renderHook(
-      ({ key }: { key: string }) => useLocalStorage(key, { count: 0 }),
+      ({ key }: { readonly key: string }) => useLocalStorage(key, { count: 0 }),
       { initialProps: { key: 'key-a' } },
     );
     expect(result.current[0]).toStrictEqual({ count: 1 });

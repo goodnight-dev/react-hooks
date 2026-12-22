@@ -14,14 +14,14 @@ const LONG_WAIT = 60_000;
 type Copy = (text: string) => Promise<boolean>;
 interface Deferred {
   readonly promise: Promise<void>;
-  readonly reject: (reason: Error) => void;
+  readonly reject: (reason: Readonly<Error>) => void;
   readonly resolve: () => void;
 }
 
 // A write that settles only when the test says so.
 const deferred = (): Deferred => {
   let resolve!: () => void;
-  let reject!: (reason: Error) => void;
+  let reject!: (reason: Readonly<Error>) => void;
   /* eslint-disable-next-line unicorn/prefer-promise-with-resolvers --
    * Promise.withResolvers is ES2024, newer than the ES2023 lib that this
    * repository compiles against. */

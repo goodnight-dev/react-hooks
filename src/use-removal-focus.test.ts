@@ -86,7 +86,7 @@ function List({
   );
 }
 
-const sharedDialog = (): HTMLElement =>
+const sharedConfirmButton = (): HTMLElement =>
   screen.getByRole('button', { name: 'Confirm removal' });
 
 // A MutationObserver reports in a microtask after the commit that changed the
@@ -282,11 +282,11 @@ describe('useRemovalFocus', () => {
     );
 
     fireEvent.click(removeButton('b'));
-    sharedDialog().focus();
+    sharedConfirmButton().focus();
     rerender(createElement(List, { rows: ['a', 'c'], sharedDialog: true }));
     await observed();
 
-    expect(document.activeElement).toBe(sharedDialog());
+    expect(document.activeElement).toBe(sharedConfirmButton());
 
     rerender(createElement(List, { rows: ['a', 'c'] }));
     await observed();
@@ -300,7 +300,7 @@ describe('useRemovalFocus', () => {
     );
 
     fireEvent.click(removeButton('a'));
-    sharedDialog().focus();
+    sharedConfirmButton().focus();
     rerender(createElement(List, { rows: [], sharedDialog: true }));
     rerender(createElement(List, { rows: [] }));
     await observed();
@@ -316,14 +316,14 @@ describe('useRemovalFocus', () => {
     );
 
     fireEvent.click(removeButton('b'));
-    sharedDialog().focus();
+    sharedConfirmButton().focus();
     rerender(
       createElement(List, { rows: ['a', 'c', 'd'], sharedDialog: true }),
     );
     rerender(createElement(List, { rows: ['a', 'd'], sharedDialog: true }));
     await observed();
 
-    expect(document.activeElement).toBe(sharedDialog());
+    expect(document.activeElement).toBe(sharedConfirmButton());
 
     rerender(createElement(List, { rows: ['a', 'd'] }));
     await observed();
@@ -338,7 +338,7 @@ describe('useRemovalFocus', () => {
     const search = screen.getByRole('textbox', { name: 'Search' });
 
     fireEvent.click(removeButton('b'));
-    sharedDialog().focus();
+    sharedConfirmButton().focus();
     rerender(createElement(List, { rows: ['a', 'c'], sharedDialog: true }));
     search.focus();
     rerender(createElement(List, { rows: ['a', 'c'] }));
@@ -353,7 +353,7 @@ describe('useRemovalFocus', () => {
     );
 
     fireEvent.click(removeButton('b'));
-    sharedDialog().focus();
+    sharedConfirmButton().focus();
     rerender(
       createElement(List, { rows: ['a', 'c', 'd'], sharedDialog: true }),
     );
@@ -378,7 +378,7 @@ describe('useRemovalFocus', () => {
     const { rerender } = render(view(['a', 'b'], true));
 
     fireEvent.click(removeButton('b'));
-    sharedDialog().focus();
+    sharedConfirmButton().focus();
     rerender(view(['a'], true));
     rerender(view(['a'], false));
     await observed();

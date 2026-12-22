@@ -59,12 +59,12 @@ export function useIntersectionObserver<T extends Element = Element>(
       }
       const observer = new IntersectionObserver(
         (entries) => {
-          const entry = entries.at(-1);
-          if (entry === undefined) {
+          const latest = entries.at(-1);
+          if (latest === undefined) {
             return;
           }
 
-          entryRef.current = entry;
+          entryRef.current = latest;
           onStoreChange();
         },
         { root, rootMargin, threshold },

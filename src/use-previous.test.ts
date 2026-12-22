@@ -269,7 +269,9 @@ describe('usePrevious', () => {
       await Promise.resolve();
     });
     unblock();
-    await act(async () => blocked);
+    await act(async () => {
+      await blocked;
+    });
 
     // `Probe` did render with 2 ...
     expect(onRender).toHaveBeenCalledWith(SECOND, FIRST);
