@@ -35,7 +35,7 @@ function Probe({
   onRender(value, previous);
   useLayoutEffect(() => {
     onCommit(value, previous);
-  });
+  }, undefined);
   return null;
 }
 

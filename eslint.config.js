@@ -404,17 +404,48 @@ export default tseslint.config(
           ],
         },
       ],
-      // `reactHooks.configs.flat.recommended` ships these three as warnings,
-      // unlike the rest of its rules. `--max-warnings 0` (package.json,
+      // The React Compiler's rules beyond `recommended` are on too, each
+      // below. Left off: `hooks`, which repeats `rules-of-hooks`; `fbt`, for a
+      // library the hooks do not use; and `invariant`, `syntax`, and the rule
+      // for features the compiler has yet to support, which report where it
+      // gives up on a function. They wait until it gives up on none: today it
+      // cannot compile `useThrottledCallback`, whose timer calls `openWindow`
+      // from inside it.
+      //
+      // A component is rendered as an element, never called as a function.
+      'react-hooks/capitalized-calls': 'error',
+      // `reactHooks.configs.flat.recommended` ships this rule,
+      // `incompatible-library`, and `unsupported-syntax` as warnings, unlike
+      // the rest of its rules. `--max-warnings 0` (package.json,
       // lefthook.yml) fails a lint run on any warning, but only a run that
       // passes the flag: an editor shows a warning as advisory, and
       // `eslint --quiet` skips warning-level rules entirely. As errors, a
-      // missing effect dependency (`exhaustive-deps`), a library that defeats
-      // memoization (`incompatible-library`), or syntax the React Compiler
-      // cannot handle (`unsupported-syntax`) fails every run.
-      'react-hooks/exhaustive-deps': 'error',
+      // missing effect dependency, a library that defeats memoization, or
+      // syntax the React Compiler cannot handle fails every run. An effect
+      // that runs after every render says so with `undefined` for its
+      // dependencies, since a missing array reads the same as a forgotten one.
+      'react-hooks/exhaustive-deps': [
+        'error',
+        { requireExplicitEffectDeps: true },
+      ],
+      // The compiler's own check that an effect lists what it reads, and
+      // nothing more.
+      'react-hooks/exhaustive-effect-dependencies': 'error',
       'react-hooks/incompatible-library': 'error',
+      // `useMemo` and `useCallback` list what they read, and nothing more.
+      'react-hooks/memo-dependencies': 'error',
+      // An effect's dependencies are memoized, so it does not run after every
+      // render by accident.
+      'react-hooks/memoized-effect-dependencies': 'error',
+      // A value derived from state is computed during render, not set from an
+      // effect, which would cost a second render.
+      'react-hooks/no-deriving-state-in-effects': 'error',
+      // An `eslint-disable` of `exhaustive-deps` or `rules-of-hooks` makes the
+      // compiler skip the function, so none is allowed.
+      'react-hooks/rule-suppression': 'error',
       'react-hooks/unsupported-syntax': 'error',
+      // A `useMemo` returns a value, and the value is used.
+      'react-hooks/void-use-memo': 'error',
     },
   },
   {

@@ -144,7 +144,7 @@ export function useRemovalFocus<Key>(
       // closing: wait to see whether that element takes focus with it.
       stopWaitingRef.current = waitForHolderToLeave(holder, moveFocus);
     }
-  });
+  }, undefined);
 
   // An unmounting list ends its wait in the commit that removes it, before the
   // observer could report the list's own elements leaving.
