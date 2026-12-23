@@ -36,6 +36,13 @@ minimumReleaseAgeIgnoreMissingTime: false
 minimumReleaseAgeExclude:
   - '@goodnight-dev/*'
 
+# deepmerge-ts comes from eslint-plugin-functional, which asks for ^7.1.5.
+# Every release below 8.0.0 has the advisory GHSA-ggr8-5vv4-36mx, and every
+# release from 4.3.0 through 8.0.2 has GHSA-5gm6-v9gj-3pwc, so the plugin gets
+# ^8.0.3, which fixes both. It calls deepmerge() only to build its own rule
+# schemas, and it lints the same with 8.0.3. Delete the entry once
+# eslint-plugin-functional asks for 8.0.3 or later.
+#
 # katex comes from @eslint/markdown through micromark-extension-math, which
 # asks for katex ^0.16.0. Every release in that range has the advisory
 # GHSA-238p-pmpm-9mq7, fixed in 0.18.2, so an affected version is replaced with
@@ -43,6 +50,7 @@ minimumReleaseAgeExclude:
 # release, so it does not lapse by itself: delete it once
 # micromark-extension-math accepts a fixed release.
 overrides:
+  eslint-plugin-functional>deepmerge-ts: ^8.0.3
   katex@>=0.11.0 <0.18.2: 0.18.2
 
 # Every development dependency's version lives in the catalog below, and
