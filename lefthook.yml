@@ -35,7 +35,7 @@ pre-push:
   jobs:
     # The pre-commit jobs see only the staged files, and ESLint does not report
     # type errors, so a commit can break the types of a file it never touched.
-    # Run the full check (format, lint, build, typecheck, tests, package
-    # exports) before anything is pushed.
+    # Run the full check (format, lint, knip, build, typecheck, docs, tests,
+    # package exports) before anything is pushed.
     - name: check
       run: pnpm check

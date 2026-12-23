@@ -191,8 +191,9 @@ pnpm test           # run the test suite (vitest)
 pnpm test:coverage  # the test suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit
 pnpm lint           # eslint
+pnpm knip           # unused files, exports, and dependencies, and cycles
 pnpm format         # prettier --check
-pnpm check          # format, lint, build, typecheck, docs, coverage, exports
+pnpm check          # format, lint, knip, build, typecheck, docs, coverage, exports
 pnpm docs:build     # generate the API docs site (TypeDoc)
 pnpm docs:check     # TypeDoc's validation, every warning an error
 ```

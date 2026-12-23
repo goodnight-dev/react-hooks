@@ -211,10 +211,11 @@ pnpm test           # run the test suite (vitest)
 pnpm test:coverage  # the test suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit
 pnpm lint           # eslint (strictTypeChecked + react-hooks)
+pnpm knip           # unused files, exports, and dependencies, and cycles
 pnpm format         # prettier --check
 pnpm check:exports  # publint --strict + are-the-types-wrong
 pnpm docs:check     # TypeDoc's validation, every warning an error
-pnpm check          # format, lint, build, typecheck, docs, coverage, exports
+pnpm check          # format, lint, knip, build, typecheck, docs, coverage, exports
 ```
 
 Run `pnpm check` before opening a pull request.
