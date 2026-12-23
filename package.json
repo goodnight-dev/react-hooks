@@ -184,6 +184,7 @@
     "eslint-plugin-unicorn": "catalog:",
     "globals": "catalog:",
     "jsdom": "catalog:",
+    "knip": "catalog:",
     "lefthook": "catalog:",
     "prettier": "catalog:",
     "publint": "catalog:",
