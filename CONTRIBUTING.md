@@ -43,7 +43,7 @@ except our own code and React itself.
 A hook may carry a sibling Markdown file describing _how else it could
 be done_ and _why we chose what we chose_:
 
-```
+```text
 src/use-theme.ts
 src/use-theme.md   ← sibling note
 ```
@@ -211,10 +211,11 @@ pnpm test           # run the test suite (vitest)
 pnpm test:coverage  # the test suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit
 pnpm lint           # eslint (strictTypeChecked + react-hooks)
+pnpm knip           # unused files, exports, and dependencies, and cycles
 pnpm format         # prettier --check
 pnpm check:exports  # publint --strict + are-the-types-wrong
 pnpm docs:check     # TypeDoc's validation, every warning an error
-pnpm check          # format, lint, build, typecheck, docs, coverage, exports
+pnpm check          # format, lint, knip, build, typecheck, docs, coverage, exports
 ```
 
 Run `pnpm check` before opening a pull request.
@@ -268,10 +269,10 @@ hand, then open a PR:
 10. Push the branch and open a PR against `main` (see
     [Branching & pull requests](#branching--pull-requests)).
 
-For the full walkthrough, see the [recipes](./docs/recipes/):
+For the full walkthrough, see the [recipes](docs/recipes/):
 
-- [Adding a hook](./docs/recipes/adding-a-hook.md)
-- [Cutting a release](./docs/recipes/cutting-a-release.md)
+- [Adding a hook](docs/recipes/adding-a-hook.md)
+- [Cutting a release](docs/recipes/cutting-a-release.md)
 
 ## Branching & pull requests
 
@@ -283,7 +284,7 @@ direct push to `main` outside of the one-time repo bootstrap.
 Every change starts from an issue: open one first, then branch off
 `main`, named for it:
 
-```
+```text
 <type>/<issue-number>-<short-slug>
 ```
 
@@ -335,7 +336,7 @@ every CI check passes on a branch that is up to date with `main`, and
 every review thread is resolved. The ruleset has no bypass. It
 requires each CI check by name, so a change to CI's Node matrix
 changes the ruleset too, in a set order: see
-[Changing the Node version matrix](./docs/recipes/changing-the-node-version-matrix.md).
+[Changing the Node version matrix](docs/recipes/changing-the-node-version-matrix.md).
 
 ## GitHub Actions workflows
 
@@ -400,7 +401,7 @@ automatically by the `prepare` script when you run `pnpm install`.
 
 Format:
 
-```
+```text
 <type>(<optional scope>): <description>
 ```
 
@@ -409,7 +410,7 @@ Format:
 - **scope** (optional, encouraged) — the affected hook or area:
   `use-theme`, `repo`, `ci`, `deps`.
 
-```
+```text
 feat(use-theme): add useTheme
 fix(use-theme): clean up the change listener on unmount
 docs(use-theme): expand use-theme.md notes
@@ -419,7 +420,7 @@ chore(repo): bump dev dependencies
 Every commit ends with its issue's trailer, as the message's last
 paragraph:
 
-```
+```text
 feat(use-theme): add useTheme
 
 refs: #42
@@ -434,7 +435,7 @@ and the bots' commits (Dependabot's, and the release workflow's
 > **Conventional commits here are for history hygiene only — they do
 > _not_ drive version numbers.** Version bumps are declared explicitly
 > with Changesets (see below). Rationale:
-> [docs/adr/0001-versioning-and-commit-conventions.md](./docs/adr/0001-versioning-and-commit-conventions.md).
+> [docs/adr/0001-versioning-and-commit-conventions.md](docs/adr/0001-versioning-and-commit-conventions.md).
 
 The `pre-commit` hook also runs ESLint (`--fix`) and then Prettier on
 the staged files, and the `pre-push` hook runs `pnpm check`, which
@@ -460,6 +461,6 @@ bumps the package version and regenerates `CHANGELOG.md` in a "Version
 Packages" pull request. Merging that pull request publishes the
 package over OIDC, from a job that checks out and installs nothing —
 see
-[docs/adr/0002-oidc-trusted-publishing.md](./docs/adr/0002-oidc-trusted-publishing.md)
-for why, and [Cutting a release](./docs/recipes/cutting-a-release.md)
+[docs/adr/0002-oidc-trusted-publishing.md](docs/adr/0002-oidc-trusted-publishing.md)
+for why, and [Cutting a release](docs/recipes/cutting-a-release.md)
 for the steps.

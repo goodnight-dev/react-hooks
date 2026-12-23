@@ -22,7 +22,7 @@ pre-commit:
     - pnpm-lock.yaml
   jobs:
     - name: lint
-      glob: '**/*.{ts,js,mjs,cjs}'
+      glob: '**/*.{ts,js,mjs,cjs,json,md,yaml}'
       run:
         pnpm exec eslint --max-warnings 0 --no-warn-ignored --fix {staged_files}
       stage_fixed: true
@@ -35,7 +35,7 @@ pre-push:
   jobs:
     # The pre-commit jobs see only the staged files, and ESLint does not report
     # type errors, so a commit can break the types of a file it never touched.
-    # Run the full check (format, lint, build, typecheck, tests, package
-    # exports) before anything is pushed.
+    # Run the full check (format, lint, knip, build, typecheck, docs, tests,
+    # package exports) before anything is pushed.
     - name: check
       run: pnpm check

@@ -63,8 +63,8 @@ Why this one:
   honest and destructures to nothing. See alternative #3.
 - **No caching `ref`.** `getSnapshot` returns a primitive `boolean`,
   which is already `Object.is`-stable across calls — so, unlike
-  [`useWindowSize`](./use-window-size.md) and
-  [`useLocalStorage`](./use-local-storage.md) (whose object / parsed
+  [`useWindowSize`](use-window-size.md) and
+  [`useLocalStorage`](use-local-storage.md) (whose object / parsed
   snapshots need a cache to stay reference-stable), there is nothing
   to memoize here. Same as `useTheme`'s primitive `Theme`.
 - **Both `online` and `offline` listeners, at module scope.** The two
@@ -73,12 +73,12 @@ Why this one:
   `getSnapshot` close over no per-call arguments, they are
   module-level constants shared across every hook instance, not
   closures rebuilt per render (contrast
-  [`useLocalStorage`](./use-local-storage.md), whose `subscribe` must
+  [`useLocalStorage`](use-local-storage.md), whose `subscribe` must
   close over `key`). `navigator` is read unguarded for the same reason
   `useTheme` reads `window` unguarded — React guarantees `getSnapshot`
   / `subscribe` only run in the browser, a guarantee that holds only
   while they stay private, non-exported closures (see
-  [use-theme.md](./use-theme.md)).
+  [use-theme.md](use-theme.md)).
 
 ## Alternatives considered
 
@@ -118,7 +118,7 @@ useEffect(() => {
 ```
 
 Same shape as the rejected alternative in
-[use-theme.md § 1](./use-theme.md#1-useeffect--usestate): the lazy
+[use-theme.md § 1](use-theme.md#1-useeffect--usestate): the lazy
 `useState` initializer reads `navigator` and throws during SSR unless
 guarded, and state set from an effect can desync from a store change
 under concurrent rendering. Rejected for the reasons in

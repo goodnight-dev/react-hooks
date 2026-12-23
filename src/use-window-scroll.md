@@ -36,7 +36,7 @@ export function useWindowScroll(): Readonly<WindowScroll> {
 }
 ```
 
-This is the scroll sibling of [`useWindowSize`](./use-window-size.md):
+This is the scroll sibling of [`useWindowSize`](use-window-size.md):
 both read one global, compound piece of window state through
 `useSyncExternalStore`, so the shared reasoning — the per-field
 `| undefined`, the `useRef` snapshot cache, the shared server constant
@@ -47,7 +47,7 @@ different is the event (`scroll`, read passively) and the source
 Why this one:
 
 - **`{ x, y }`, each individually `number | undefined`.** Same call as
-  [`useWindowSize`](./use-window-size.md): always return the shape and
+  [`useWindowSize`](use-window-size.md): always return the shape and
   push the "unknown yet" down to each field, so a consumer can
   destructure immediately (`const { y } = useWindowScroll()`) and only
   branch on `undefined` where it matters, rather than null-checking
@@ -71,7 +71,7 @@ Why this one:
   be an accurate model, but it's a second caching idiom for what that
   hook does with a `useRef`, and buys nothing measurable. Consistency
   won; see alternative #3 and
-  [use-window-size.md § 3](./use-window-size.md).
+  [use-window-size.md § 3](use-window-size.md).
 - **`window.scrollX` / `scrollY`, not `pageXOffset` / `pageYOffset`.**
   The two are exact aliases; `scrollX` / `scrollY` are the standard
   names and `pageXOffset` / `pageYOffset` the legacy ones kept only
@@ -96,7 +96,7 @@ Why this one:
 - Mirrors `useTheme`'s all-or-nothing `theme`, but at the level of the
   whole return value — forcing a null-check before destructuring even
   `y` alone. Rejected for the same ergonomics reason as
-  [use-window-size.md § 1](./use-window-size.md#1-return-windowsize--undefined-gating-the-whole-object-on-mount):
+  [use-window-size.md § 1](use-window-size.md#1-return-windowsize--undefined-gating-the-whole-object-on-mount):
   `x` and `y` are two independent numbers a consumer destructures
   together, so the per-field `| undefined` generalizes better than one
   object-level gate.
@@ -115,7 +115,7 @@ a store update under concurrent rendering. See
   `useWindowScroll()` at once, and is arguably the more honest model —
   there is one scroll position. Rejected purely for consistency with
   `useWindowSize`'s `useRef` cache; identical trade to
-  [use-window-size.md § 3](./use-window-size.md#3-a-shared-module-level-cache-instead-of-a-per-instance-useref).
+  [use-window-size.md § 3](use-window-size.md#3-a-shared-module-level-cache-instead-of-a-per-instance-useref).
 
 ### 4. Throttle or debounce the scroll listener (e.g. via `requestAnimationFrame`)
 
@@ -123,7 +123,7 @@ a store update under concurrent rendering. See
   can fire dozens of times a second, and rAF-throttling scroll work is
   a common pattern. Still rejected as the _default_, for the reasons
   in
-  [use-window-size.md § 5](./use-window-size.md#5-throttle-or-debounce-the-resize-listener-eg-via-requestanimationframe):
+  [use-window-size.md § 5](use-window-size.md#5-throttle-or-debounce-the-resize-listener-eg-via-requestanimationframe):
   `useSyncExternalStore` only commits when React does, React batches
   the synchronous updates, and a built-in rAF hop would impose a
   per-frame latency on consumers who may be doing real-time work (a

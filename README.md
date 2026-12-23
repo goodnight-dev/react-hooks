@@ -118,32 +118,32 @@ function App() {
 }
 ```
 
-See [`src/use-theme.md`](./src/use-theme.md),
-[`src/use-media-query.md`](./src/use-media-query.md),
-[`src/use-prefers-reduced-motion.md`](./src/use-prefers-reduced-motion.md),
-[`src/use-local-storage.md`](./src/use-local-storage.md),
-[`src/use-window-size.md`](./src/use-window-size.md),
-[`src/use-window-scroll.md`](./src/use-window-scroll.md),
-[`src/use-online-status.md`](./src/use-online-status.md),
-[`src/use-page-visibility.md`](./src/use-page-visibility.md),
-[`src/use-hash.md`](./src/use-hash.md),
-[`src/use-is-hydrated.md`](./src/use-is-hydrated.md),
-[`src/use-now.md`](./src/use-now.md),
-[`src/use-debounced-callback.md`](./src/use-debounced-callback.md),
-[`src/use-debounced-value.md`](./src/use-debounced-value.md),
-[`src/use-debounced-draft.md`](./src/use-debounced-draft.md),
-[`src/use-interval.md`](./src/use-interval.md),
-[`src/use-timeout.md`](./src/use-timeout.md),
-[`src/use-throttled-callback.md`](./src/use-throttled-callback.md),
-[`src/use-previous.md`](./src/use-previous.md),
-[`src/use-controllable-state.md`](./src/use-controllable-state.md),
-[`src/use-click-outside.md`](./src/use-click-outside.md),
-[`src/use-close-request.md`](./src/use-close-request.md),
-[`src/use-copy-to-clipboard.md`](./src/use-copy-to-clipboard.md),
-[`src/use-hover-prefetch.md`](./src/use-hover-prefetch.md),
-[`src/use-intersection-observer.md`](./src/use-intersection-observer.md),
-and [`src/use-resize-observer.md`](./src/use-resize-observer.md) for
-the design rationale behind each.
+See [`src/use-theme.md`](src/use-theme.md),
+[`src/use-media-query.md`](src/use-media-query.md),
+[`src/use-prefers-reduced-motion.md`](src/use-prefers-reduced-motion.md),
+[`src/use-local-storage.md`](src/use-local-storage.md),
+[`src/use-window-size.md`](src/use-window-size.md),
+[`src/use-window-scroll.md`](src/use-window-scroll.md),
+[`src/use-online-status.md`](src/use-online-status.md),
+[`src/use-page-visibility.md`](src/use-page-visibility.md),
+[`src/use-hash.md`](src/use-hash.md),
+[`src/use-is-hydrated.md`](src/use-is-hydrated.md),
+[`src/use-now.md`](src/use-now.md),
+[`src/use-debounced-callback.md`](src/use-debounced-callback.md),
+[`src/use-debounced-value.md`](src/use-debounced-value.md),
+[`src/use-debounced-draft.md`](src/use-debounced-draft.md),
+[`src/use-interval.md`](src/use-interval.md),
+[`src/use-timeout.md`](src/use-timeout.md),
+[`src/use-throttled-callback.md`](src/use-throttled-callback.md),
+[`src/use-previous.md`](src/use-previous.md),
+[`src/use-controllable-state.md`](src/use-controllable-state.md),
+[`src/use-click-outside.md`](src/use-click-outside.md),
+[`src/use-close-request.md`](src/use-close-request.md),
+[`src/use-copy-to-clipboard.md`](src/use-copy-to-clipboard.md),
+[`src/use-hover-prefetch.md`](src/use-hover-prefetch.md),
+[`src/use-intersection-observer.md`](src/use-intersection-observer.md),
+and [`src/use-resize-observer.md`](src/use-resize-observer.md) for the
+design rationale behind each.
 
 ## Project goals
 
@@ -162,7 +162,7 @@ the design rationale behind each.
 ## Principles
 
 This repo is opinionated about _how_ the code is written. See
-[CONTRIBUTING.md](./CONTRIBUTING.md) for the full rationale; in short:
+[CONTRIBUTING.md](CONTRIBUTING.md) for the full rationale; in short:
 
 - **SSR-safe and concurrent-safe by default.** External state (browser
   APIs, storage, sockets) is read through `useSyncExternalStore`,
@@ -178,7 +178,7 @@ This repo is opinionated about _how_ the code is written. See
   is a peer dependency.
 - **Per-hook notes.** Hooks carry a sibling `*.md` (repo-only,
   academic) explaining alternative implementations and why we chose
-  ours — e.g. [`use-theme.md`](./src/use-theme.md).
+  ours — e.g. [`use-theme.md`](src/use-theme.md).
 
 ## Development
 
@@ -191,8 +191,9 @@ pnpm test           # run the test suite (vitest)
 pnpm test:coverage  # the test suite, held to the coverage thresholds
 pnpm typecheck      # tsc --noEmit
 pnpm lint           # eslint
+pnpm knip           # unused files, exports, and dependencies, and cycles
 pnpm format         # prettier --check
-pnpm check          # format, lint, build, typecheck, docs, coverage, exports
+pnpm check          # format, lint, knip, build, typecheck, docs, coverage, exports
 pnpm docs:build     # generate the API docs site (TypeDoc)
 pnpm docs:check     # TypeDoc's validation, every warning an error
 ```
@@ -201,11 +202,11 @@ pnpm docs:check     # TypeDoc's validation, every warning an error
 
 - **[API reference](https://goodnight-dev.github.io/react-hooks/)** —
   generated from TSDoc comments.
-- **[Roadmap](./docs/roadmap.md)** — the road to 1.0.0 and what it
-  will promise.
-- **[`docs/`](./docs/README.md)** — recipes (adding a hook, cutting a
+- **[Roadmap](docs/roadmap.md)** — the road to 1.0.0 and what it will
+  promise.
+- **[`docs/`](docs/README.md)** — recipes (adding a hook, cutting a
   release) and architecture decision records.
 
 ## License
 
-[MIT](./LICENSE) © Ian Goodnight
+[MIT](LICENSE) © Ian Goodnight

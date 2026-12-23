@@ -5,6 +5,7 @@
     "test",
     "vitest.config.ts",
     "vitest.setup.ts",
-    "tsdown.config.ts"
+    "tsdown.config.ts",
+    "knip.config.ts"
   ]
 }

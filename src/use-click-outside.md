@@ -61,7 +61,7 @@ export function useClickOutside(
 ```
 
 The package's second interaction hook, after
-[`useHoverPrefetch`](./use-hover-prefetch.md), and the one that gives
+[`useHoverPrefetch`](use-hover-prefetch.md), and the one that gives
 the README its third family, Interactions: hooks that respond to what
 the user does. Like `useHoverPrefetch`, it works through event
 handlers spread onto the user's elements, holds no state, and reads
@@ -160,7 +160,7 @@ Why this one:
   attached in an effect that calls the newest callback is exactly what
   React's `useEffectEvent` is for. It arrived in React 19.2, though,
   and this package supports React 19.0 and up. The internal
-  [`useLatestRef`](./use-latest-ref.md) gives the same result: the
+  [`useLatestRef`](use-latest-ref.md) gives the same result: the
   effect re-runs only when the hook is enabled or disabled, and each
   press calls the latest `onClickOutside`.
 
@@ -253,9 +253,9 @@ return <div ref={panelRef}>…</div>;
   recommended way.
 - **Keyboard users cannot click outside.** Dismissal on Escape is a
   separate job: pair the hook with
-  [`useCloseRequest`](./use-close-request.md). Whether focus leaving
-  the panel should close it depends on the widget (a menu closes; a
-  modal dialog traps focus instead).
+  [`useCloseRequest`](use-close-request.md). Whether focus leaving the
+  panel should close it depends on the widget (a menu closes; a modal
+  dialog traps focus instead).
 - **A press outside that stops propagation does not dismiss.** The
   document listener runs in the bubble phase so that presses inside
   are already marked (alternative #4). If a handler outside calls

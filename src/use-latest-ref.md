@@ -20,9 +20,9 @@ export function useLatestRef<T>(value: T): RefObject<T> {
 ```
 
 Four of the utility hooks —
-[`useDebouncedCallback`](./use-debounced-callback.md),
-[`useThrottledCallback`](./use-throttled-callback.md),
-[`useInterval`](./use-interval.md), [`useTimeout`](./use-timeout.md) —
+[`useDebouncedCallback`](use-debounced-callback.md),
+[`useThrottledCallback`](use-throttled-callback.md),
+[`useInterval`](use-interval.md), [`useTimeout`](use-timeout.md) —
 need the same thing: a stable identity (a memoized function, or an
 interval that is not torn down every render) that nonetheless always
 sees the newest `callback` (and, for debounce/throttle, the newest
@@ -32,10 +32,10 @@ pair. This collapses it to one call: a debounce hook goes from two
 `useRef`s and a combined sync effect to `useLatestRef(callback)` and
 `useLatestRef(delay)`.
 
-[`useClickOutside`](./use-click-outside.md) needs the same thing for
-an event listener: it attaches its document listeners once each time
-it is enabled, and every press calls the newest `onClickOutside`
-through the ref.
+[`useClickOutside`](use-click-outside.md) needs the same thing for an
+event listener: it attaches its document listeners once each time it
+is enabled, and every press calls the newest `onClickOutside` through
+the ref.
 
 Why this one:
 

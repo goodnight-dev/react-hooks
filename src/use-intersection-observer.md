@@ -56,7 +56,7 @@ This is the package's first **element-scoped** hook — it observes a
 specific node, not `window` / `document` — so it introduces a new
 shape: the hook hands back a **callback ref** to attach, and reports
 the observed value. Its sibling
-[`useResizeObserver`](./use-resize-observer.md) shares that shape.
+[`useResizeObserver`](use-resize-observer.md) shares that shape.
 
 Why this one:
 
@@ -93,7 +93,7 @@ Why this one:
   re-creates the observer. The trade is that an _unstable_ option — a
   fresh `threshold` array or a `root` built inline each render —
   re-subscribes every render; hoist or memoize those. Same "keep the
-  argument stable" caveat as [`useMediaQuery`](./use-media-query.md)'s
+  argument stable" caveat as [`useMediaQuery`](use-media-query.md)'s
   query.
 
 ## Alternatives considered
@@ -154,7 +154,7 @@ useEffect(() => {
   a map) is a real optimization some libraries make — one observer is
   cheaper than hundreds. Rejected as the default for the same reason
   this package avoids other shared module-level machinery (see
-  [use-window-size.md § 3](./use-window-size.md)): it couples every
+  [use-window-size.md § 3](use-window-size.md)): it couples every
   consumer's lifecycle to shared state that complicates teardown and
   testing, for a saving that does not matter at this scale. A
   per-element observer is the simple, correct baseline.

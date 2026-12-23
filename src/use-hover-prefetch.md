@@ -35,9 +35,9 @@ than state: it neither reads an external store (the Subscriptions
 family) nor exposes a bare timing primitive. Underneath, it _is_ a
 utility — a debounced call plus its `cancel()` — so it was listed with
 the Utilities until a second interaction hook,
-[`useClickOutside`](./use-click-outside.md), arrived. The two now
-share the README's Interactions family with
-[`useCopyToClipboard`](./use-copy-to-clipboard.md); one hook alone did
+[`useClickOutside`](use-click-outside.md), arrived. The two now share
+the README's Interactions family with
+[`useCopyToClipboard`](use-copy-to-clipboard.md); one hook alone did
 not earn a family.
 
 It started life in a production app, warming TanStack Query caches
@@ -48,17 +48,17 @@ Why this one:
 
 - **Hover intent _is_ a debounce with a cancel.** Entering schedules
   the prefetch; leaving before the delay drops it. That is exactly
-  [`useDebouncedCallback`](./use-debounced-callback.md) called on
-  enter and cancelled on leave — its docs name this use case — so the
-  hook owns no timer of its own. Stable identity, the latest-closure
-  ref, and unmount cleanup all come from the primitive, which is why
-  the hook is a dozen lines. The app-local version it grew out of
+  [`useDebouncedCallback`](use-debounced-callback.md) called on enter
+  and cancelled on leave — its docs name this use case — so the hook
+  owns no timer of its own. Stable identity, the latest-closure ref,
+  and unmount cleanup all come from the primitive, which is why the
+  hook is a dozen lines. The app-local version it grew out of
   hand-rolled the same timer, ref, and cleanup; composing removes all
   three.
 - **Returns event handlers, not a callback ref.** The element-scoped
   observers
-  ([`useIntersectionObserver`](./use-intersection-observer.md),
-  [`useResizeObserver`](./use-resize-observer.md)) need the DOM node
+  ([`useIntersectionObserver`](use-intersection-observer.md),
+  [`useResizeObserver`](use-resize-observer.md)) need the DOM node
   because the APIs they wrap take one (`observer.observe(element)`).
   Hover and focus are already React props. Handlers work on any
   element without a type parameter, need no ref-merging when the

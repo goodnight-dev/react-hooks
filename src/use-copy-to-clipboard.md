@@ -47,8 +47,8 @@ export function useCopyToClipboard(
 ```
 
 The package's third interaction hook, after
-[`useHoverPrefetch`](./use-hover-prefetch.md) and
-[`useClickOutside`](./use-click-outside.md). Those two return event
+[`useHoverPrefetch`](use-hover-prefetch.md) and
+[`useClickOutside`](use-click-outside.md). Those two return event
 handlers to spread onto elements; this one returns a function to call
 from a handler of your own. The README's description of the family now
 covers both shapes.
@@ -192,9 +192,9 @@ useTimeout(
 ```
 
 - The obvious building block, and the first design used it. But
-  [`useTimeout`](./use-timeout.md) restarts its countdown only when
-  the delay changes, and a second copy inside the window keeps the
-  same delay, so the second "Copied!" would vanish on the first copy's
+  [`useTimeout`](use-timeout.md) restarts its countdown only when the
+  delay changes, and a second copy inside the window keeps the same
+  delay, so the second "Copied!" would vanish on the first copy's
   schedule. Run against this version, the restart test fails. The
   effect here depends on the result object, which every copy replaces.
 

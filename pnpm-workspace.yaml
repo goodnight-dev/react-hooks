@@ -1,12 +1,22 @@
 # Not a multi-package workspace — this file exists only because pnpm 11 and
 # later read their settings from here, not from package.json.
 
-# esbuild and lefthook need to run install scripts (esbuild fetches its
-# platform binary; lefthook installs the git hooks). pnpm blocks dependency
-# build scripts by default, so allow them explicitly.
+# lefthook needs to run its install script, which installs the git hooks. pnpm
+# blocks dependency build scripts by default, so allow it explicitly.
 allowBuilds:
-  esbuild: true
   lefthook: true
+
+# pnpm already fails the install on a dependency build script that nobody has
+# reviewed, and already blocks git and tarball sources in transitive
+# dependencies. Both defaults are pinned here, so a future change to them cannot
+# loosen either.
+strictDepBuilds: true
+blockExoticSubdeps: true
+
+# pnpm never links the agent skills that dependencies ship. It would link them
+# into folders such as .claude/skills, which belong to the agents' own tools.
+skills:
+  dirs: []
 
 # Fail the install when a new release of a package has a weaker trust level
 # than its earlier releases, such as a release that lost its provenance
@@ -20,3 +30,62 @@ trustPolicy: no-downgrade
 minimumReleaseAge: 4320
 minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false
+
+# Packages in the @goodnight-dev scope skip the wait, so a release can be used
+# the day it is published.
+minimumReleaseAgeExclude:
+  - '@goodnight-dev/*'
+
+# katex comes from @eslint/markdown through micromark-extension-math, which
+# asks for katex ^0.16.0. Every release in that range has the advisory
+# GHSA-238p-pmpm-9mq7, fixed in 0.18.2, so an affected version is replaced with
+# 0.18.2. pnpm applies the override to every range that reaches an affected
+# release, so it does not lapse by itself: delete it once
+# micromark-extension-math accepts a fixed release.
+overrides:
+  katex@>=0.11.0 <0.18.2: 0.18.2
+
+# Every development dependency's version lives in the catalog below, and
+# `pnpm add` refuses a version outside it. package.json refers to each entry
+# with `catalog:`, and `pnpm pack` writes the range back into the manifest it
+# packs.
+catalogMode: strict
+catalog:
+  '@arethetypeswrong/cli': ^0.18.4
+  '@changesets/cli': ^3.0.0
+  '@commitlint/cli': ^21.2.0
+  '@commitlint/config-conventional': ^21.2.0
+  '@eslint-community/eslint-plugin-eslint-comments': ^4.8.1
+  '@eslint/js': ^10.0.1
+  '@eslint/json': ^2.1.2
+  '@eslint/markdown': ^9.0.0
+  '@testing-library/react': ^16.3.2
+  '@types/node': ^26.1.0
+  '@types/react': ^19.2.7
+  '@types/react-dom': ^19.2.3
+  '@vitest/coverage-v8': ^5.1.2
+  '@vitest/eslint-plugin': ^1.6.28
+  eslint: ^10.6.0
+  eslint-config-prettier: ^10.1.8
+  eslint-plugin-functional: ^10.0.0
+  eslint-plugin-jsdoc: ^65.8.8
+  eslint-plugin-package-json: ^1.15.1
+  eslint-plugin-perfectionist: ^5.9.1
+  eslint-plugin-pnpm: ^1.9.1
+  eslint-plugin-react-hooks: ^7.1.0
+  eslint-plugin-regexp: ^3.3.3
+  eslint-plugin-unicorn: ^81.0.2
+  globals: ^17.7.0
+  jsdom: ^31.0.0
+  knip: ^6.57.0
+  lefthook: ^2.1.9
+  prettier: ^3.9.4
+  publint: ^0.3.21
+  react: ^19.2.0
+  react-dom: ^19.2.0
+  tsdown: ^0.23.0
+  typedoc: ^0.28.19
+  typescript: ^6.0.3
+  typescript-eslint: ^8.62.1
+  unrun: ^0.3.1
+  vitest: ^5.1.2

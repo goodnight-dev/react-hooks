@@ -100,13 +100,13 @@ export function useCloseRequest(
 ```
 
 The package's fourth interaction hook, and the keyboard half of
-[`useClickOutside`](./use-click-outside.md), whose docs have always
-told readers to pair it with an Escape handler. Like
-`useClickOutside`, it reads nothing during render and listens in an
-effect. Unlike it, there is nothing to spread: a close request belongs
-to the page, not to an element, so the hook takes a callback and
-returns nothing. The README's description of the Interactions family
-now covers that third shape.
+[`useClickOutside`](use-click-outside.md), whose docs have always told
+readers to pair it with an Escape handler. Like `useClickOutside`, it
+reads nothing during render and listens in an effect. Unlike it, there
+is nothing to spread: a close request belongs to the page, not to an
+element, so the hook takes a callback and returns nothing. The
+README's description of the Interactions family now covers that third
+shape.
 
 Every menu, popover, and dialog closes on Escape, and the usual
 one-liner, `onKeyDown={(e) => e.key === 'Escape' && close()}` on the
@@ -171,7 +171,7 @@ Why this one:
     UI, and Mantine have no check. With `CloseWatcher`, the browser
     decides.
   - **One listener for all of them,** added with the first watcher and
-    removed with the last, the way [`useNow`](./use-now.md) shares one
+    removed with the last, the way [`useNow`](use-now.md) shares one
     timer per interval. The stack is module-level state, and importing
     the module creates only an empty array.
 - **Page-wide, not tied to focus.** A close request does not depend on
@@ -191,7 +191,7 @@ Why this one:
   convention as `useClickOutside`. Enabling starts a watcher, which
   goes on top.
 - **A new callback keeps the hook's place.** The callback is read
-  through the internal [`useLatestRef`](./use-latest-ref.md), and the
+  through the internal [`useLatestRef`](use-latest-ref.md), and the
   effect depends on whether the hook is enabled, not on the callback.
   An inline closure therefore does not start a new watcher on every
   render, which would move the hook to the top of the order whenever

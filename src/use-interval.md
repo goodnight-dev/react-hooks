@@ -29,7 +29,7 @@ scheduled on the server.
 Why this one:
 
 - **The `callback` lives in a ref (the shared
-  [`useLatestRef`](./use-latest-ref.md)), so a `delay` change is what
+  [`useLatestRef`](use-latest-ref.md)), so a `delay` change is what
   restarts the interval.** This is the crux. A naive
   `useEffect(() => setInterval(callback, delay), [callback, delay])`
   tears down and recreates the interval on _every_ render, because
@@ -39,11 +39,10 @@ Why this one:
   gives both: `useLatestRef` keeps `callbackRef.current` current
   (synced after commit, never during render — concurrent-safe, the
   same discipline as
-  [`useDebouncedCallback`](./use-debounced-callback.md)), so the
-  effect restarts only for `delay`. `callbackRef` is listed in the
-  dependency array too — the lint cannot tell a custom-hook ref is
-  stable — but its identity never changes, so it never triggers a
-  restart.
+  [`useDebouncedCallback`](use-debounced-callback.md)), so the effect
+  restarts only for `delay`. `callbackRef` is listed in the dependency
+  array too — the lint cannot tell a custom-hook ref is stable — but
+  its identity never changes, so it never triggers a restart.
 - **`delay: number | null`, where `null` pauses.** One parameter
   carries both the period _and_ whether the interval runs, mirroring
   the underlying reality — "no interval" is just not scheduling one. A

@@ -54,4 +54,4 @@ a simpler, explicit alternative.
   changelog.
 - CI runs the Changesets GitHub Action to open the "Version Packages"
   PR; merging it publishes the package, with npm provenance — see
-  [ADR 0002](./0002-oidc-trusted-publishing.md).
+  [ADR 0002](0002-oidc-trusted-publishing.md).

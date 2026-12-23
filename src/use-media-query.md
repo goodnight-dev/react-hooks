@@ -34,8 +34,7 @@ export function useMediaQuery(query: string): boolean | undefined {
 ```
 
 This is the general form of a `matchMedia` subscription;
-[`useTheme`](./use-theme.md) is now a specialization of it (see
-below).
+[`useTheme`](use-theme.md) is now a specialization of it (see below).
 
 Why this one:
 
@@ -70,7 +69,7 @@ Why this one:
   re-subscribes on every render. `useCallback([query])` gives exactly
   that: stable while `query` holds, rebuilt (and so re-subscribed)
   when it changes. Same pattern
-  [`useLocalStorage`](./use-local-storage.md) uses for its
+  [`useLocalStorage`](use-local-storage.md) uses for its
   `key`-dependent closures.
 - **A fresh `MediaQueryList` per `subscribe` call.** `subscribe` calls
   `window.matchMedia(query)` itself rather than sharing a cached list,
@@ -79,14 +78,14 @@ Why this one:
   cleans up independently.
 - **No caching `ref`.** `getSnapshot` returns a primitive `boolean`,
   already `Object.is`-stable across calls — so, unlike
-  [`useWindowSize`](./use-window-size.md) and
-  [`useLocalStorage`](./use-local-storage.md) (whose object / parsed
+  [`useWindowSize`](use-window-size.md) and
+  [`useLocalStorage`](use-local-storage.md) (whose object / parsed
   snapshots need a cache), there is nothing to memoize.
 - **`window` / `matchMedia` read unguarded.** Safe, not an oversight:
   React only calls `getServerSnapshot` on the server and `subscribe` /
   `getSnapshot` after a client mount, by `useSyncExternalStore`'s own
   contract — which holds only while those two stay private closures
-  that nothing calls directly. See [use-theme.md](./use-theme.md) for
+  that nothing calls directly. See [use-theme.md](use-theme.md) for
   the long form of this argument.
 
 ## Alternatives considered
@@ -112,7 +111,7 @@ const getServerSnapshot = (): boolean => false; // "assume no match on the serve
   branch for one commit, then snaps. `false` is not a neutral default
   — it is a specific wrong answer half the time. `undefined` is the
   honest value. (This mirrors `useOnlineStatus` refusing React's
-  `true` default; see [use-online-status.md](./use-online-status.md) §
+  `true` default; see [use-online-status.md](use-online-status.md) §
   1.)
 
 ### 3. The legacy `MediaQueryList.addListener` / `removeListener` API
@@ -145,7 +144,7 @@ useMediaQuery({ minWidth: 768 }); // build the string internally
 - Would dedupe `matchMedia` calls across components subscribing to the
   same query. Rejected for the same reason the rest of the package
   avoids module-level subscription state (see
-  [use-window-size.md § 3](./use-window-size.md) and
+  [use-window-size.md § 3](use-window-size.md) and
   [ADR 0003](../docs/adr/0003-ssr-safe-external-store-subscriptions.md)):
   it couples every consumer's lifecycle to shared state that
   complicates testing and multi-request SSR, for a saving that does
@@ -153,7 +152,7 @@ useMediaQuery({ minWidth: 768 }); // build the string internally
 
 ## Relationship to `useTheme`
 
-[`useTheme`](./use-theme.md) is this hook specialized to
+[`useTheme`](use-theme.md) is this hook specialized to
 `'(prefers-color-scheme: dark)'`, plus a `Theme` (`'dark'` /
 `'light'`) label and the `isDarkMode` / `isLightMode` convenience
 booleans. Generalizing the `matchMedia` subscription here let
