@@ -32,10 +32,15 @@ enforced on every commit and in CI.
 - this roadmap, and docs that give their reasons in this repository's
   own terms ([#123]);
 - the community files ([#124]);
-- stricter lint rules: type safety ([#125]), the remaining rules and
-  file types ([#126]), and documentation checks ([#128]); and
-- checks in CI for unused code, leaked secrets, and commit messages,
-  with mutation testing every week ([#127]).
+- stricter lint rules: type safety ([#125]), the rules that need no
+  API decision ([#162]), and documentation checks ([#128]);
+- the remaining rules for the tests, and a type check of every script
+  and config file ([#126]);
+- dependency versions from the pnpm catalog, lint rules for JSON,
+  Markdown, and the package files, and a check for unused code and
+  import cycles ([#168]); and
+- checks in CI for leaked secrets and commit messages, with mutation
+  testing every week ([#127]).
 
 M1 is done when those issues are closed.
 
@@ -46,10 +51,12 @@ M1 is done when those issues are closed.
   minimum time ([#130]). `useControllableState` and
   `useDebouncedDraft` shipped early, in 0.21.0 and 0.22.0;
 - server-render and hydration tests for every hook ([#131]), and the
-  test suite run under the React Compiler ([#132]); and
+  test suite run under the React Compiler ([#132]);
 - a review of every export, an ADR for the conventions it settles, an
   API report that CI compares, and the review's breaking changes in
-  one minor release ([#133]).
+  one minor release ([#133]); and
+- a type guard from the caller to check what `useLocalStorage` reads,
+  a breaking change that ships in the same minor ([#164]).
 
 M2 is done when that minor is on npm.
 
@@ -90,3 +97,6 @@ candidate, and a breaking change restarts the 30 days. Then 1.0.0
 [#137]: https://github.com/goodnight-dev/react-hooks/issues/137
 [#138]: https://github.com/goodnight-dev/react-hooks/issues/138
 [#139]: https://github.com/goodnight-dev/react-hooks/issues/139
+[#162]: https://github.com/goodnight-dev/react-hooks/issues/162
+[#164]: https://github.com/goodnight-dev/react-hooks/issues/164
+[#168]: https://github.com/goodnight-dev/react-hooks/issues/168
